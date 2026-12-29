@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>深海回响　|　信号与系统课程实验　V16.0</title>
+<style>
+@page{size:594mm 841mm;margin:0}
+*{box-sizing:border-box;margin:0}
+:root{--navy:#06283a;--body:#113246;--teal:#007b75;--muted:#385969;--rust:#b14323;--aqua:#86ead3;--border:#bfd3d8}
+html,body{width:594mm;height:841mm;font:7.5mm/1.4 "Times New Roman","KaiTi","楷体","STKaiti",serif;background:white;color:var(--body);print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{position:relative}
+header,section,footer{position:absolute;left:0;width:100%;padding-inline:25mm}
+header{height:164.8mm;background:linear-gradient(0deg,#06283a 0%,transparent 23%),linear-gradient(90deg,#031d30fa 0%,#041e32c9 24%,#09203800 55%),url("东方红3.jpg") center 12%/cover no-repeat;color:white}
+header .headnote{font-size:7.1mm;letter-spacing:.8mm;color:#bbeced;margin-top:16mm;display:flex;gap:6mm;align-items:center}
+.headnote::before{content:"";width:19mm;height:.75mm;background:var(--aqua)}
+h1{font-size:43mm;line-height:1.18;letter-spacing:4.6mm;margin:12mm 0 4mm -2mm}
+header p{font-size:11.2mm;line-height:1.47;letter-spacing:.45mm}
+.caption{position:absolute;bottom:9mm;right:25mm;font-size:5.9mm;color:#deedf1;letter-spacing:.2mm}
+#lead{top:164mm;height:51mm;background:#06283a;color:white;display:flex;align-items:flex-start;justify-content:space-between}
+#lead h2{font-size:15.5mm;line-height:1.35;margin-top:7mm}
+#lead p{margin-top:3.6mm;font-size:7.65mm;color:#d3e6eb}
+#lead aside{border-left:.45mm solid #5d8191;margin-top:8mm;padding:0 0 0 11mm;width:181mm}
+#lead aside b{font-size:10.1mm;color:var(--aqua)}
+#lead aside div{font-size:6.7mm;margin-top:4mm}
+h2{font-size:12mm;line-height:1.24;font-weight:bold}
+h3{font-size:9.7mm;line-height:1.25}
+.heading,.tags,.row,.pair{display:flex;align-items:center;justify-content:space-between}
+.small{font-size:6.2mm;color:var(--muted)}
+#quad{top:225mm}
+#reading{font-size:7.1mm;margin-top:3mm;color:var(--muted)}
+#plots{display:grid;grid-template-columns:1fr 1fr;gap:4.6mm 19mm;margin-top:4.5mm}
+.chart{border-top:.45mm solid var(--border);padding-top:3mm}
+.tags{font-size:7.7mm}
+.tags b{display:flex;align-items:center;gap:4mm}
+.serial{display:inline-flex;justify-content:center;align-items:center;width:9.6mm;height:9.6mm;border-radius:50%;font-weight:400;color:white;background:var(--navy);font-size:7mm}
+strong{color:var(--teal)}
+.rust{color:var(--rust)}
+.chart svg{width:100%;height:44mm;display:block}
+.chart p{color:var(--muted);font-size:7.2mm;text-align:center}
+#scan16{font-size:7.5mm;padding-top:4.1mm;margin-top:4.5mm;border-top:.45mm solid var(--border);text-align:center;color:var(--body)}
+#sweep{top:423mm;padding-block:10mm 9mm;background:#eaf2f3}
+#sweep .pair{margin-top:7mm;align-items:flex-start}
+#gridplot{width:270mm;height:111mm;display:block}
+#gridkey{display:flex;justify-content:center;gap:8mm;font-size:6mm;margin-top:2mm}
+#gridkey span:before{content:"";display:inline-block;width:4.7mm;height:4.7mm;background:var(--sw);margin-right:2mm}
+#sweep aside{width:248mm}
+#sweep aside p{font-size:7.3mm;margin-top:4mm}
+#sweep aside .small{font-size:6.2mm;margin:4mm 0}
+#bars{margin:4mm 0;border-bottom:.4mm solid #a6bbc1;padding-bottom:3mm}
+.bar{height:12.6mm;display:grid;grid-template-columns:42mm 1fr 23mm;gap:4mm;align-items:center;font-size:7mm}
+.bar:nth-child(3){font-weight:bold;color:var(--teal)}.bar:not(:nth-child(3)) i{opacity:.54}.bar i{height:4.5mm;background:linear-gradient(to right,#007e7a var(--s),#cfdee0 var(--s))}
+.bar b{text-align:right;color:var(--teal);font-size:8mm}
+
+#limits{top:600mm}
+#limits .heading{margin-bottom:7mm}
+#limits .pair{align-items:flex-start}
+#limits .pair>div{width:170mm}
+#limits h3{font-size:9.25mm;color:var(--navy)}
+#limits .mini{height:40mm;margin:3.5mm 0 4.6mm}
+#limits .mini svg{display:block;width:100%;height:100%}
+#limits p{font-size:7.25mm;line-height:1.42;text-wrap:pretty}
+footer{top:728mm;height:113mm;background:#06283a;color:white;padding-top:9mm}
+footer .pair{margin-top:7mm;align-items:flex-start}
+footer .pair>div{width:258mm}
+footer p{font-size:7.35mm;line-height:1.45;color:#dfeef2;text-wrap:pretty}
+footer h3{font-size:9mm;color:var(--aqua);margin-bottom:3mm}
+footer .source{font-size:6.2mm;display:flex;justify-content:space-between;color:#c8dfe6;padding-top:5mm;border-top:.35mm solid #55808c;margin-top:6mm}
+footer .heading span{color:#c3e1e7;font-size:6.7mm}
+footer b{color:white}
+svg text{font-family:"Times New Roman","KaiTi","楷体","STKaiti",serif}
+</style></head>
+<body>
+<header>
+ <div class="headnote">中国海洋大学　 /　信号与系统　·　V16.0</div>
+ <h1>深海回响</h1>
+ <p>基于信号时延与卷积的<br>水下目标探测仿真系统</p>
+ <div class="caption">东方红3　·　三维仿真场景</div>
+</header>
+<section id="lead">
+ <div><h2>两个目标，为什么会检出五个峰？</h2>
+ <p>卷积生成回波，互相关测出往返时延 <i>τ</i>，再用 <i>R = cτ / 2</i> 换算斜距。</p></div>
+ <aside><b>Δτ = 2 ΔR / c ≈ 5.33 ms</b><div>斜距 500 m 与 504 m　·　声速 1500 m/s</div></aside>
+</section>
+<section id="quad">
+ <div class="heading"><h2>固定两个目标，分开改变脉宽与筛峰间隔</h2><span class="small">载频 1500 Hz　·　采样率 12 kHz　·　无噪声</span></div>
+ <p id="reading">相关值高于 0.12 的峰按从高到低筛选，峰距须严格超过设定间隔。浅绿带为 ±1 m，绿点命中，红叉误报。</p>
+ <div id="plots"></div>
+ <p id="scan16">固定 12 ms 脉宽，筛峰间隔从 3 调到 10 ms。<strong id="both16"></strong>，但 502 m 处的最强峰每次都误报。</p>
+</section>
+<section id="sweep">
+ <div class="heading"><h2>108 组中，58 组同时测准两个目标</h2><span class="small">12 档斜距差 × 9 档脉宽　·　匹配容差 ±1 m</span></div>
+ <div class="pair">
+  <div><svg id="gridplot" viewBox="0 0 820 337"></svg>
+  <div id="gridkey"><span style="--sw:#007b75">双峰都匹配</span><span style="--sw:#ce673b">双峰有偏差超限</span><span style="--sw:#c3d3d8">只检出一峰</span></div></div>
+  <aside><h3>同一批峰，换一种容差会怎样？</h3>
+  <p>两路同相，筛峰间隔取脉宽的 82%。共 65 组留下两个峰。固定这些峰位，改变评分容差。</p>
+  <div id="bars"></div>
+  <p>按 ±1 m 一一配对，<strong>58 组</strong>双峰都命中，另有 <b class="rust">7 组</b>至少一个峰的误差超过 1 m。</p>
+  <p class="small">动态容差取 2 m 与 cT / 4 的较大值，T 为脉宽，单位为秒。</p></aside>
+ </div>
+</section>
+
+<section id="limits">
+ <div class="heading"><h2>三个反例，分别检查筛峰、相位和补零</h2><span class="small">脉宽 12 ms　·　匹配容差 ±1 m　·　误报按峰计</span></div>
+ <div class="pair">
+  <div><h3>间隔只增 0.01 ms，会漏检吗？</h3>
+   <div class="mini"><svg id="matrix" viewBox="0 0 530 125" role="img" aria-label="24 个相同船噪片段的双命中对照"></svg></div>
+   <p>门限固定在 0.3553。最小峰距从 40 个采样点增到 41 个，每段仍保留 3 峰，双命中从 <strong>24 段降到 12 段</strong>。</p></div>
+  <div><h3>只反转 B，能量会怎样变？</h3>
+   <div class="mini"><svg id="ratios" viewBox="0 0 530 125" role="img" aria-label="两种极性的时域回波与能量比"></svg></div>
+   <p>两目标仍在 500 m 和 504 m。以两路单独能量之和为 1，反转 B 后交叉项变号，叠加能量比从 <strong id="energy15"></strong>。</p></div>
+  <div><h3>读数正确，波形就完整了吗？</h3>
+   <div class="mini"><svg id="split" viewBox="0 0 530 125" role="img" aria-label="8192 点变换的近端相关输出与第八个采样间隔处假峰"></svg></div>
+   <p>将 B 移至 510 m。补至 8302 点，初相 0° 和 45° 都读准两峰。改到 45° 时，样本 8302 仍有 <strong id="tail16"></strong> 折回。</p></div>
+ </div>
+</section>
+<footer>
+ <div class="heading"><h2>用公开数据复核两种现象</h2><span>离线演示　　放映宣传片 → 暂停 → 按 E 复现实验 → 按 R 返回原帧</span></div>
+ <div class="pair">
+  <div><h3>NOAA　/　强峰的斜距会变化</h3>
+  <p>在 30 至 300 m 内找最强峰。前、后各 32 次发射的斜距中位数分别为 <b id="med"></b>。后半段相邻两次的绝对变化中位数为 <b id="delta"></b>。这一指标描述峰位波动。</p></div>
+  <div><h3>DeepShip　/　撤掉双目标，再测同一段船噪</h3>
+  <p>4 份录音切成 24 段。叠加 500 m 和 504 m 的回波后，<b id="clips"></b> 段都命中双目标，也都多报一峰。撤掉回波后，纯船噪产生 <b id="empty12"></b> 个误报。无噪声的双目标也会多报一峰。</p></div>
+ </div>
+ <div class="source"><span>NOAA SH2106　·　EK80　　 /　　 DeepShip　·　船噪标准差 0.40，门限 0.3553，筛峰间隔 3.28 ms</span><span>复算数据　　实验记录 / CSV</span></div>
+</footer>
+<script src="实验数据.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function text(x,y,t,size=20,c='#385969',align='middle'){
+ return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+align+'" fill="'+c+'">'+t+'</text>'
+}
+function line(x,y,x2,y2,c="#b7cbd0",w=1.2,d=''){
+ return '<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>'
+}
+const notes=['只剩 502 m 一个峰，与两个目标都差 2 m。','只缩短脉冲，筛峰仍剔除了 504 m 处的峰。','同时缩短脉冲和筛峰间隔，读出 500 m、504 m。','只缩短筛峰间隔，五个峰中两个命中，三个误报。'];
+for(const i of [0,3,1,2]){
+ const q=D.charts[i],col=i===2?'#007b75':i===3?'#b14323':'#113246',X=j=>52+730*j/256,Y=a=>62-68*a;
+ let svg=[96,160].map(j=>'<rect x="'+X(j-16)+'" y="6" width="'+(X(j+16)-X(j-16))+'" height="106" fill="#e1f3ef"/>').join('');
+ for(const j of [0,64,96,128,160,192,256]){
+   svg+=line(X(j),6,X(j),112)+text(X(j),137,(494+j/16)+(j===256?' m':''),19,undefined,j===256?'end':j===0?'start':'middle')
+ }
+ for(const a of [-.7,0,.7])svg+=text(42,Y(a)+6,a,18,undefined,'end');
+ svg+=line(52,62,782,62)+line(52,Y(.12),782,Y(.12),'#c47335',1.6,'6 4');
+ svg+='<polyline fill="none" stroke="#144c6c" stroke-width="2.3" points="'+q.y.map((a,j)=>X(j)+','+Y(a)).join(' ')+'"/>';
+ if(i===1){
+  const j=D.rejected;
+  svg+='<circle cx="'+X(j)+'" cy="'+Y(q.y[j])+'" r="9" fill="white" stroke="#b14323" stroke-width="3.5"/>'
+ }
+ const remaining=[500,504];
+ for(const j of [...q.peaks].sort((a,b)=>q.y[b]-q.y[a]||a-b)){
+    const d=494+j/16,x=X(j),y=Y(q.y[j]),k=remaining.findIndex(r=>Math.abs(r-d)<=1);
+    if(k>=0)remaining.splice(k,1);
+    svg+='<circle data-class="'+(k<0?'fp':'hit')+'" cx="'+x+'" cy="'+y+'" r="8" fill="'+(k<0?'#b14323':'#007b75')+'" stroke="white" stroke-width="1.5"/>';
+    if(k<0)svg+='<path d="M'+(x-4)+' '+(y-4)+'l8 8m0 -8l-8 8" stroke="white" stroke-width="2"/>'
+ }
+ $('plots').insertAdjacentHTML('beforeend','<div class="chart"><div class="tags"><b><span class="serial">'+(i+1)+'</span>脉宽 '+q.ms+' ms　·　间隔 '+q.gate+' ms</b><strong style="color:'+col+'">'+q.n+' 个候选峰　→　保留 '+q.peaks.length+' 个</strong></div><svg viewBox="0 0 800 143">'+svg+'</svg><p>'+notes[i]+'</p></div>')
+}
+let g=text(0,22,'课堂容差 ±1 m',23,'#113246','start')+text(811,22,'横轴为斜距差 / m　　纵轴为脉宽 / ms',20,undefined,'end');
+D.gaps.forEach((gap,i)=>{
+ const x=51+i*64;g+=text(x+29,333,gap,21);
+ D.widths.forEach((w,j)=>{
+  const y=38+j*30,v=D.grid[gap+'-'+w],fill=['#c3d3d8','#ce673b','#007b75'][v+1];
+  if(!i)g+=text(39,y+20,w,21,undefined,'end');
+  g+='<rect x="'+x+'" y="'+y+'" width="59" height="26" fill="'+fill+'"/>';
+  if(v===0)g+=text(x+29,y+21,'×',26,'white')
+ })
+});
+$('gridplot').innerHTML=g;
+$('bars').innerHTML=D.passed.map((n,i)=>'<div class="bar"><span>'+['动态容差','±2 m','±1 m','±0.5 m'][i]+'</span><i style="--s:'+100*n/65+'%"></i><b>'+n+' 组</b></div>').join('');
+
+// Print the same paired clips and measured curves as in the offline lab.
+const teal='#007b75',rust='#b14323',ink='#304f60';
+let dot=text(0,18,'每列一个片段，绿色为双命中',19,ink,'start')+text(525,18,'双命中片段',19,ink,'end');
+D.edge15.forEach((r,k)=>{
+ const y=52+42*k;
+ dot+=text(0,y+7,['3.33 ms','3.34 ms'][k],24,ink,'start');
+ r.forEach((v,i)=>{
+  const x=97+i*14.6;
+  dot+='<rect x="'+x+'" y="'+(y-11)+'" width="11.6" height="22" rx="1" fill="'+(v===2?teal:'#dcc1ab')+'" data-hits="'+v+'"/>'
+ });
+ dot+=text(524,y+9,r.filter(n=>n===2).length+' / 24',24,k?rust:teal,'end')
+});
+$('matrix').innerHTML=dot;
+function curve(coords,tx,ty,sx,sy,col,weight){
+ return '<path d="'+coords+'" transform="translate('+tx+' '+ty+') scale('+sx+' '+sy+')" stroke="'+col+'" stroke-width="'+weight+'" stroke-linejoin="round" fill="none"/>'
+}
+let overlay=text(0,18,'合成回波　665 至 683 ms',19,ink,'start')+text(525,18,'能量比',19,ink,'end');
+D.fig13.forEach((d,i)=>{
+ const x=70,y=51+48*i,center=[351,593][i],col=i?rust:teal;
+ overlay+=text(0,y+7,['正向','反向'][i],22,col,'start')+line(x,y,421,y)+curve(d,x-.352*128,y-center*.3,.352,.3,col,5.8);
+ overlay+=text(525,y+8,D.energy[i].toFixed(4),26,col,'end')
+});
+$('ratios').innerHTML=overlay;
+$('energy15').textContent=D.energy.map(n=>n.toFixed(4)).join(' 降到 ');
+const X=36,Y=65,a=.477,b=.29,source=D.fig21[1];
+const pt=source.split('L')[8].split(' ').map(Number),cx=X+(pt[0]-128)*a,cy=Y+(pt[1]-352)*b;
+$('split').innerHTML=text(0,18,'8192 点　近端相关值',19,ink,'start')+text(525,18,'虚线门限 0.12',19,rust,'end')+
+ line(X,Y,508,Y)+line(X,Y-.12*276*b,508,Y-.12*276*b,rust,1.6,'5 4')+
+ curve(source,X-128*a,Y-352*b,a,b,rust,6)+'<circle cx="'+cx+'" cy="'+cy+'" r="6" fill="'+rust+'" stroke="white"/>'+
+ line(cx+6,cy-1,151,32,ink)+text(162,40,'0.5 m',21,ink,'start')+
+ text(X,121,0,19)+text(cx,121,8,19)+text(505,121,'样本序号　64',19,ink,'end');
+$('both16').textContent=D.scan16[0]+' 档中有 '+D.scan16[1]+' 档双命中';
+$('tail16').textContent=D.tail16;
+$('clips').textContent=D.clip12[0];
+$('empty12').textContent=D.clip12[2];
+$('med').textContent=D.medianFirst+' m 和 '+D.transect[0]+' m';
+$('delta').textContent=D.transect[1]+' m';
+</script>
+</body></html>

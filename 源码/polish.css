@@ -1,0 +1,182 @@
+/* Deep blue instrument surfaces, neutral chart ink and an amber time marker. */
+:root{--glass:#0b1e2c;--teal:#6ee5cf;--ice:#a6c7e7}
+body{--line:#233c4d;--mut:#9ab0bf;--c:#63e1cb;background:radial-gradient(ellipse at 14% 3%,#0b2a38aa,transparent 49%),#050e17}
+.weatherFade{position:absolute;inset:0;pointer-events:none}
+.brand h1{letter-spacing:.12em}.brand h1 sup{font-variant-numeric:tabular-nums;color:#85dad1;background:#11313e;border:1px solid #235160;font-size:.46em;vertical-align:middle}
+.brand>svg{filter:drop-shadow(0 0 10px #36efeb2c)}
+.brand span{color:#9ab4c5}
+nav button{font-weight:500}
+nav .glyph{color:#8ab1ca}
+#feature{background:#183341;color:#c9fff0;border:1px solid #375869}
+#feature .glyph{color:#84e9d0}#feature:hover{background:#1a4755;border-color:#65c2b3}
+header:after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#3ebfbd50 43%,transparent)}
+section{background:#0b1d2b;border:1px solid #243a4b;box-shadow:0 6px 20px #01091219;border-radius:12px}
+.sceneBar,.bar{background:linear-gradient(110deg,#122b3b,#0e2130);border-bottom-color:#2c4351}
+.sceneBar{border-radius:11px 11px 0 0}
+.modes .chosen{position:relative}.modes button.chosen{color:#8ff9dd;background:#17404a;border-color:#22515a}
+.modes button{color:#b2c7d5}
+#skies{padding:3px;border-color:#e8f9ff4a;background:linear-gradient(135deg,#051421ad,#0a2335be)}
+#skies .chosen{color:#ffe3af;background:#ecc48335}#skies button{font-weight:500}
+#skies button:hover{color:#fff}
+#stations{background:#061a2cca}
+.view{background:#082034}
+.view::after{content:'';pointer-events:none;position:absolute;inset:0;background:linear-gradient(to top,#01101b88,transparent 16%);z-index:0}
+body:is(.focus,.film) .view::after{display:none}
+.hud,#skies,#stations{z-index:2}
+.transport{position:relative;flex:1;min-width:38px;display:flex;align-items:center;margin:0 9px}
+.hud #progress{margin:0;width:100%;height:4px}
+#arrivals{position:absolute;inset:0 5px;pointer-events:none}
+#arrivals button{position:absolute;left:var(--where);top:-13px;transform:translate(-50%,-50%);height:19px;width:21px;min-width:0;font:600 12px 'Segoe UI';pointer-events:auto;cursor:pointer;color:var(--echo);background:#031923ef;border-color:color-mix(in srgb,var(--echo) 52%,transparent);border-radius:5px;padding:0;transition:box-shadow .25s}
+#arrivals button:after{content:'';position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);width:1px;height:8px;background:var(--echo);pointer-events:none}
+#arrivals .offset{top:-35px}#arrivals .offset:after{height:26px;bottom:-27px;opacity:.63}
+#arrivals button:is(:hover,.active,:focus-visible){background:var(--echo);color:#041a22;box-shadow:0 0 14px color-mix(in srgb,var(--echo) 38%,transparent);z-index:4}
+body[data-mode="3"] #arrivals{display:none}
+#settings select{background-color:#081924}
+#settings label{font-weight:500}#settings output,.read td,.read p b{font-family:"Segoe UI",Consolas,"Microsoft YaHei";font-weight:600;font-variant-numeric:tabular-nums}
+#settings output{font-size:1.05em}
+#settings input[type=range]{height:4px;transition:box-shadow .17s}
+#settings input[type=range]:hover{box-shadow:0 0 4px #87e6e26b}
+.actions .go{background:linear-gradient(110deg,#7defd7,#59d5c2);border-color:#6cddcc}
+#quickWidth{display:flex;align-items:center;gap:7px;justify-content:space-between;margin:0 20px 6px;padding:4px 5px 4px 12px;background:#051622;border-radius:8px}
+#quickWidth span{font-size:13px;margin-right:auto;color:#b2c7d0}
+#quickWidth button{font:600 13px 'Segoe UI';padding:4px 11px;background:none;border-color:transparent}
+#timePanel .analysisHead{gap:18px}
+#traceMode{display:flex;background:#071a28;border:1px solid #2c4453;padding:2px;border-radius:7px;gap:2px}
+#traceMode button{padding:3px 14px;color:#a0bccc;border:0;border-radius:4px;font-weight:500}
+#traceMode button.picked,#quickWidth .picked{background:#1a4852;color:#8dfbe0}
+#timePanel .analysisTools button{padding:5px 10px}
+.scopePlot{background:linear-gradient(130deg,#0a1b29,#071623)}
+#timePanel{isolation:isolate}
+#probe{pointer-events:none;position:absolute;top:3px;bottom:24px;width:1px;background:#99d7ea77}
+#probe strong{position:absolute;top:2px;left:8px;border:1px solid #7dc6d864;background:#04141ef2;box-shadow:0 5px 12px #01091460;color:#e2f8ff;white-space:pre;font:600 12px/1.2 Consolas;border-radius:5px;padding:7px 9px}
+#probe.mirror strong{right:8px;left:auto}
+#probe i{display:block;width:5px;height:5px;border-radius:50%;background:#aafbef;margin-left:-2px}
+#results td{font-size:clamp(13px,1.08vw,19px);letter-spacing:.01em}
+#results tr.echo-active{background:#17404d}
+#results tr.echo-active td:first-child{box-shadow:inset 2px 0 currentColor}
+#results tr:hover td{color:#eaffff}
+#results td:first-child, #results th:first-child{padding-left:9px}
+#experiments button{background:linear-gradient(110deg,#102636,#0b1c2a);overflow:hidden;position:relative}
+#experiments button:hover{background:linear-gradient(110deg,#163d48,#092437);border-color:#478a8a}
+#experiments em{font-family:Consolas;color:#89a4b6}
+#experiments button:after{color:#7c9aae}
+#experiments .mini{width:24%;max-width:124px;height:64%;position:absolute;right:13%;top:18%;pointer-events:none;opacity:.72}
+#experiments button:hover .mini{opacity:1}
+#verify4,dialog.course,dialog{background:linear-gradient(135deg,#102b39,#081825 70%);box-shadow:0 25px 80px #010914bd;border-color:#315265}
+dialog::backdrop{background:#010913c9;backdrop-filter:blur(6px)}
+#verify4 .on{background:#82edd7;color:#062930}
+#verify4 .vrow b{letter-spacing:1px}#verify4 .vrow b small{font:12px 'Segoe UI';letter-spacing:.07em}
+#verify4 #vchart{border-radius:14px;box-shadow:0 0 0 1px #284152}
+dialog p{color:#adc7d6}
+#dlg>button,#vclose{background:#162e3c;color:#bed6e4}
+#dlg h2{margin:0 0 12px}
+@media(min-width:1760px) and (min-height:960px){
+ #traceMode button,#timePanel .analysisTools button,#quickWidth button{font-size:15px;padding:5px 17px}#arrivals button{height:22px;top:-15px;width:24px;font-size:14px}
+ #arrivals .offset{top:-40px}
+ #probe strong{font-size:15px}
+}
+@media(max-width:1290px){
+ #timePanel .analysisHead{gap:10px}#traceMode button{padding:3px 11px}
+ #waveHint{font-size:11px}
+ #quickWidth{margin:0 16px 3px;padding:3px 6px}
+}
+@media(max-height:800px) and (min-width:941px){
+ #params:has(#quickWidth:not([hidden])) #settings{padding:4px 18px;gap:0}
+ #params:has(#quickWidth:not([hidden])) #settings input{margin:6px 0}
+ #params:has(#quickWidth:not([hidden])) #settings label{margin-top:0;font-size:13px}
+}
+@media(max-width:1090px){#experiments .mini{display:none}}
+@media(max-width:940px){#quickWidth{grid-column:1/-1;margin-top:5px;margin-bottom:12px}#experiments .mini{display:block}}
+@media(max-width:650px){
+ #waveHint{display:none}#timePanel .analysisHead{gap:7px}#timePanel .analysisHead h2{display:none}#experiments .mini{display:none}
+ #timePanel .analysisTools button,#traceMode button{padding:5px 8px}
+ #arrivals button{width:17px;height:16px;font-size:10px;top:-10px}
+ .hud #progress{min-width:25px}.transport{margin:0 4px}
+ #skies{backdrop-filter:blur(12px)}
+ #quickWidth{margin-bottom:3px}
+}
+@media(max-width:360px){#timePanel .analysisTools button,#traceMode button{padding:5px 5px}}
+#figures{width:min(94vw,135vh,1620px);max-height:96dvh;padding:15px 20px 12px;overflow:auto}
+#figures button{float:none;padding:8px 13px;font-size:14px}
+#figures h2{font-weight:600;font-size:21px}
+.figureBar,.figureButtons,#figTabs{display:flex;align-items:center;gap:9px;justify-content:space-between;flex-wrap:wrap}
+#figView{margin:4px 0 9px;border:1px solid #325364;border-radius:9px;overflow:hidden}
+#figView svg{display:block;width:100%;height:auto}
+#figTabs{margin:9px 0 14px;justify-content:flex-start;gap:4px}
+#figTabs button{background:none;border-color:transparent;color:#adcad5;font-size:14px;padding:7px 11px}
+#figTabs button.selected,#figTabs button:hover{color:#84f0db;background:#123f47;border-color:#246058}
+#figPng{background:#75e9cb;color:#063736;border-color:#63d4ba}
+#figInfo{margin:0;color:#90b4c5;font-size:13px}
+@media(min-width:1071px) and (max-width:1220px){nav .glyph{display:none}nav button{padding:7px}}
+@media(min-width:731px) and (max-width:940px){nav button{font-size:12px;padding:6px}}
+@media(max-width:730px){nav button{font-size:12px;padding:6px 5px}#figures{padding:12px;width:97vw}#figTabs button,#figures button{font-size:12px;padding:6px}#figView svg{min-width:765px}#figView{overflow-x:auto}}
+@media(max-width:440px){nav{gap:0}nav button{font-size:11px;padding:6px 3px}#more .chev{display:none}}
+@media(max-height:800px) and (min-width:920px){#figures{width:min(94vw,132vh);padding:9px 15px}#figTabs{margin:5px 0 7px}#figures button,#figTabs button{font-size:12px;padding:6px 8px}#figInfo{font-size:12px}}
+/* V4.4 · Align the scene, channels and measurement table on one instrument grid. */
+body{--mut:#b2c6d4;background:#07131d}
+section{box-shadow:none;border-radius:7px}
+.sceneBar,.bar{background:#102735}
+.sceneBar{border-radius:6px 6px 0 0}
+.view{border-radius:0 0 6px 6px}
+body:not(.focus) .modes{height:100%}
+body:not(.focus) .modes button{height:100%;border-radius:0;border:0;border-bottom:2px solid transparent}
+body:not(.focus) .modes button.chosen{background:#12333e;border-bottom-color:#6de5cd}
+#params .bar{padding-right:14px}
+#params #compare{color:#a7f6e5;background:#163944;border-color:#2d5961}
+#params #compare:hover{background:#245060}
+#quickWidth{border:1px solid #305665;border-radius:6px}
+#quickWidth button{font-family:Arial,sans-serif;font-size:14px}
+#quickWidth button.picked{background:#73ead2;color:#04252b}
+#settings output,.read td,.read p b,#status,#waveHint,#timer,#quickWidth span{font-family:Arial,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+#settings output{font-size:1.15em}
+#results th,#settings .bounds,#sampleInfo,.brand span,#hint{color:#adc3cf}
+#settings .bounds{font-family:Arial,sans-serif}
+#results tr.echo-active{background:#173b47}
+#results th,#results td{white-space:nowrap}
+#results th{font-weight:500}
+#status{border-radius:4px;letter-spacing:.03em}
+.actions .go{background:#71e7cf;box-shadow:none}
+#experiments{gap:0;border:1px solid #274252;border-radius:6px;background:#0c202e;overflow:hidden}
+#experiments button{border-radius:0;border:none;background:none}
+#experiments button+button{box-shadow:inset 1px 0 #294151}
+#experiments .glyph{display:none}
+#experiments em{font-family:Arial,sans-serif;font-weight:600;color:#70d7cb}
+#experiments .mini{opacity:1;width:28%;max-width:143px}
+#experiments button:hover{background:#153544}
+#experiments button:after{color:#a3c4d5}
+#timePanel #waveHint b:first-child{color:#88efdb}
+#timePanel #waveHint b:last-child{color:#ffcb89}
+#timePanel #waveHint{white-space:nowrap}
+@media(min-width:1200px){
+ #waveHint{font-size:13px}
+ #results th{font-size:13px}
+}
+@media(min-width:1650px) and (min-height:930px){
+ #results th,#sampleInfo,#quickWidth span,#waveHint,#status{font-size:15px}
+ #quickWidth button{font-size:16px}
+}
+@media(min-width:2000px) and (min-height:1100px){
+ #waveHint,#quickWidth span,#quickWidth button,#status,#sampleInfo{font-size:18px}
+ #results th{font-size:17px}
+ #results td{font-size:22px}
+ #quickWidth{padding:6px 9px 6px 15px;margin:0 27px 7px}
+ #quickWidth button{padding:8px 20px}
+}
+@media(max-width:940px){
+ #experiments button:nth-child(n+3){border-top:1px solid #294151}
+ #params:has(#quickWidth:not([hidden])) .actions{grid-column:2;grid-row:2}
+}
+@media(max-width:548px){
+ body:not(.focus) .modes{height:auto}
+ #params .bar{gap:0}
+ #params #compare{padding:4px 6px}
+}
+
+@media(max-height:830px) and (min-width:800px){
+ #verify4{width:min(96vw,165vh);padding:13px 21px 14px}
+ #verify4 .vrow{margin:0 0 7px}
+ #verify4 #vchart{margin:5px 0 11px}
+ #verify4 button{padding:6px 12px}
+ #verify4 p{margin:5px 0}
+ #verify4 summary,#verify4 p{font-size:13px}
+}

@@ -1,0 +1,576 @@
+/* V5 · Integrated console. Keep camera/fullscreen presentation styles independent. */
+body{
+ --ink:#e9f3f7;--mut:#a5bdcb;--line:#223745;--c:#70e2d0;
+ --deck:#0d202d;--screen:#091923;--rule:#203746;
+ color:var(--ink);background:#06121c;
+ font-family:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif
+}
+main{width:calc(100% - clamp(22px,3.3vw,80px))}
+.brand svg{filter:none}
+.brand h1{letter-spacing:.15em}
+.brand span{letter-spacing:.09em}
+.brand h1 sup{color:#8fd8cb;background:none;border:0;border-left:1px solid #3c5663;border-radius:0;margin-left:1px;padding:0 0 0 9px;font:500 .55em Arial;letter-spacing:.05em}
+header:after{display:none}
+nav{gap:clamp(2px,.6vw,13px)}
+nav>button,nav #more{color:#c9dbe6;font-weight:500;padding:8px 10px}
+nav>button .glyph,nav #more .glyph{display:none}
+#real{color:#c9dbe6}
+.navend{padding-left:clamp(9px,1.3vw,25px);gap:6px}
+.navend #feature,.navend #present{font-weight:600;padding:8px 14px;border-radius:4px}
+.navend #feature{border:0;color:#cadbe5;background:none}
+.navend #feature:hover{background:#153040}
+.navend #feature .glyph{color:#b6d6e1;width:12px}
+
+
+
+section{border:0;border-radius:4px;background:var(--deck)}
+.sceneBar,.bar{background:transparent;border:0;border-radius:0}
+#station,#timePanel{background:var(--screen)}
+#station .view{border-radius:0 0 4px 4px}
+#station .modes .glyph{display:none}
+body:not(.focus) #station .modes button{font-weight:500;color:#adc3d0;letter-spacing:.03em;border-radius:0;padding-inline:clamp(9px,1.1vw,24px)}
+body:not(.focus) #station .modes button.chosen{color:#97efdc;background:none;border-bottom:2px solid currentColor}
+#tuner{width:min(352px,88vw);border-radius:8px}
+#levels button{padding-inline:2px;white-space:nowrap;font-size:13px}
+#levels button:nth-child(3){flex:1.2}
+#stations,#skies{background:#061722a3;border:1px solid #caeff733;border-radius:6px}
+.bar h2 .glyph{display:none}
+.bar h2{letter-spacing:.075em;font-weight:600}
+.bar button,.actions button{border-radius:4px}
+.bar button{border:0;background:none;color:#a8c0d1}
+#params .bar,#outcome .bar{border-bottom:1px solid var(--rule)}
+#params #compare{background:none;color:#83ddcd;padding-right:6px}
+#params #compare:hover,#reset:hover{color:#dcfcf6;background:#173643}
+#settings label{font-weight:400;color:#c9d9e3}
+#settings output{font-size:1.17em;font-weight:600;color:#92e9d6}
+#settings select{color:#e2eff5;background:#0a1924;border-color:#294251;border-radius:4px}
+#settings input[type=range]{height:3px}
+#settings input::-webkit-slider-thumb{width:12px;height:12px;background:#d4f7f0;box-shadow:none;border:2px solid #89ddce}
+#quickWidth{border:none;border-radius:4px;background:#081a25}
+#quickWidth button{border-radius:3px}
+#quickWidth button.picked{background:#1e4c53;color:#a0f5df}
+.actions .go{background:#79ddcd;border-color:transparent}
+.actions #save{background:transparent;color:#c3d6df;border-color:#33515f}
+#timePanel .bar,.scopePlot{background:var(--screen)}
+#timePanel .bar{border-bottom:1px solid #203844}
+#timePanel #traceMode{background:none;border:0;padding:0;gap:2px}
+#traceMode button.picked{color:#90e6d4;background:#163c43}
+#timePanel #waveHint{color:#a8bfce;font-weight:400}
+#timePanel #waveHint b{font-size:1.11em}
+#timePanel .analysisTools button{color:#b6cddb;padding:6px 9px}
+#timePanel .analysisTools button:hover{background:#183546;color:white}
+#timePanel .analysisTools .highlight{color:#84ecda;background:#123338}
+#timePanel #snapshot{color:#c5d1e9;border-right:1px solid #2c4555;border-radius:0;padding-inline:8px 13px}
+#timePanel #snapshot::before{content:'+';font:18px/1 Arial;color:#95bbde}
+#readoutBar{display:flex;align-items:center;gap:12px;height:var(--meter);padding:0 18px}
+#cursorValue{color:#acc4d4;font:500 clamp(12px,.95vw,17px)/1.3 Arial,"Microsoft YaHei",sans-serif;letter-spacing:.012em;font-variant-numeric:tabular-nums}
+#cursorValue::before{content:'游标';font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#91d8ce;margin-right:1.3em}
+#overlayLabel{margin-left:auto;color:#d9caff;border:0;background:none;padding:2px 4px;font:500 clamp(12px,.95vw,17px) Arial,"Microsoft YaHei",sans-serif}
+#overlayLabel::before{content:'';width:27px;border-top:2px dashed currentColor}
+#overlayLabel:hover{color:white}
+#probe strong{font-family:Arial,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+#status{background:none;font-weight:500}
+#status.partial{background:none;color:#ffca88}
+#results th{color:#9fbaca}
+#results td{font-size:clamp(15px,1.15vw,23px)}
+#results tr.echo-active{background:#143542}
+#sampleInfo{gap:10px}
+#snapshotTitle{padding-top:8px}
+#snapshots{width:min(770px,96vw);padding:24px 28px;color:#eef7f9;background:#0c202e;box-shadow:0 15px 65px #010710bf;border:1px solid #34505c;border-radius:10px}
+#snapshots p{font-size:14px;color:#a4bfcf}
+#snapshotRows>div{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;padding:20px 0;border-top:1px solid #2c4658}
+#snapshotRows b,#snapshotRows small{display:block}
+#snapshotRows small{font-size:13px;margin-top:7px}
+#snapshotRows>div>div:last-child{display:flex;gap:7px}
+#snapshotRows button{float:none;padding:7px 13px;border-radius:4px;font-size:14px}
+#snapshotRows [data-action=save]{background:#1b4148;color:#a5f8df;border-color:#356060}
+#snapshotRows [aria-pressed=true]{color:#d5c2ff;border-color:#a894d7}
+#snapshots #snapshotNotice{color:#9edacf;margin:4px 0}
+#experiments{grid-template-columns:repeat(7,minmax(0,1fr));gap:0;border:0;background:#0c1e2a;border-radius:4px}
+#experiments button{justify-content:center;gap:clamp(6px,.85vw,18px);font-weight:500;letter-spacing:.04em;color:#d6e6ed;padding:0 6px;border:none}
+#experiments button+button{box-shadow:none}
+#experiments button+button:before{content:'';position:absolute;left:0;height:34%;width:1px;background:#2c4451}
+#experiments button:after{display:none}
+#experiments em{color:#7eb6b9;border:none;padding:0;font-weight:400;font-size:.9em}
+#experiments button:hover{color:#a8fbea}
+#experiments button:focus-visible{outline-offset:-2px}
+#hint{color:#90abbc}
+#gpu,#fps{font-family:Arial,"Microsoft YaHei",sans-serif;color:#a1b9c8}
+#lessonRead{display:none}
+:root{--meter:clamp(28px,3.5vh,45px);--dock:clamp(40px,5.8vh,65px);--foot:clamp(26px,4vh,42px)}
+#wave{height:calc(var(--traces) - var(--meter))}
+@media(min-width:941px){
+ body{--traces:max(182px,26.5dvh);--minimum:342px;--scene:max(var(--minimum),calc(100dvh - var(--nav) - 2 * var(--g) - var(--bar) - var(--traces) - var(--dock) - var(--foot)))}
+ #experiments{height:var(--dock)}
+ footer{height:var(--foot)}
+ body.presenting{--traces:max(238px,36.5dvh);--minimum:288px;--meter:clamp(32px,4vh,48px)}
+ .presenting:not(.film,.focus) article{grid-template-columns:minmax(0,1fr) clamp(329px,27vw,570px)}
+ .presenting #settings{flex:0 0 auto;gap:10px;padding:13px 20px 2px}
+ .presenting #settings .bounds,.presenting #settings>div:not(:has(#widthMs)),.presenting #params:has(#quickWidth:not([hidden])) #settings>div,.presenting .actions{display:none}
+ .presenting #lessonRead{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(4px,1vh,14px);padding:6px 20px 10px;font-variant-numeric:tabular-nums}
+ .presenting #lessonTitle{font-size:clamp(14px,1.1vw,21px)}
+ .presenting #lessonValue{font:600 clamp(33px,3vw,61px)/1.1 Arial;color:#8df0d8}
+ .presenting #lessonEquation{font:500 clamp(20px,1.44vw,27px)/1.25 "Times New Roman",serif;color:#eef4fb}
+ .presenting #lessonSummary{font-size:clamp(15px,1vw,19px);color:#bfdae8}
+ .presenting #quickWidth{margin:0 18px 14px}
+ .presenting #quickWidth button{font-size:clamp(16px,1.3vw,22px)}
+ .presenting #results td{font-size:clamp(17px,1.42vw,27px);padding-block:clamp(9px,1.7vh,18px)}
+ .presenting #sampleInfo{display:flex;font-size:clamp(13px,1.06vw,19px);color:#a8c7da;padding-top:6px}
+ .presenting #cursorValue{font-size:clamp(14px,1.13vw,21px);color:#d0e5ee}
+ .presenting #waveHint{font-size:clamp(13px,1.1vw,20px)}
+ .presenting .bar h2{font-size:clamp(16px,1.27vw,23px)}
+}
+@media(min-width:941px) and (max-width:1330px){
+ .brand span{display:none}
+ header{gap:8px}.navend{padding-left:7px}
+ nav button,.navend #present,.navend #feature{padding:6px 8px;font-size:13px}
+ #timePanel .analysisHead h2{display:none}
+ #timePanel .analysisTools{gap:2px}
+ #timePanel #waveHint{font-size:13px}
+ #timePanel .analysisTools button,#timePanel #snapshot,#traceMode button{padding:5px 7px}
+ #readoutBar{padding-inline:12px}
+ #experiments button{font-size:13px}
+}
+@media(min-width:941px) and (max-width:1120px){
+ #timePanel #waveHint{display:block;font-size:12px}
+ #timePanel #waveHint b{font-size:13px}
+ #timePanel .bar{gap:3px;padding-inline:8px}
+ #timePanel #snapshot:before{display:none}
+ .presenting #cursorValue{font-size:13px}
+ #overlayLabel:before{display:none}
+ #experiments button{letter-spacing:0}
+ #station .sceneTools #quality,#station .sceneTools>button{padding-inline:6px}
+ body:not(.focus) #station .modes button{padding-inline:8px}
+ #station #qualityName{font-size:12px}
+}
+@media(min-width:941px) and (max-height:745px){
+ #settings label{font-size:13px}
+ #settings input[type=range]{margin:9px 0 6px}
+ #params:has(#quickWidth:not([hidden])) #settings input{margin:7px 0 5px}
+ #params .actions{padding-bottom:10px}
+ #params .actions button{padding-block:6px}
+ #results td{padding-block:5px}
+}
+@media(max-width:940px){
+ main{width:97%}
+ .navend #feature,.navend #present{padding:7px;font-size:12px}
+ nav>button,nav #more{padding:6px}
+ #experiments{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #experiments button{height:41px}
+ #timePanel #waveHint{display:block;font-size:12px}
+ #timePanel .analysisHead h2{display:none}
+ #timePanel .analysisTools{gap:0}
+ #timePanel .analysisTools button,#timePanel #snapshot{font-size:12px;padding:5px}
+ #readoutBar{padding-inline:12px}
+ .presenting{--traces:255px}
+ .read{height:auto;min-height:165px;padding-bottom:9px}
+ .presenting #settings>div:not(:has(#widthMs)),.presenting .actions{display:none}
+ .presenting #settings{grid-column:1/-1;display:flex;gap:2px}
+ .presenting #lessonRead{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px;padding:6px 14px}
+ .presenting #lessonValue{font:600 24px Arial;color:#8df0d8}
+ .presenting #lessonEquation,.presenting #lessonSummary{grid-column:1/-1}
+ .presenting #results td{font-size:17px}
+}
+@media(max-width:800px){
+ .navend #feature .glyph,#timePanel #snapshot::before{display:none}
+ #timePanel .bar{padding-inline:8px}
+ #timePanel #traceMode button{padding-inline:8px}
+ #snapshots{padding:15px}
+}
+@media(max-width:730px){
+ #timePanel #waveHint{display:none}
+ #timePanel:has(#waveHint b) .bar{height:auto;flex-wrap:wrap;padding-block:5px 6px;gap:5px}
+ #timePanel #waveHint:has(b){display:block;text-align:center;order:3;width:100%;font-size:13px}
+ #readoutBar{flex-wrap:wrap;align-content:center;gap:2px 8px}
+ #cursorValue::before{display:none}
+ #cursorValue{font-size:11px;letter-spacing:0}
+ #readoutBar:has(#overlayLabel:not([hidden])){height:auto;min-height:48px}
+ #readoutBar #overlayLabel{margin-left:0}
+ #timePanel #snapshot{border:0}
+ #experiments{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #experiments button:last-child{grid-column:1/-1}
+ #experiments button:last-child:before{display:none}
+ #experiments button:nth-child(n+4){border-top:1px solid var(--line)}
+ nav>button,nav #more{padding:5px 3px}
+}
+@media(max-width:560px){
+ .brand{gap:4px}
+ .brand h1{font-size:17px}
+ .brand h1 sup{font-size:9px;margin-left:0;padding-left:4px}
+ .navend{gap:1px;padding:0}
+ .navend #present,.navend #feature{padding:6px 5px;font-size:11px}
+ .navend #full{padding:5px}
+ #timePanel #traceMode button{padding-inline:5px;font-size:12px}
+ #timePanel .analysisTools button,#timePanel #snapshot{font-size:11px;padding-inline:4px}
+ #experiments button{font-size:12px;gap:4px}
+ #levels button{font-size:12px}
+ #snapshots p,#snapshotRows small{font-size:12px}
+ #snapshotRows>div{padding:11px 0;gap:9px}
+ #snapshotRows button{font-size:13px;padding:6px 9px}
+}
+@media(max-width:365px){
+ .brand h1 sup{display:none}
+ #timePanel .bar{padding-inline:4px}
+ #cursorValue{font-size:10px}
+ #readoutBar{padding-inline:6px}
+}
+
+@media(min-width:941px) and (min-height:760px){
+ #outcome:not(:has(tr:nth-child(4))) #sampleInfo{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule);padding-top:8px;font-size:clamp(13px,1.03vw,18px)}
+ #sampleInfo strong{font:italic clamp(15px,1.12vw,21px) "Times New Roman",serif;white-space:nowrap}
+}
+@media(min-width:941px) and (max-height:800px){
+ .presenting #settings{padding:7px 17px 0;gap:3px}
+ .presenting #lessonRead{gap:6px;padding:6px 17px}
+ .presenting #settings input{margin-block:8px}
+ .presenting #results td{padding-block:10px}
+}
+@media(min-width:941px) and (max-height:690px){
+ body{--minimum:305px;--traces:163px}
+ .presenting #results td{padding-block:7px}
+}
+@media(min-width:941px) and (min-height:801px) and (max-height:970px){
+ #params:has(#quickWidth:not([hidden])) #settings input{margin-block:10px}
+}
+#probe{top:var(--probeTop,3px);bottom:var(--probeBottom,24px)}
+#probe strong{font-size:12px}
+@media(min-width:941px) and (min-height:700px){
+ body.presenting{--traces:min(36.5dvh,calc(100dvh - var(--minimum) - var(--nav) - 2 * var(--g) - var(--bar) - var(--dock) - var(--foot)))}
+}
+@media(min-width:1180px) and (max-width:1330px){
+ .brand span{display:block;letter-spacing:.03em;font-size:10px}
+}
+/* Observation bench. One continuous instrument rail, two independent time bases. */
+body{--ink:#e7eff4;--c:#77dcca;--screen:#081922;--deck:#102330;--rule:#233945;background:#081922}
+main{max-width:2520px;width:calc(100% - clamp(24px,3vw,76px))}
+header{gap:clamp(10px,1.65vw,40px);border-bottom:1px solid var(--rule)}
+.brand>svg{width:39px;height:39px}
+.brand span{font-size:11px;color:#8fa8b7;letter-spacing:.03em}
+.brand h1{font-weight:600}
+nav{gap:.15vw}
+nav>button,nav #more{color:#bfd1db}
+.navend{padding-left:0;border:0}
+#viewSwitch{display:flex;gap:1px;align-items:center;background:#031019;padding:3px;border-radius:5px}
+#viewSwitch button{border-radius:3px;border:0;color:#b1c7d4;padding:9px clamp(9px,.88vw,18px);background:none;font-weight:500}
+#viewSwitch [aria-pressed=true]{background:#244651;color:#a1f5df}
+#viewSwitch button:hover{background:#163340;color:#fff}
+#feature .glyph{display:none}
+section,#station .view{border-radius:0}
+#station .sceneBar{padding-left:0}
+#station .modes button:first-child{padding-left:3px}
+#station .modes button.chosen{border-color:#73d9c9}
+#timePanel .bar{padding-left:2px;border-bottom:1px solid var(--rule)}
+#timePanel #readoutBar{padding-left:3px}
+#params .bar,#outcome .bar{border:0}
+#paramTitle,#outcome h2{letter-spacing:.12em;color:#e8f4f6}
+#settings select{border:0;background:#1a3341;color:#f0f6f8}
+#settings label{color:#afc3d0}
+#settings output{color:#ecf6fa;font:500 clamp(16px,1.23vw,24px) Arial}
+#settings input[type=range]{height:2px;background:linear-gradient(to right,#75cbbc var(--pct,0%),#38515e var(--pct,0%))}
+#settings input::-webkit-slider-thumb{background:#a5e8db;border:0}
+#quickWidth{background:#06151e;padding:4px;display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+#quickWidth span{display:none}
+#quickWidth button,.presenting #quickWidth button{font:500 clamp(13px,1vw,19px) "PingFang SC","Microsoft YaHei",sans-serif;padding:5px 2px;letter-spacing:.01em}
+#quickWidth button.picked{background:#28525b;color:#a6f6e0}
+.actions .go{background:#8ae0d0;border-color:#8ae0d0;color:#082d34}
+#timePanel .analysisTools button{font-weight:400}
+#timePanel #traceMode button{border-radius:2px}
+#timePanel #traceMode button.picked{color:#98eddc;background:none;border-bottom:2px solid #70d4c1}
+#results th{border-color:#304855}
+#results td{font-family:Arial,"PingFang SC",sans-serif}
+#results tr.echo-active{background:#1d3a48}
+#results tr.echo-active td:first-child{box-shadow:inset 2px 0 #82e8d7}
+#sampleInfo{color:#b2cad9;background:transparent;padding:6px 0 0;border:0;justify-content:space-between;white-space:normal}
+#sampleInfo strong{font-family:Arial,"Microsoft YaHei",sans-serif;font-style:normal;color:#87dece}
+#sampleInfo:hover{color:white}
+#experiments{background:transparent;border-radius:0;border-top:1px solid var(--rule)}
+#experiments button{color:#bdced7}
+#experiments button+button::before{display:none}
+#experiments em{color:#7696a5;letter-spacing:.06em}
+footer{border-top:1px solid var(--rule)}
+.gInfo:has(#fps[hidden]){display:none}
+body[data-mode="2"] .gInfo{display:flex}
+#hint{font-size:clamp(11px,.84vw,15px)}
+#captureActions{display:flex;gap:10px;padding:18px 0 8px;border-top:1px solid #2c4658}
+#captureActions button,#endSequence{font-size:14px;float:none;padding:7px 12px;border-radius:4px}
+#reportExport{background:#91e8d7;color:#07232c}
+#endSequence{color:#fff3dc;background:#613f21;border:0}
+#readoutBar:has(#endSequence:not([hidden])) #cursorValue:before{display:none}
+@media(min-width:941px){
+ body{--g:7px;--dock:clamp(40px,6vh,70px);--foot:clamp(27px,3.6vh,44px);--nav:clamp(59px,8vh,92px);--traces:max(183px,27.6dvh)}
+ body:not(.film,.focus) article{column-gap:clamp(17px,1.8vw,42px);row-gap:var(--g);grid-template-columns:minmax(0,1fr) clamp(314px,25.5vw,496px)}
+ body:not(.film,.focus) #params{overflow:visible;position:relative}
+ body:not(.film,.focus) #params{box-shadow:0 var(--g) var(--deck)}
+ #outcome .bar{position:relative}
+ #outcome .bar:before{content:'';position:absolute;left:5%;right:5%;top:0;height:1px;background:#2a4453}
+ .presenting:not(.film,.focus) article{grid-template-columns:minmax(0,1fr) clamp(325px,27vw,550px)}
+ .presenting #lessonRead{padding-inline:20px}
+ .presenting #lessonEquation{font-family:"Times New Roman",serif}
+ .presenting #lessonSummary{font-size:clamp(14px,1.04vw,21px)}
+ .presenting #lessonTitle{color:#adc4cf}
+ .presenting #lessonValue{font-size:clamp(38px,3.3vw,68px)}
+ #snapshots{padding:28px 32px}
+}
+@media(min-width:941px) and (max-width:1270px){
+ header{gap:8px}
+ .brand span{display:none}
+ nav>button,nav #more,.navend #feature,#viewSwitch button{font-size:13px;padding:7px}
+ #feature,.navend #feature{font-size:0;gap:0}
+ #feature .glyph{display:block}
+ #timePanel #waveHint{font-size:12px}
+ #timePanel .analysisTools button{padding-inline:6px}
+}
+@media(min-width:941px) and (max-width:1100px){
+ nav>button,nav #more,.navend #feature,#viewSwitch button{padding:7px 6px}
+ .navend{gap:2px}
+ #full{padding-inline:5px}
+ .brand h1{font-size:18px}
+ #timePanel .bar{gap:1px}
+ #timePanel #waveHint{font-size:11px}
+}
+@media(max-width:940px){
+ .navend{gap:2px}
+ header{height:auto;flex-wrap:wrap;gap:6px}
+ #viewSwitch button{padding:7px;font-size:12px}
+ nav{order:3;flex-basis:100%;justify-content:space-between}
+ .navend{margin-left:auto}
+ #quickWidth{grid-column:1/-1}
+ #experiments button:nth-child(n+3){border:none}
+ #station .sceneBar{padding-inline:6px}
+ #timePanel #readoutBar{padding-inline:8px}
+ body{--traces:246px}
+ #readoutBar:has(#endSequence:not([hidden])){height:auto;min-height:50px;flex-wrap:wrap}
+}
+@media(max-width:580px){
+ .brand>svg{width:26px;height:26px}
+ header .brand h1{font-size:15px;letter-spacing:.08em}
+ .brand h1 sup{display:none}
+ .navend #feature{font-size:0;gap:0}
+ .navend #feature .glyph{display:block}
+ #viewSwitch button{font-size:11px;padding:7px 4px}
+ #viewSwitch button:first-child,#viewSwitch button:last-child{font-size:0}
+ #research:after{content:'研究';font-size:11px}
+ #immersive:after{content:'沉浸';font-size:11px}
+ #settings output{font-size:13px}
+ #timePanel #waveHint:has(b){font-size:12px}
+ .presenting #lessonEquation{font-size:18px}
+}
+
+#sampleInfo{border-radius:0}
+#viewSwitch button[aria-pressed=true]{background:#285058;color:#b3fae8}
+@media(max-width:370px){body:not(.focus) #station .modes button,.focus #station .modes button{font-size:11px;padding:6px 4px}.brand{gap:2px}}
+
+/* V7 · The ocean is the scene. The graph below it is a printable, light-background scope. */
+:root{--face:"Times New Roman","KaiTi","楷体","STKaiti","Kaiti SC",serif;--paper:#f5fafb;--navy:#0a2c40;--marine:#006762}
+body{--deck:#0d2938;--screen:#082232;--c:#82dfce;--ink:#f1f8fa;--rule:#315361;background:#071f2e;color:var(--ink)}
+body,main *,dialog *,input,select,option,#sampleInfo strong,#probe strong,#results td,#settings output,#quickWidth button,#timer,#status,#hint,#gpu,#fps,#qualityName,#lessonValue,#lessonEquation,#focusReadout{font-family:var(--face)!important}
+main{width:calc(100% - clamp(24px,3.2vw,80px))}
+header{border-bottom:1px solid #5f8d9c55}
+.brand>svg{height:clamp(35px,3.1vw,60px);width:auto}
+.brand h1{font-size:clamp(24px,2.02vw,38px);letter-spacing:.14em}
+.brand h1 sup{font-size:.55em;letter-spacing:.02em}
+.brand span{font-size:clamp(12px,.98vw,19px);letter-spacing:.06em}
+nav>button,nav #more,#viewSwitch button,.navend #feature{font-size:clamp(16px,1.23vw,24px)}
+nav>button,nav #more{color:#c1d7df}
+#viewSwitch{padding:3px;background:#041723;border-radius:2px}
+#viewSwitch button[aria-pressed=true]{color:#062533;background:#9ae4d4;border-radius:2px}
+#viewSwitch button:hover{background:#224656;color:#f3fafc}
+#station .modes button,.sceneTools button,#skies button,#stations button,#qualityName,.bar button,#settings label,#settings select,#experiments button,.actions button,#status,#notes,#notes b{font-size:clamp(16px,1.2vw,24px)}
+#station .modes button,.bar button{letter-spacing:0}
+#station .sceneBar{background:none}
+#station .modes button.chosen{color:#98edda}
+#station .sceneTools .glyph{width:17px;height:17px}
+#station .hud b{font-size:clamp(15px,1.15vw,22px)}
+#skies,#stations{border-radius:3px}
+#settings label,.bar button{color:#bdd4df}
+#settings output{font-size:clamp(18px,1.38vw,28px);color:#c5f4e9}
+#settings select{background:#153a4a}
+#settings input[type=range]{background:linear-gradient(to right,#9edbcd var(--pct,0%),#436270 var(--pct,0%))}
+#params .bar h2,#outcome .bar h2,#timePanel .bar h2{font-size:clamp(18px,1.45vw,28px);letter-spacing:.04em}
+#quickWidth button,.presenting #quickWidth button{font-size:clamp(15px,1.12vw,23px);color:#c0d2dc;gap:5px}
+#quickWidth{background:#061c2b;padding:3px;margin-inline:14px}
+#quickWidth i{font-size:.86em;font-style:normal;opacity:.84}
+#quickWidth .picked{background:#a0e6d8;color:#0a333b}
+#timePanel,#timePanel .bar,#timePanel .scopePlot{background:var(--paper);color:var(--navy)}
+#timePanel .bar{padding-inline:clamp(12px,1.36vw,32px);border-bottom:1px solid #cadcdf;gap:6px}
+#timePanel #traceMode button,#timePanel #traceMode button.picked,#timePanel .analysisTools button,#timePanel #snapshot{color:#204450;font-size:clamp(15px,1.17vw,23px);font-weight:500}
+#timePanel #traceMode button.picked{font-weight:700;color:#00615c;border-color:#006e68}
+#timePanel #snapshot{border-color:#adc4cd}
+#timePanel #snapshot:before{display:none}
+#timePanel .analysisTools .highlight{background:#dbecea;color:#004f50}
+#timePanel #waveHint{color:#365c6b;font-size:clamp(15px,1.17vw,24px)}
+#timePanel #waveHint b:first-child{color:#066d66}
+#timePanel #waveHint b:last-child{color:#9b450d}
+#timePanel #readoutBar{padding-inline:clamp(12px,1.36vw,32px);background:#e8f1f3}
+#timePanel .bar button:hover,#timePanel #traceMode button:hover{color:#053845;background:#cbdee2}
+#cursorValue,.presenting #cursorValue{font-size:clamp(15px,1.14vw,23px);color:#244d60}
+#cursorValue::before{color:#055b60;margin-right:1em;font-family:var(--face)}
+#syncLine{background:#122e42bf;box-shadow:none}
+#syncLine:before{border-top-color:#122e42}
+#overlayLabel{color:#60428c;font-size:clamp(14px,1.13vw,22px)}
+#overlayLabel:hover{color:#382065;background:#e8e1f8}
+#sampleInfo{color:#c8dee5;display:flex;padding:7px 0;font-size:clamp(15px,1.16vw,22px)}
+#sampleInfo span{color:#c8dee5}
+#sampleInfo:hover{color:#fff;background:#154153}
+#sampleInfo strong{font-style:normal;font-size:inherit}
+#results th{font-size:clamp(15px,1.06vw,22px)}
+#results td,.presenting #results td{font-size:clamp(18px,1.43vw,28px)}
+#results td.rejected{color:#ffcca1}
+#results tr.echo-active{background:#143e4e}
+#gateWhy{color:#ffd098;font-size:clamp(15px,1.15vw,22px);line-height:1.25}
+#experiments button{color:#d3e3e8}
+#experiments em{font-size:.87em;color:#8bc5c8}
+#hint{font-size:clamp(13px,1vw,19px)}
+#listenRail{display:none}
+.focus #station .sceneBar{left:3vw;right:3vw;top:3vh;background:#071e2dc9;border:0;border-radius:4px;padding:4px 14px;min-height:56px}
+.focus #focus span{color:#bfe8e8;font-size:17px}
+.focus #station .modes button.chosen{border:0;background:#99e2d6;color:#072b39;border-radius:3px}
+.focus:not([data-mode="3"]) #listenRail:not(:empty){position:absolute;bottom:68px;left:2vw;display:flex;gap:14px;z-index:3;transition:opacity .25s}
+.focus #listenRail button{background:#031724c9;border:0;border-left:3px solid var(--signal);padding:9px 15px;border-radius:1px;font-size:clamp(17px,1.45vw,30px);backdrop-filter:blur(14px)}
+.focus #listenRail em,.focus #listenRail span{color:var(--signal);font-style:normal}
+.focus #listenRail b{margin:0 .5em;font-weight:400}
+.focus.still #listenRail{opacity:0;pointer-events:none}
+.focus .hud{left:2vw;right:2vw;bottom:18px}
+@media(min-width:941px){
+ body{--g:10px;--meter:clamp(30px,3.6vh,50px);--traces:max(194px,29vh);--minimum:343px}
+ body:not(.film,.focus) article{column-gap:var(--g);grid-template-columns:minmax(0,1fr) clamp(316px,26.5vw,550px)}
+ #params #settings{padding-block:6px}
+ #timePanel .bar h2{white-space:nowrap}
+ #outcome .read{justify-content:space-evenly}
+ #outcome:not(:has(tr:nth-child(4))) #sampleInfo{font-size:clamp(15px,1.17vw,23px);padding-top:8px}
+ #outcome:has(tr:nth-child(4)) #sampleInfo{display:none}
+ body.presenting{--minimum:283px;--traces:clamp(218px,42vh,calc(100dvh - var(--nav) - 2 * var(--g) - var(--bar) - var(--dock) - var(--foot) - var(--minimum)))}
+ body.presenting:not(.film,.focus) article{grid-template-columns:minmax(0,1fr) clamp(296px,28vw,650px) clamp(293px,27.5vw,620px);grid-template-areas:"scene parameters results" "plot plot plot"}
+ .presenting #station{grid-area:scene}
+ .presenting #params{grid-area:parameters}
+ body.presenting:not(.film,.focus) #params{box-shadow:none}
+ .presenting #timePanel{grid-area:plot}
+ .presenting #outcome{grid-area:results}
+ .presenting #outcome .read{height:calc(var(--scene) - var(--bar));padding-inline:16px}
+ .presenting #outcome .bar:before{display:none}
+ .presenting #outcome .bar,.presenting #params .bar{border-bottom:1px solid #37525d;padding-inline:15px}
+ .presenting #lessonRead{padding:7px 16px;gap:clamp(4px,1.04vh,18px)}
+ .presenting #lessonTitle{font-size:clamp(16px,1.39vw,26px)}
+ .presenting #lessonValue{font-size:clamp(40px,3.56vw,74px);line-height:1.1;color:#9defdb;font-weight:500}
+ .presenting #lessonEquation{font-size:clamp(21px,1.64vw,33px)}
+ .presenting #lessonSummary{font-size:clamp(17px,1.32vw,25px);color:#bfd7e4}
+ .presenting #quickWidth{margin:1px 12px 13px}
+ .presenting #settings{padding-inline:14px}
+ .presenting #results td{font-size:clamp(19px,1.64vw,33px);padding-block:clamp(7px,1.1vh,18px)}
+ .presenting #timePanel #waveHint{font-size:clamp(17px,1.4vw,26px)}
+ .presenting #timePanel .bar h2{display:flex}
+ .presenting #cursorValue{font-size:clamp(16px,1.28vw,24px)}
+ .presenting:not(.focus) #station .sceneBar{padding-inline:0}
+ .presenting:not(.focus) #station .modes button{padding:6px 9px}
+ .presenting:not(.focus) #station #skies{padding:2px;top:6px;right:7px}
+ .presenting:not(.focus) #station #skies button{font-size:15px;padding:4px 8px}
+}
+@media(min-width:941px) and (max-width:1460px){
+ .brand span{display:none}
+ header{gap:8px}
+ nav>button,nav #more,#viewSwitch button,.navend #feature{font-size:16px;padding-inline:7px}
+ .presenting:not(.focus) #station .modes button{padding-inline:6px;font-size:15px}
+ .presenting:not(.focus) #station .sceneTools>button,.presenting:not(.focus) #station #quality{padding-inline:5px}
+ #timePanel .analysisHead h2{display:none}
+}
+@media(min-width:941px) and (max-width:1250px){
+ .brand h1{font-size:21px}
+ nav>button,nav #more,#viewSwitch button{font-size:15px;padding-inline:5px}
+ .navend #feature{font-size:0}
+ #timePanel #traceMode button,#timePanel .analysisTools button,#timePanel #snapshot{padding-inline:6px}
+ #timePanel #waveHint{font-size:14px}
+ #timePanel #readoutBar{padding-inline:9px}
+ .presenting:not(.focus) #station .modes button{font-size:14px;padding-inline:4px}
+ .presenting:not(.focus) #station .hud{gap:5px;left:8px;right:8px}
+ .presenting:not(.focus) #station .hud b{font-size:14px;min-width:91px}
+ .presenting:not(.focus) #station #qualityName{display:none}
+ .presenting:not(.focus) #station .sceneTools,.presenting:not(.focus) #station .modes{gap:0}
+ .presenting:not(.focus) #station .sceneBar{gap:1px}
+ .presenting:not(.focus) #station #skies .glyph{display:none}
+ .presenting:not(.focus) #station #stations{left:4px;top:44px}
+ .presenting:not(.focus) #station #stations button{font-size:14px;padding:5px}
+}
+@media(min-width:941px) and (max-width:1120px){
+ .brand svg{width:30px}
+ .brand sup{display:none}
+ #timePanel .bar{padding-inline:6px}
+ #timePanel #waveHint{font-size:13px}
+ .presenting #timePanel #waveHint{font-size:16px}
+ #results td{padding-block:6px}
+ .presenting #outcome .read{padding-inline:10px}
+ .presenting #quickWidth button{font-size:14px}
+}
+@media(min-width:941px) and (max-height:780px){
+ body{--minimum:340px;--traces:193px}
+ .actions button{min-height:30px}
+ #settings label{font-size:14px;margin-top:0}
+ #settings output{font-size:16px}
+ #settings input[type=range],#params:has(#quickWidth:not([hidden])) #settings input{margin-block:7px}
+ #results td{padding-block:4px}
+ #results th{padding-block:4px}
+ #sampleInfo{padding-block:2px}
+ #notes{margin-block:3px}
+ .presenting #lessonRead{gap:5px}
+ .presenting #results td{padding-block:8px}
+}
+@media(max-width:940px){
+ .brand h1{font-size:20px}
+ nav>button,nav #more,#viewSwitch button{font-size:15px;padding:6px 5px}
+ #timePanel #waveHint{font-size:14px}
+ #timePanel #traceMode button,#timePanel .analysisTools button,#timePanel #snapshot{padding:5px;font-size:14px}
+ #timePanel .bar{padding-inline:5px}
+ #timePanel #readoutBar{padding-inline:7px}
+ #cursorValue,.presenting #cursorValue{font-size:14px}
+ #station .modes button,#skies button,#stations button{font-size:14px}
+ .presenting #lessonEquation,.presenting #lessonSummary{font-size:17px}
+ #sampleInfo{display:flex}
+ #gateWhy{padding-block:6px}
+ .focus #listenRail button{font-size:15px;gap:4px;padding:6px 8px}
+ .focus #listenRail b{display:none}
+}
+@media(max-width:580px){
+ #timePanel #traceMode button,#timePanel .analysisTools button,#timePanel #snapshot{font-size:13px;padding-inline:4px}
+ .brand h1{font-size:17px}
+ .brand svg{width:22px}
+ #station .modes button,#skies button,#stations button{font-size:13px}
+ #stations button{padding:5px 6px}
+ #viewSwitch button{font-size:12px}
+ nav>button,nav #more{padding:5px 2px;font-size:13px}
+ #station .hud b{font-size:12px}
+ #timePanel #waveHint:has(b){font-size:15px}
+ #readoutBar{height:auto;min-height:32px;padding-block:6px}
+ #cursorValue,.presenting #cursorValue{font-size:13px}
+ #settings label,#settings output{font-size:14px}
+ #captureActions button{font-size:14px}
+ .focus #station .sceneBar{padding-inline:4px;top:6px}
+ .focus:not([data-mode="3"]) #listenRail:not(:empty){bottom:97px;gap:6px}
+}
+@media(min-width:941px){
+ body.presenting:not(.focus,.film) article{grid-template-rows:var(--scene) auto}
+ body.presenting:not(.focus,.film) #params{min-height:0}
+ body.presenting:not(.focus,.film) #settings{padding:7px 15px 0;gap:3px}
+ body.presenting:not(.focus,.film) #lessonRead{min-height:0;gap:clamp(4px,.76vh,14px);padding-block:2px 4px}
+ .presenting #quickWidth button{gap:3px}
+ #quickWidth button.picked{background:#9fe5d8;color:#0b3141}
+ .presenting #lessonValue{font-size:clamp(37px,min(3.5vw,5.6vh),69px)}
+ .presenting #lessonSummary{font-size:clamp(16px,min(1.32vw,2.35vh),25px)}
+ .presenting #lessonEquation{font-size:clamp(20px,min(1.64vw,2.7vh),33px)}
+ .presenting #lessonTitle{font-size:clamp(15px,min(1.34vw,2.34vh),26px)}
+ .presenting #settings input[type=range]{margin-block:6px}
+}
+@media(min-width:941px) and (max-width:1010px){
+ .presenting:not(.focus) #station .modes button{font-size:13px;padding-inline:3px}
+ .presenting:not(.focus) #station .modes button:last-child{font-size:0}
+ .presenting:not(.focus) #station .modes button:last-child:after{content:'特写';font-size:13px}
+ .presenting:not(.focus) #station .sceneTools>button,.presenting:not(.focus) #station #quality{padding-inline:3px}
+ .presenting:not(.focus) #station .hud{gap:2px}
+}
+@media(min-width:941px) and (max-height:690px){
+ body.presenting{--minimum:272px;--traces:205px}
+}
+@media(max-width:580px){
+ .navend #feature{font-size:0}
+ #viewSwitch button:first-child,#viewSwitch button:last-child{font-size:0}
+ #station .modes button{padding-inline:4px}
+ #station .sceneTools #qualityName{font-size:14px}
+}

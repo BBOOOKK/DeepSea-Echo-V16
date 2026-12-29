@@ -1,0 +1,313 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>深海回响——基于信号时延与卷积的水下目标探测仿真系统 V16.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071321;color:#eff7ff;font:14px "Microsoft YaHei",sans-serif;--c:#58e8dd;--mut:#97adc3;--line:#24394f}main{width:min(1550px,96%);margin:auto;padding-bottom:20px}header,section,.bar,nav,label{display:flex;align-items:center}header{height:78px;gap:14px}h1{font-size:23px;letter-spacing:3px;margin:0}small,span,p{color:var(--mut)}small{font-size:12px}nav{margin-left:auto;gap:10px}button,select{color:#dbeafa;background:#14283d;border:1px solid #30485f;border-radius:8px;padding:9px 15px;font:inherit;cursor:pointer}button:hover,select:hover{border-color:var(--c)}.on,.go{color:#06212c;background:var(--c);border-color:transparent;font-weight:bold}article{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}section{background:#0d1d30;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:block;min-width:0}.bar{justify-content:space-between;padding:0 20px;height:54px;border-bottom:1px solid var(--line)}h2{font-size:16px;margin:0}h2:before{content:'';display:inline-block;width:4px;height:15px;background:var(--c);vertical-align:-2px;margin-right:10px;border-radius:3px}.bar button{padding:5px 10px;font-size:13px}.view{height:clamp(350px,44vh,560px);position:relative}canvas{display:block;width:100%;height:100%}#sea{touch-action:none}.hud{position:absolute;left:18px;bottom:15px;right:18px;display:flex;align-items:center;gap:12px;pointer-events:none}.hud button{pointer-events:auto;background:#081b2bd9}.hud b{margin-left:auto;font:14px Consolas;color:#bbf6ff}#settings{padding:12px 20px}label{justify-content:space-between;margin-top:11px}output,strong{color:var(--c);font:bold 16px Consolas}input{width:100%;margin:10px 0 5px;accent-color:var(--c);cursor:pointer;height:6px}#params{display:flex;align-items:stretch;flex-direction:column}#settings{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}select{width:100%;margin-bottom:5px}.actions{display:flex;gap:9px;padding:8px 20px 18px}.go{flex:1}#wave{height:clamp(210px,25vh,320px)}.read{padding:14px 20px}table{border-collapse:collapse;text-align:right;width:100%;font:14px Consolas}th,td{padding:9px 0;border-bottom:1px solid var(--line)}th{font:12px 'Microsoft YaHei';color:var(--mut)}td:first-child,th:first-child{text-align:left}p{line-height:1.75;margin:10px 0;font-size:13px}dialog{background:#102339;border:1px solid #395369;border-radius:16px;color:white;width:min(680px,95%);padding:26px}dialog::backdrop{background:#020812bc}dialog p{font-size:15px;color:#bfd2e4}dialog button{float:right}footer{margin:12px 2px;color:#819ab1;font-size:12px}#status{color:var(--c)}@media(max-width:940px){article{grid-template-columns:100%}header{flex-wrap:wrap;height:auto;padding:15px 0}header span,nav small,.bar small{display:none}nav{gap:5px}button{padding:8px}#settings{gap:7px}.bar{padding:0 12px}.view{height:345px}}
+</style><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="interface.css"><link rel="stylesheet" href="instrument.css"><link rel="stylesheet" href="compact.css"><link rel="stylesheet" href="finishing.css"><link rel="stylesheet" href="polish.css"><link rel="stylesheet" href="experiments.css"><link rel="stylesheet" href="desk.css"><link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="launch.css">
+<style>
+#coastViews{position:absolute;left:12px;top:10px;z-index:2;display:flex;gap:3px;padding:3px;background:#051827d9;border:1px solid #cbf0ee55;border-radius:4px;transition:opacity .25s}
+#coastViews button{font-size:clamp(15px,1.1vw,22px);padding:6px 10px;color:#b3f1ec;border:0;border-radius:2px;background:none;white-space:nowrap}
+#coastViews button:hover,#coastViews button[aria-pressed=true]{background:#b6efe3;color:#063945}
+#coastViews button[aria-pressed=true] span{color:inherit}
+body:not(.onCampus) #coastViews button:not(:first-child),body:not(.onCampus) #campusOpen span,.onCampus #stations,.onCampus #listenRail,.onCampus .hud,body.film #coastViews,body[data-mode="1"] #coastViews,body[data-mode="2"] #coastViews,#coastViews[hidden]{display:none!important}
+body:not(.focus):not(.onCampus)[data-mode="3"] #coastViews{top:auto;bottom:69px}
+.focus #coastViews{top:calc(3vh + 68px);left:3vw}
+body[data-mode="0"]:not(.focus) #coastViews{left:30%;top:clamp(7px,1vw,14px)}
+body.onCampus:not(.focus) #coastViews{top:auto;bottom:9px}
+@media(max-width:1250px){body:not(.focus):not(.onCampus) #coastViews button{font-size:14px;padding:4px 6px}}
+@media(max-width:350px){body[data-mode="0"]:not(.focus) #coastViews{left:22%}}
+@media(min-width:941px) and (max-width:1010px){
+ body.presenting[data-mode="0"]:not(.focus) #coastViews{left:23%;top:6px}
+ body.presenting:not(.focus):not(.onCampus) #coastViews button{font-size:13px;padding-inline:4px}
+ body.presenting:not(.focus) #station #skies button{padding-inline:5px;font-size:14px}
+}
+.focus.still #coastViews{opacity:0;pointer-events:none}
+@media(max-width:1060px){#coastViews{left:7px;top:6px}#coastViews button{font-size:14px;padding:4px 6px}}
+@media(max-width:725px){.onCampus:not(.focus) #coastViews{top:auto;bottom:9px}.focus #coastViews{top:88px}}
+@media(max-width:410px){#coastViews button{font-size:13px;padding:4px}}
+</style>
+<link rel="stylesheet" href="study.css"><link rel="stylesheet" href="reading.css"><main id="researchDesk">
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M5 21a19.5 19.5 0 1 1 2.2 13M10 21a14.2 14.2 0 1 1 3.1 13M15 21a9.3 9.3 0 1 1 5.9 12"/><path d="M2 27h10l3-3 2 6 4-9 3 4"/></g><circle cx="25" cy="25" r="2.7" fill="currentColor"/></svg>
+  <div><h1>深海回响 <sup>V16.0</sup></h1><span>基于信号时延与卷积的水下目标探测仿真系统</span></div>
+ </div>
+<div id="viewTabs" role="group" aria-label="主视图">
+  <button id="seaTab" aria-pressed="true" data-icon="water">海域</button>
+  <button id="timeTab" aria-pressed="false" data-icon="osc">时域</button>
+  <button id="freqTab" aria-pressed="false" data-icon="fft">频谱</button>
+  <button id="joinTab" aria-pressed="false" title="同时查看海域与所选波形">联看海域</button>
+ </div>
+  <nav aria-label="工作区">
+  <button id="guide">课程实验</button>
+  <button id="real">实测验证</button>
+  <div class="menuWrap"><button id="more" aria-expanded="false" aria-controls="moreList">更多<span class="chev"></span></button>
+   <div id="moreList" hidden class="floatMenu">
+    <div><h3>研究与数据</h3><button id="scope">声呐仪表</button><button id="figureButton">实验图集</button><button id="bookLog">实验快照</button><button id="lab">噪声实验</button><button id="newSet">留出验证</button><button id="help">原理说明</button><button id="save">导出信号 CSV</button></div>
+    <div><h3>演示与测评</h3><button id="backShow">课堂放映</button><button id="trial">课堂测评</button><button id="cohortDesk">班级汇总</button><button id="observatory">海洋观测</button><button id="feature">出航漫游</button><button id="about">科考背景</button><button id="liveDesk">复位海域</button></div>
+   </div>
+  </div>
+ </nav>
+ <div class="navend"><div id="traceBadge" aria-label="当前观测路径"></div><div id="viewSwitch" role="group" aria-label="操作模式"><button id="research" aria-pressed="true">退出投影</button><button id="present" aria-pressed="false" title="放大实验读数与公式（P）">投影</button></div><button id="full" title="全屏展示" aria-label="全屏展示" data-icon="expand"></button></div>
+</header>
+<div id="joint16" aria-label="波形联看">
+ <label for="width16">脉宽 <input id="width16" type="range" min="2" max="36" step="1" value="12"><output id="read16" for="width16"></output></label>
+ <button id="range16" title="将时间游标定位到此回波"></button>
+ <button id="params16" aria-controls="params outcome">详情 ↓</button>
+</div>
+<article>
+<section id="station">
+ <div class="sceneBar">
+  <div class="menuWrap"><button id="pickView" aria-expanded="false" aria-controls="cameraModes"><span id="lensName">三维海域</span><span class="chev"></span></button><div class="modes floatMenu" id="cameraModes" hidden><button class="chosen" data-icon="cube">三维海域</button><button data-icon="water">水下视角</button><button data-icon="split">二维剖面</button><button data-icon="ship">东方红3 特写</button></div></div>
+  <div class="sceneTools"><span id="focusReadout"></span>
+    <button id="home" title="复位视角" aria-label="复位视角" data-icon="reset"></button>
+    <div class="menuWrap"><button id="quality" data-icon="tune" aria-controls="tuner" aria-expanded="false" title="画质和海况"><b id="qualityName">2K</b></button>
+     <div id="tuner" hidden class="floatMenu">
+      <div class="tuneTitle">渲染画质<small id="raster"></small></div>
+      <div class="segments" id="levels"><button>轻量</button><button>高帧率</button><button class="chosen">2K 超清</button><button>电影级</button></div>
+      <p id="gpuHint"></p>
+      <div id="skies"><button class="chosen" data-icon="dawn">日出</button><button data-icon="sun">晴天</button><button data-icon="moon">黄昏</button></div><div class="tuneTitle">海况<small>仅改变视觉效果</small></div>
+      <div class="segments" id="states"><button>微澜</button><button class="chosen">轻浪</button><button>涌浪</button></div>
+      <div class="tuneTitle">海域<button id="basin" title="点击切换海域">远洋</button></div>
+      <button id="immersive">沉浸观察</button><label><input id="meter" type="checkbox">显示设备与实时帧率</label>
+     </div>
+    </div>
+    <button id="focus" data-icon="focus" aria-label="沉浸演示" title="沉浸演示"></button>
+  </div>
+ </div>
+ <div class="view"><canvas id="gl"></canvas><canvas id="sea"></canvas>
+ <div id="coastViews" role="group" aria-label="西海岸校区近岸机位"><button id="campusOpen" aria-pressed="false" title="观察西海岸校区东门 · 岸线与航行均为示意">西海岸校区<span> · 东门</span></button><button id="coastShip" aria-pressed="false">船校同框</button><button id="coastExit">返回远洋</button></div>
+ <div id="stations" aria-label="科考船观察位置"><button class="chosen">全船</button><button>船艏</button><button>驾驶台</button><button>艉甲板</button><button>航拍</button><button id="fly" aria-pressed="false" title="自动环绕全船，拖动或滚轮可接管镜头"><svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path d="M17 6C6 2-5 13 5 17m0-4v4H1M7 18c11 4 22-7 12-11m0 4V7h4"/><circle cx="12" cy="12" r="2.3"/></svg><span>环绕</span></button></div>
+ <div id="listenRail" aria-label="实时时延与测距"></div>
+ <div id="cinema"><div id="veil"></div><div id="titleBlock"><div id="filmTitle"></div><div id="filmLine"></div></div><button id="skip">进入控制台　›</button><div id="filmProgress"></div></div>
+ <div class="hud" role="group" aria-label="发射与回波时间轴"><button id="pause"></button><button id="replay" data-icon="restart" title="重播" aria-label="重播"></button><button id="rate" title="调整声波演示速率">0.2×</button><div class="transport"><div id="arrivals"></div><input class="track" id="progress" type="range" min="0" max="1500" step="1" value="0" aria-label="回波时间，毫秒"></div><b id="timer"></b></div></div>
+</section>
+<section id="params"><div class="bar"><h2 id="paramTitle">实验设置</h2><div><button id="compare" title="载入 500、504 米的无噪声双目标，切换脉宽对照">脉宽对照</button><button id="reset" data-icon="restart">重置</button></div></div>
+<div id="settings"><select id="preset" aria-label="实验预设"><option>双目标探测</option><option>单目标测距</option><option>近距离双目标</option><option>强噪声环境</option><option>三目标探测</option></select><button id="extraInputs" aria-expanded="false" aria-controls="freq speed"><span>载频与声速</span><span class="chev"></span></button></div>
+<div id="lessonRead" aria-live="polite"><small id="lessonTitle"></small><strong id="lessonValue"></strong><div id="lessonEquation"></div><div id="lessonSummary"></div></div>
+<div id="quickWidth" hidden><span>斜距差 4 m</span><button data-width="12" title="脉宽 12 ms，最小峰距 9.84 ms"><i>1</i> 长脉冲</button><button id="holdGate" title="仅缩短脉宽至 4 ms，保留 9.84 ms 峰距"><i>2</i> 只缩脉宽</button><button data-width="4" title="脉宽 4 ms，最小峰距 3.28 ms"><i>3</i> 再缩峰距</button></div><div class="actions"><button class="go" id="ping" data-icon="ping">重新发射</button><button id="snapshot" aria-haspopup="dialog" title="保存、恢复或叠加实验波形">快照</button></div></section>
+<section id="timePanel"><div class="bar"><div class="analysisHead"><h2 data-icon="osc">信号分析</h2></div><small id="waveHint">点击波形定位时间</small><div class="analysisTools"><button id="detail">放大回波</button> <button id="zoom" title="放大发射脉冲">放大发射</button><button id="trackPeak" hidden>定位首峰</button></div></div><div id="readoutBar"><button id="endSequence" hidden>停止回放</button><button id="pinTime" title="点击一处波形，再固定此处，随后点另一处读出距离差">双游标</button><span id="drValue"></span><span id="cursorValue"></span><button id="overlayLabel" title="点击结束波形叠加" hidden></button></div><div class="scopePlot"><canvas id="wave" aria-label="发射脉冲、接收回波与相关输出，点击波形定位。按 A、B、C 选择已匹配的峰。"></canvas><i id="syncLine"></i><div id="probe" hidden><i></i><strong></strong></div></div></section>
+<section id="outcome"><div class="bar"><h2 data-icon="target">测距结果</h2><small id="status"></small></div><div class="read"><div id="results"></div><p id="notes"></p><div id="gateWhy" hidden></div><button id="sampleInfo" title="代入当前回波的测量值">斜距 = 声速 × 往返时延 ÷ 2 <strong>R = cτ / 2</strong></button></div></section>
+</article>
+
+<footer><span id="hint">拖动旋转视角　·　滚轮缩放　·　拖动目标改变位置</span><span class="gInfo"><i></i><button id="gpu" title="渲染信息">WebGL</button><span id="fps"></span></span></footer>
+</main>
+<dialog id="snapshots" aria-labelledby="snapshotTitle">
+ <button id="closeSnapshots">关闭</button><h2 id="snapshotTitle">实验快照</h2>
+ <p>保存当前参数、目标和噪声样本。叠加后，虚线和当前曲线共用时间轴及纵轴刻度。</p>
+ <div id="snapshotRows"></div><div id="captureActions"><button id="sequencePlay">依次回放</button><button id="reportExport">导出实验报告</button></div><p id="snapshotNotice" role="status"></p>
+</dialog>
+<dialog id="dlg"><button onclick="dlg.close()">关闭</button><div id="info"></div></dialog>
+<script src="three.min.js"></script><script src="boat-mesh.js"></script><script src="flags.js"></script><script src="vessel.js"></script><script src="lab.js"></script><script src="scope.js"></script><script src="experiments.js"></script><script src="course.js"></script><script src="director.js"></script><script src="environment.js"></script><script src="spectrum.js"></script><script src="foam.js"></script><script src="lighting.js"></script><script src="ocean-shade.js"></script><script src="passage.js"></script><script src="spray.js"></script><script src="camera.js"></script><script src="campus.js"></script><script src="south.js"></script><script src="ocean.js"></script><script src="analysis.js"></script><script src="console.js"></script><script>
+const $=id=>document.getElementById(id), colors=['#56f2e0','#ffbf66','#b9a5ff'], F=12000,N=18000;
+const minPeakRatio=.82;
+let targets,seed=56,paused=false,clock=0,detail=false,zoomed=false,frame;
+const controls=[['freq','载波频率',500,3000,100,1500,'Hz'],['widthMs','脉冲宽度',2,36,1,12,'ms'],['noise','噪声标准差',0,1.5,.01,.06,''],['speed','水中声速',1400,1600,5,1500,'m/s']];
+for(let [id,name,min,max,step,v,unit] of controls)$('settings').insertAdjacentHTML('beforeend','<div><label for="'+id+'">'+name+'<output id="'+id+'Val"></output></label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"></div>');
+function rng(s){return ()=>((s=Math.imul(1664525,s)+1013904223>>>0)/4294967296)}
+function config(){return Object.fromEntries(controls.map(([id])=>[id,+$(id).value]))}
+function correlate(signal,template,out,norm){
+ for(let i=0;i<=signal.length-template.length;i++){let r=0;for(let j=0;j<template.length;j++)r+=signal[i+j]*template[j];out[i]=r/norm}
+}
+function simulate({freq,widthMs,noise,speed},seed,objects=targets,received=null,peakRatio=minPeakRatio,tolerance=null){
+ const rand=rng(seed),L=widthMs*12,tx=new Float64Array(L),rx=new Float64Array(N),score=new Float64Array(N);
+ let energy=0;
+ for(let i=0;i<L;i++){tx[i]=Math.sin(Math.PI*i/(L-1))**2*Math.cos(2*Math.PI*freq*i/F);energy+=tx[i]**2}
+ for(let i=0;i<N;i++)rx[i]=noise*Math.sqrt(-2*Math.log(1-rand()))*Math.cos(2*Math.PI*rand());
+ const truth=objects.map(({d},id)=>{
+ let k=Math.round(2*d*F/speed),a=.95/(1+d/520);
+ for(let i=0;i<L;i++)rx[i+k]+=a*tx[i];
+ return {d,id}});
+ if(received)rx.set(received);
+ // 实信号互相关，等价于与时间反转的脉冲卷积后对齐
+ correlate(rx,tx,score,energy)
+ let threshold=Math.max(.12,4.6*noise/Math.sqrt(energy)),peaks=[];
+ for(let i=1;i<=N-L;i++)if(score[i]>threshold&&score[i]>score[i-1]&&score[i]>=score[i+1])peaks.push(i);
+ const candidates=peaks.slice();let hits=[];
+ for(let i of peaks.sort((a,b)=>score[b]-score[a]))if(hits.every(h=>Math.abs(h.i-i)>L*peakRatio))hits.push({i,d:i*speed/(2*F)});
+ // 真值只用于事后匹配与误差统计
+ for(let h of hits){let t=truth.filter(t=>!t.hit).sort((a,b)=>Math.abs(h.d-a.d)-Math.abs(h.d-b.d))[0];if(t&&Math.abs(h.d-t.d)<=(tolerance??Math.max(2,L*speed/(4*F)))){t.hit=h;h.id=t.id}}
+ return {truth,hits,rx,tx,score,threshold,candidates}
+}
+function refresh(){
+ if(typeof rev!=='undefined')rev++;
+ for(let [id] of controls){let r=$(id);r.style.setProperty('--pct',100*(r.value-r.min)/(r.max-r.min)+'%')}
+ const cfg=config();for(let [id,,,,,,unit] of controls)$(id+'Val').textContent=(id==='noise'?cfg[id].toFixed(2):cfg[id])+' '+unit;
+ frame=simulate(cfg,seed,targets,null,gateRatio(cfg),1);clock=0;observeFrame();window.updateTrace?.();
+ const {truth,hits}=frame,matched=truth.filter(t=>t.hit).length;
+ const label=$('extraInputs').firstElementChild;
+ label.textContent=cfg.freq===1500&&cfg.speed===1500?'载频与声速':cfg.freq+' Hz　·　'+cfg.speed+' m/s';
+ $('status').classList.toggle('partial',matched!==truth.length||hits.length!==matched);$('status').textContent=unresolvedTie()?'单峰 · 未分开':'匹配 '+matched+' / '+truth.length;
+ const dyn=Math.max(2,frame.tx.length*cfg.speed/(4*F)),taken=new Set;
+ for(const h of hits){
+  const n=truth.filter(a=>!taken.has(a)).sort((a,b)=>Math.abs(h.d-a.d)-Math.abs(h.d-b.d))[0];
+  if(n&&Math.abs(n.d-h.d)<=dyn)taken.add(n)
+ }
+ $('status').title='先按峰高筛选，再与最近的未匹配目标配对。课堂容差 ±1 m，研究对照 ±'+dyn.toFixed(2)+' m。';
+ $('status').textContent+=' · ±1 m';window.refreshJoint16?.();
+ $('results').innerHTML='<table><tr><th>目标</th><th>往返 ms</th><th>斜距 m</th><th>误差 m</th></tr>'+truth.map(({id,d,hit:h})=>'<tr '+(h?'tabindex="0" title="点击定位回波" data-ms="'+h.i/12+'"':'')+'><td style="color:'+colors[id]+'">● '+ 'ABC'[id]+'</td>'+(h?'<td>'+(h.i/12).toFixed(2)+'</td><td>'+h.d.toFixed(2)+'</td><td>'+Math.abs(h.d-d).toFixed(2)+'</td>':'<td colspan="3">未检出</td>')+'</tr>').join('')+'</table>';
+ // The nearest-target rule breaks ties by index for scoring. A single
+ // midpoint peak cannot identify the scatterer that produced it.
+ if(screenedPeak){
+   const row=$('results').querySelector('tr:not(:first-child):not([data-ms])');
+   if(row){row.cells[1].textContent='候选峰被筛除';row.cells[1].className='rejected'}
+ }
+ if(unresolvedTie()){
+   const m=hits[0],err=Math.abs(m.d-truth[0].d),[tr,other]=Array.from($('results').querySelectorAll('tr')).slice(1);
+   tr.tabIndex=0;tr.dataset.ms=m.i/12;tr.title='唯一峰与 A、B 等距，点击定位';
+   tr.innerHTML='<td>单峰</td><td>'+(m.i/12).toFixed(2)+'</td><td>'+m.d.toFixed(2)+'</td><td>'+err.toFixed(2)+'</td>';
+   other.removeAttribute('data-ms');other.innerHTML='<td colspan="4" style="text-align:center;color:#ffdcaa">命中　±1 m　'+matched+'/2　·　±'+(+dyn.toFixed(2))+' m　'+taken.size+'/2</td>';
+ }
+ $('notes').innerHTML='<span>误报 <b>'+(hits.length-matched)+'</b></span><span>漏检 <b>'+(truth.length-matched)+'</b></span><span>门限 <b>'+frame.threshold.toFixed(2)+'</b></span>';
+ plots()
+}
+function setup(n){
+ fixedGate=false;echoIndex=0;
+ $('preset').selectedIndex=n;
+ targets=[[350,.57],[720,.39],[910,.21]].slice(0,[2,1,2,2,3][n]).map(([d,a])=>({d,a}));
+ if(n===2)targets=[{d:500,a:.62},{d:504,a:.23}];
+ for(let [id,,,,,v] of controls)$(id).value=v;
+ if(n===3)$('noise').value=.86;
+ if(n===2)$('noise').value=0;detail=n===2;$('detail').textContent=detail?'全程波形':'放大回波';seed=56;zoomed=n===2;$('zoom').textContent=zoomed?'恢复发射':'放大发射';run(true);refresh()
+}
+function fit(el){let w=el.clientWidth,h=el.clientHeight,r=Math.max(1.5,Math.min(2,devicePixelRatio));if(el.width!==Math.round(w*r)||el.height!==Math.round(h*r)){el.width=Math.round(w*r);el.height=Math.round(h*r)}let c=el.getContext('2d');c.setTransform(r,0,0,r,0,0);return [c,w,h]}
+function line(c,x,y,u,v,col){c.strokeStyle=col;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
+function plots(){
+ renderLesson();updateReadout(true);window.redrawRuler?.();rev++;if(frequencyMode){plotFrequency(true);return}
+ $('zoom').classList.toggle('highlight',zoomed);$('detail').classList.toggle('highlight',detail);
+ let [c,w,h]=fit($('wave'));if(!w||!h)return;
+ let {l,b,W,H}=traceLayout(w,h);
+ let pair=$('preset').selectedIndex===2;
+ let center=(targets[echoIndex]||targets[0]).d*2000/+$('speed').value;
+ plotSpan=detail?120:1500;
+ let start=detail?Math.min(1380,Math.max(0,Math.round(center/10)*10-50)):0;
+ if(pair&&detail){
+  // Use the same time axis for 4 ms and 12 ms so peak spacing stays comparable.
+  let delay=targets.map(t=>2000*t.d/+$('speed').value),gap=Math.abs(delay[1]-delay[0]);
+  const width=+$('widthMs').value;
+  plotSpan=gap<=8&&width<=12?30:gap<=18&&width<=18?60:120;
+  if(gap+width*2<plotSpan+3){
+   const mid=(delay[0]+delay[1])/2,step=plotSpan/6;
+   start=Math.min(1500-plotSpan,Math.max(0,Math.round(mid/step)*step-plotSpan/2))
+  }
+ }
+ plotStart=start;
+ traceCaption(pair);
+ c.clearRect(0,0,w,h);
+ plotTraces(c,w,h,start,pair);window.redrawRuler?.();
+}
+let bg=document.createElement('canvas'),geo,points=[];
+function terrain(w,h){
+ bg.width=w*2;bg.height=h*2;let c=bg.getContext('2d');c.scale(2,2);
+ let r=rng(184),surface=h*.15;
+ let g=c.createLinearGradient(0,0,0,h);[ [0,'#43749b'],[.14,'#ffc993'],[.15,'#69e3e8'],[.18,'#147c9b'],[.36,'#095171'],[.7,'#062d4b'],[1,'#031226'] ].forEach(([j,k])=>g.addColorStop(j,k));c.fillStyle=g;c.fillRect(0,0,w,h);
+ for(let i=0;i<5;i++){let y=surface-3;c.fillStyle='rgba(28,65,90,.34)';c.beginPath();c.moveTo(0,surface);for(let x=0;x<=w;x+=2)c.lineTo(x,y-((Math.cos(x/61+i*2)+Math.sin(x/29+i)+2)*3+2*r())*(x/w)**2);c.lineTo(w,surface);c.fill()}
+ for(let j=0;j<105;j++){let x=r()*w,k=r()*w*.055;let q=c.createLinearGradient(x,surface,x,h*.86);q.addColorStop(0,'rgba(109,240,255,'+r()*.09+')');q.addColorStop(1,'#56bdff00');c.fillStyle=q;c.beginPath();c.moveTo(x,surface);c.lineTo(x+k,surface);c.lineTo(x+k-w*.09,h*.86);c.lineTo(x-w*.12,h*.86);c.fill()}
+ for(let i=0;i<850;i++){let x=r()*w,y=r();line(c,x,surface+12*y*y,x+r()*23,surface+12*y*y,'rgba(202,255,255,'+r()*.45+')')}
+ for(let i=0;i<1200;i++){c.fillStyle='rgba(182,243,255,'+r()*.33+')';c.fillRect(r()*w,surface+r()*h,1.2,1.2)}
+ // 分层海床，叠加岩面细纹
+ for(let k=0;k<5;k++){
+ let v=0;for(let x=0;x<w;x+=.5){
+ v=v*.95+(r()-.5)*2;
+ let u=x/w,y=h*(.68+k*.064+.055*Math.sin(u*10+k)+.021*Math.sin(u*32+3*k)+.012*Math.sin(u*67+k)-.14*Math.pow(Math.abs(2*u-1),5))+v;
+ let grad=c.createLinearGradient(x,y,x,y+h*.18);grad.addColorStop(0,['#105373','#0b4561','#0a3853','#09293f','#061d31'][k]);grad.addColorStop(1,'#041324');c.fillStyle=grad;c.fillRect(x,y,.65,h);
+ c.fillStyle='rgba(73,155,177,'+r()*.22+')';c.fillRect(x,y,.6,r()*8)
+ }}
+ let x=w*.117,y=surface;c.save();c.translate(x,y);let sc=Math.min(1.2,w/850,h/355);c.scale(sc,sc);
+ c.fillStyle='#102b42';c.beginPath();c.moveTo(-58,-11);c.lineTo(64,-15);c.lineTo(51,1);c.lineTo(-49,1);c.fill();line(c,-49,0,51,0,'#ff9050');
+ c.fillStyle='#ecf4ee';c.fillRect(-28,-23,57,11);c.fillRect(1,-34,26,13);c.fillRect(-2,-35,32,3);c.fillStyle='#16364b';for(let j=0;j<5;j++)c.fillRect(3+j*5,-31,4,4);for(let j=0;j<10;j++)c.fillRect(-25+j*5,-20,3,3);
+ c.fillRect(10,-49,2,16);c.fillRect(3,-44,17,2);c.fillRect(-41,-31,3,21);line(c,-40,-30,-58,-16,'#20384b');line(c,-40,-30,-22,-16,'#20384b');c.fillStyle='#fa813e';c.fillRect(-19,-28,15,5);c.fillRect(11,-49,9,4);c.restore();
+ geo={x,y,sx:(w-x-23)/1000,sy:h*.71/500};
+ c.font='13px "Times New Roman"';c.fillStyle='#b3d6e5';for(let i=100;i<=500;i+=100){let yy=y+i*geo.sy;line(c,0,yy,9,yy,'#abccdc');c.fillText(i+' m',12,yy+4)}
+ for(let i=200;i<=1000;i+=200){let xx=x+i*geo.sx;line(c,xx,y+2,xx,y+9,'#abccdc');c.fillText(i,xx-10,y+22)}
+}
+function draw(){
+ let [c,w,h]=fit($('sea'));if(bg.width!==2*w||bg.height!==2*h)terrain(w,h);c.drawImage(bg,0,0,w,h);
+ let {x,y,sx,sy}=geo,d=clock*+$('speed').value;
+ function ring(X,Y,r,col){if(r<1)return;c.save();c.beginPath();c.rect(0,y,w,h-y);c.clip();c.beginPath();c.ellipse(X,Y,r*sx,r*sy,0,0,Math.PI*2);c.strokeStyle=col;c.lineWidth=1.6;c.stroke();c.restore()}
+ for(let j=0;j<4;j++)ring(x,y,d-j*10,['#82fff8','#6af8f8aa','#6af8f865','#6af8f826'][j]);
+ function dot(X,Y,col,size){c.beginPath();c.arc(X,Y,size,0,Math.PI*2);c.fillStyle=col;c.shadowColor=col;c.shadowBlur=12;c.fill();c.shadowBlur=0}
+ dot(x,y,'#edffff',5);
+ points=targets.map(({d:D,a},i)=>{
+ let u=x+D*Math.cos(a)*sx,v=y+D*Math.sin(a)*sy,col=colors[i];
+ c.setLineDash([5,6]);line(c,x,y,u,v,col+'96');c.setLineDash([]);
+ if(d>D&&d<2*D){ring(u,v,d-D,col+'65');let f=(2*D-d)/D;dot(x+(u-x)*f,y+(v-y)*f,col,4)}
+ c.strokeStyle=col;c.beginPath();c.arc(u,v,14,0,Math.PI*2);c.stroke();c.save();c.translate(u,v);c.rotate(Math.PI/4);c.fillStyle=col;c.shadowColor=col;c.shadowBlur=14;c.fillRect(-5,-5,10,10);c.restore();
+ let xx=Math.min(w-95,u+19),yy=v+(i===2?33:-24);if(u>w-105)xx=u-108;
+ if(targets.length===3&&i===1&&w<670){xx=Math.max(2,u-103);yy=v-22}
+ if(targets.length===3&&i===2&&w<670){xx=Math.min(w-90,u-55);yy=v+42}
+ c.fillStyle='#041628da';c.beginPath();c.roundRect(xx,yy-16,86,26,6);c.fill();c.fillStyle=col;c.font='bold 15px "Times New Roman"';c.fillText('ABC'[i]+'  '+D.toFixed(1)+' m',xx+6,yy+1);
+ return {u,v}
+ });
+ $('timer').textContent=(clock*1000).toFixed(0)+' / 1500 ms'
+}
+let cameraView=0,ocean=null,anim=0,turning=null;
+const modes=Array.from(document.querySelectorAll('.modes button'));
+function view(i){if(!ocean)i=2;document.body.dataset.mode=i;cameraView=i;$('lensName').textContent=modes[i].textContent;
+$('hint').textContent=['拖动旋转 · 滚轮缩放 · 拖动目标改变斜距　 /　场景标注为设定斜距','拖动旋转 · 滚轮缩放 · 拖动目标改变斜距','拖动目标可改变位置，横纵比例随视窗调整','东方红3 科考船　 /　拖动环绕观察 · 滚轮缩放 · 航行仅作示意'][i];modes.forEach((b,j)=>{b.classList.toggle('chosen',i===j);b.setAttribute('aria-pressed',i===j)});$('gl').hidden=i===2;$('gl').style.display=i===2?'none':'block';$('basin').hidden=i===2||i===1;$('quality').hidden=$('home').hidden=i===2;ocean?.resetCam()}
+let then=performance.now(),lastScene='',rev=0;
+function useSection(){
+ ocean=null;turning=null;$('coastViews').hidden=true;document.body.classList.remove('onCampus');
+ if(film>=0)endFilm();
+ view(2);
+ for(const control of document.querySelectorAll('.modes button:not(:nth-child(3)),#feature,#quality,#home,#basin,#stations button,#skies button,#levels button,#states button')){
+  control.disabled=true;
+  control.title='三维视图需要 WebGL，二维剖面可继续测距和实验'
+ }
+ $('tuner').hidden=true;$('quality').setAttribute('aria-expanded','false');
+ $('gpu').textContent='WebGL 不可用 · 二维模式';
+ $('gpu').title='已启用二维剖面，测距、信号实验室和数据验证均可使用。恢复图形加速后刷新页面可重新尝试三维模式。';
+ rev++
+}
+try{ocean=ocean3D()}catch(err){console.warn('已切换到二维剖面',err);useSection()}
+$('gl').addEventListener('webglcontextlost',useSection);
+modes.forEach((b,j)=>b.onclick=()=>view(j));$('home').onclick=()=>{ocean?.resetCam();rev++};
+$('basin').onclick=()=>{ocean?.basin();rev++};
+function tick(now){if($('launch')?.open||$('dlg').open||$('snapshots').open||$('verify4')?.open||$('figures')?.open||document.hidden){then=now;requestAnimationFrame(tick);return}if(!paused)clock=(clock+Math.max(0,Math.min(100,now-then))*rate/1000)%1.5;if(!paused)anim+=Math.max(0,Math.min(100,now-then))/1000;then=now;
+if(film>=0)sequence(now);
+let key=[rev,cameraView,clock,anim,seaEl.clientWidth,seaEl.clientHeight].join('/');
+if(key===lastScene||$('dlg').open){requestAnimationFrame(tick);return}lastScene=key;
+if(seaEl.clientWidth&&seaEl.clientHeight){if(!ocean||cameraView===2)draw();else ocean.paint(...fit($('sea')),anim,cameraView===1,cameraView===3)}
+afterDraw(now);requestAnimationFrame(tick)}
+let active=-1;
+const seaEl=$('sea');
+function pointer(e){let b=seaEl.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]}
+function nearest(u,v){return points.findIndex(p=>Math.hypot((u-p.u)*.57,v-p.v)<24)}
+seaEl.onpointerdown=e=>{active=nearest(...pointer(e));if(active<0&&cameraView!==2)turning=pointer(e);seaEl.setPointerCapture(e.pointerId)};
+seaEl.onlostpointercapture=()=>{active=-1;turning=null};
+seaEl.onwheel=e=>{if(ocean&&cameraView!==2){e.preventDefault();rev++;ocean.zoom(Math.exp(-e.deltaY*.001))}};
+seaEl.onpointermove=e=>{
+ let [u,v]=pointer(e);seaEl.style.cursor=active>=0||turning?'grabbing':nearest(u,v)>=0?'move':cameraView===2?'default':'grab';
+ if(turning&&ocean){rev++;ocean.orbit(u-turning[0],v-turning[1]);turning=[u,v];return}
+ if(active<0||!targets[active])return;
+ let [a,b]=!ocean||cameraView===2?[(u-geo.x)/geo.sx,(v-geo.y)/geo.sy]:ocean.unproject(u,v);
+ let X=Math.max(35,a),Y=Math.min(440,Math.max(55,b));
+ targets[active]={d:Math.min(1000,Math.round(10*Math.hypot(X,Y))/10),a:Math.atan2(Y,X)};refresh()
+};
+function run(on){paused=!on;$('pause').innerHTML=svgIcon(on?'pause':'play');$('pause').title=on?'暂停':'继续';$('pause').setAttribute('aria-label',$('pause').title);if(!on){rev++}}
+$('pause').onclick=()=>run(paused);$('replay').onclick=()=>{clock=0;run(true)};
+$('ping').onclick=()=>{seed++;run(true);refresh()};
+$('reset').onclick=()=>{setReference(null);setDomain(false);setup(0);ocean?.resetCam()};$('preset').onchange=e=>{setup(e.target.selectedIndex);ocean?.resetCam()};
+$('compare').onclick=()=>{
+ setDomain(false);setup(2);ocean?.resetCam();
+ if(cameraView===3)view(0);
+ $('quickWidth').querySelector('[data-width="12"]').click()
+};
+for(let [id] of controls)$(id).oninput=()=>{if(id==='widthMs')fixedGate=false;refresh()};
+$('detail').onclick=()=>{detail=!detail;$('detail').textContent=detail?'全程波形':'放大回波';plots()};
+$('zoom').onclick=()=>{zoomed=!zoomed;$('zoom').textContent=zoomed?'恢复发射':'放大发射';plots()};
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&film<0&&!$('verify4')?.open&&!$('figures')?.open&&!$('dlg').open&&document.body.classList.contains('focus'))$('focus').click()});
+$('full').onclick=()=>{
+ if(window!==parent&&new URLSearchParams(location.search).has('lesson')){parent.postMessage('echo15-full','*');return}
+ (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.())?.catch(()=>{$('full').title='当前窗口无法进入全屏'})
+};
+function modal(html){$('info').innerHTML=html;$('dlg').showModal()}
+$('help').onclick=()=>modal(`<h2>从回波到距离</h2><p>“放大回波”一般显示所选目标附近 120 ms 的接收波形与相关输出。脉宽对照会按目标间隔和脉宽放大到 30 或 60 ms。发射脉冲使用独立时间轴，回波和相关输出共用另一根时间轴。</p><p>① 发射一段两端逐渐减弱的正弦脉冲。船下的白点是收发器，青色波前表示发射，彩色亮点表示返回。剖面横纵比例随窗口变化。</p><p>② 将每条反射路径看成一个延迟冲激。所有延迟、衰减的脉冲相加，再叠加高斯噪声，得到接收波形。</p><strong>h(t) = ∑ aᵢ δ(t − τᵢ)　　y(t) = x(t) ∗ h(t) + n(t)</strong><p>③ 把发射脉冲沿接收波形滑动，逐点相乘再求和，除以脉冲能量。与时间反转的脉冲做卷积也可得到同样的相关结果。超过虚线门限的局部峰按强度筛选，默认峰距为脉宽的 82%，间距不超过设定峰距时只保留较强峰。「只缩脉宽」保留 9.84 ms 的原峰距。</p><p>④ 用峰的位置计算往返时延。例如声速为 1500 m/s，回波延迟 400 ms，单程距离就是 300 m。</p><strong>d = cτ / 2</strong><p>系统只估计斜距。角度来自场景，颜色根据检测后与真值的匹配分配。模型假设声速恒定、目标静止，忽略海底反射与折射。每行波形独立缩放。</p>`);
+$('save').onclick=()=>{
+ let rows=['time_ms,tx,rx,correlation,threshold,detected_range_m'],map=new Map(frame.hits.map(h=>[h.i,h.d]));
+ for(let i=0;i<N;i++)rows.push([i/12,frame.tx[i]||0,frame.rx[i],frame.score[i],frame.threshold,map.get(i)??''].join(','));
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download='echo-'+seed+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+$('gpu').onclick=()=>modal('<h2>渲染设备</h2><p>'+$('gpu').title+'</p><p>拖动空白处调整视角，滚轮缩放，拖动潜航器改变位置。视角变化不影响计算。模型大小与水深经过视觉缩放，场景中的标签为设定斜距。</p>');
+$('about').onclick=()=>modal(`<h2>东方红3　·　科考背景</h2><p>中国海洋大学第三代深远海综合科考实习船于 2019 年投入运行，船长 103.8 米、型宽 18 米。本模型根据海大船舶中心公布的外观资料绘制，设备和船体比例为教学示意。</p><h3>科考船如何看见海底？</h3><p>在首次西太平洋深远海综合科考航次中，“东方红3”利用全海深多波束系统获取地形信息，为潜标与浮标布放提供参考。</p><p>这里提取了其中的往返时延测距原理。拖动目标，观察相关峰随距离移动。真实多波束测量还需要波束方向、船舶姿态、声速剖面等信息。本实验不提供实测海图，三维场景中的潜航器和回波均为合成数据，实测验证模块单独使用 NOAA 和 DeepShip 数据。</p><p><a target="_blank" rel="noopener" href="https://cbzx.ouc.edu.cn/kkcd/list.htm">船舶中心 · 实船档案</a>　　 <a target="_blank" rel="noopener" href="https://news.ouc.edu.cn/2019/1201/c309a98743/page.htm">海大新闻 · 西太平洋航次</a></p>`);
+installLab();$('scope').onclick=showScope;setup(0);mountConsole();mountAnalysis();mountDesk();installDirector();new ResizeObserver(()=>{$('probe').hidden=true;plots();rev++}).observe($('wave'));requestAnimationFrame(tick)
+</script><script src="records.js"></script><script src="validation.js"></script><script src="figures.js"></script><script>mountFigures()</script><script src="holdout-data.js"></script><script src="workspace.js"></script><script src="launch.js"></script><script src="reading.js"></script><script src="return.js"></script></html>

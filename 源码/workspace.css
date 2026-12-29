@@ -1,0 +1,148 @@
+/* V8 • A persistent instrument index and a full-width worksheet for every experiment. */
+:root{--reef:#70e8ce;--hull:#071d29;--deck8:#092331;--soft8:#9dbac3}
+body{font-family:var(--face);background:#051923}
+#observatory,#bookLog,#liveDesk,#traceBadge{display:none}
+#settings output,#results td,#results th,#settings label,button,input,select,option,#timePanel,#params,#outcome,.brand h1 sup,#waveHint{font-family:var(--face);font-variant-numeric:tabular-nums}
+#params .bar h2,#outcome .bar h2{letter-spacing:.08em}
+#outcome #results td:nth-last-child(2){font-weight:600;color:#95f1d8}
+#results td,#results th{border-bottom:1px solid #31505b99}
+#station .view{box-shadow:inset 0 0 0 1px #3c5d6970}
+body #experiments button em{color:#72dbcc;font-family:"Times New Roman";font-size:1.07em}
+#liveDesk[aria-current],#liveDesk:hover{background:#173d44;color:#9efbe1}
+@media(min-width:1270px) and (min-height:700px){
+ body:not(.presenting,.focus,.film){--rail8:clamp(112px,9.6vw,191px)}
+ body:not(.presenting,.focus,.film) main{max-width:2660px;padding-left:var(--rail8);width:97%}
+ body:not(.presenting,.focus,.film) header{position:relative}
+ body:not(.presenting,.focus,.film) header .brand span{display:inline;letter-spacing:.04em;color:#a3bcc7}
+ body:not(.presenting,.focus,.film) nav{position:absolute;left:calc(-1 * var(--rail8));top:0;width:calc(var(--rail8) - 15px);height:100svh;max-height:1600px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:clamp(3px,.68vh,12px);padding-top:2.1vh;background:#071e29;border-right:1px solid #345562;z-index:6}
+ body:not(.presenting,.focus,.film) nav:before{content:'观 测 台';text-align:center;font:500 clamp(15px,1vw,22px) var(--face);padding:0 0 1.8vh;color:var(--soft8);border-bottom:1px solid #29495a}
+ body:not(.presenting,.focus,.film) nav :is(#guide,#real,#scope,#more,#figureButton,#liveDesk,#observatory,#bookLog){
+ display:flex;width:100%;justify-content:center;align-items:center;gap:.45em;padding:0 .2em;border-radius:0;font:500 clamp(15px,1.07vw,23px) var(--face);height:clamp(45px,7.2vh,91px)}
+ body:not(.presenting,.focus,.film) nav .glyph{display:inline-block;width:1.12em;height:1.12em;opacity:.91}
+ body:not(.presenting,.focus,.film) #liveDesk{border-left:3px solid var(--reef)}
+ body:not(.presenting,.focus,.film) #moreList{top:auto;right:auto;left:0;bottom:100%;width:max-content}
+ body:not(.presenting,.focus,.film) nav .menuWrap{margin-top:auto;margin-bottom:1em}
+ body:not(.presenting,.focus,.film) #traceBadge{display:block;white-space:nowrap;color:#b2c9d4;font-size:clamp(16px,1.15vw,23px);margin-right:1.4vw}
+ #traceBadge span{color:#82c4df}#traceBadge b{font-weight:500;color:var(--reef)}
+ body:not(.presenting,.focus,.film) #timePanel .analysisHead h2{display:none}
+ body:not(.presenting,.focus,.film) .brand>svg{height:2.45em}
+ body:not(.presenting,.focus,.film) #experiments{background:#092432;border-top:1px solid #457385}
+ body:not(.presenting,.focus,.film) #params .bar h2:before{content:'01　';font:400 .83em 'Times New Roman';color:#78b4b5}
+ body:not(.presenting,.focus,.film) #outcome .bar h2:before{content:'02　';font:400 .83em 'Times New Roman';color:#78b4b5}
+}
+@media(max-width:1460px){body:not(.presenting,.focus,.film) header .brand span{display:none}}
+.labtrail{display:flex;gap:.45em;align-items:center;flex-wrap:wrap}
+.labtrail button,.studyTest button,#pilotForm button{border:1px solid #426572;background:transparent;color:#c2e2e5;font-family:var(--face);padding:.39em .82em;border-radius:3px}
+#labtrail{padding:.38em 0 .6em;border-bottom:1px solid #2d505d;margin-bottom:.6em}
+#labtrail span,#dlg.studyTest h2 span{font-size:.83em;color:var(--soft8)}
+#labtrail button{padding:.24em .6em;font-size:.95em}
+#labtrail button:hover,.studyTest button:hover,#pilotForm button:hover{color:white;background:#184557}
+#dlg.course[open],#dlg.studyTest[open]{border-radius:0;background:#061c29;border:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:clamp(12px,2.2vh,38px) max(3.2vw,calc((100vw - 2000px)/2));font-family:var(--face)}
+#dlg.course h2{margin-bottom:.46em}
+#dlg.course #ctabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid #274352;background:#0a2635}
+#dlg.course #ctabs button{border-radius:0;padding:.57em .21em;font-size:clamp(15px,1.14vw,24px);white-space:nowrap}
+#dlg.course #ctabs button.chosen{color:#b6ffe8;background:#0e3c43;border-bottom:2px solid #7df1ca}
+#dlg.course #info{max-width:100%;margin:auto}
+#dlg.course #ctrlBody canvas,#dlg.course #labBody canvas{font-variant-numeric:tabular-nums}
+#dlg.studyTest #external,#pilotForm{font:clamp(16px,1.23vw,26px)/1.43 var(--face)}
+#external{max-width:1440px;margin:auto}
+#external section{border:0;border-top:1px solid #386172;background:none;margin-top:.8em;padding:.66em .25em}
+#external h3{font-size:1.25em;margin:0 0 .36em}
+#external p{margin:.38em 0;font-size:1em;line-height:1.45}
+#external #sigmas{display:flex;gap:.5em}
+#external .testkey{font-size:.91em;color:#a5bfcb}
+#external .testcolumns{display:grid;grid-template-columns:2fr 1fr;gap:1em;margin:.8em 0}
+#external #testcells{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;align-items:center}
+#external #testcells button{padding:.25em .1em;border:0;border-radius:1px;background:#352d29;color:#ffc896}
+#external #testcells .hit2{background:#135453;color:#afffea}
+#external #testcells .hit1{background:#80512f;color:white}
+#external button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffcb89;color:white}
+#testStats{border-left:1px solid #37646e;padding-left:1em;align-self:center}
+#testStats strong{display:block;color:var(--reef);font-size:1.65em}
+#external #pingBars{display:flex;gap:.2em;height:clamp(78px,13vh,188px);align-items:stretch;border-bottom:1px solid #477685}
+#external #pingBars button{flex:1;min-width:0;padding:0;background:linear-gradient(to top,#66b8cf var(--z),transparent var(--z));border:none}
+#external #pingBars button[aria-pressed=true]{background:linear-gradient(to top,#ffca87 var(--z),transparent var(--z))}
+@media(max-width:810px){#dlg.course #ctabs{grid-template-columns:repeat(4,minmax(0,1fr))}#labtrail span{display:none}#labtrail{gap:.18em}#labtrail button{font-size:14px;padding:.3em .4em}#external .testcolumns{grid-template-columns:1fr}#dlg.course h2{font-size:17px;flex-wrap:wrap}#external #sigmas{flex-wrap:wrap}#external #pingBars{gap:1px}}
+@media(max-width:480px){#dlg.course #ctabs button{font-size:14px}#labtrail button{font-size:13px}#dlg.course h2{max-width:78%}}
+@media(min-width:1270px) and (min-height:700px){body:not(.presenting,.focus,.film) header .navend{margin-left:auto}}
+#dlg:has(#pilotForm){width:min(880px,96vw);max-height:93svh;padding:clamp(14px,2vw,35px);border:1px solid #557783}
+#pilotForm{font:400 clamp(16px,1.33vw,23px)/1.5 var(--face);color:#f2f9fd}
+#pilotForm fieldset,.feedback{min-width:0;border:0;border-top:1px solid #37565d;margin:1em 0;padding:.55em 0}
+#pilotForm legend,.feedback b{color:var(--reef);padding:0 .7em 0 0;max-width:100%}
+#pilotForm label{max-width:100%;display:inline-flex;align-items:center;gap:.5em;padding:.35em .9em .35em .22em;cursor:pointer;color:#e7f3f7;white-space:normal}
+#pilotForm input{margin:0;width:1em;height:1em;accent-color:var(--reef)}
+#pilotForm p{font:inherit;line-height:1.5;color:#aec9d5}
+
+#pilotForm #apply12{margin-top:1em;padding-top:.8em;border-top:1px solid #2c525c}
+#apply12 summary{cursor:pointer;color:#8ae5d3}
+#applyForm12 fieldset{min-width:0}
+#applyForm12 input{accent-color:#7adfc9}
+
+/* V14 • Separate the configured targets, detector output and scored matches. */
+body:not(.presenting,.film,.focus) #traceBadge{line-height:1.25;text-align:right;letter-spacing:.015em}
+#traceBadge small{display:block;font-size:.88em;color:#b5cdd7;letter-spacing:.028em}
+#traceBadge span{display:inline;color:#d5eaf1}
+#traceBadge b{color:#9aefd8}
+#pilotForm button,#cohortResults14 button{float:none}
+#pilotForm .labtrail{display:flex;align-items:center;flex-wrap:wrap;gap:.52em;margin:.55em 0}
+#pilotForm .labtrail button{font:inherit;font-size:.95em;color:#c8ede6;border:1px solid #407576;background:transparent;padding:.32em .68em;white-space:normal}
+#pilotForm .labtrail :is(button:is(#paired14,#toPost14,#post14,#savePilot,#loadClass14,[type="submit"]),button[aria-pressed=true]){background:#a5efdc;color:#06292e}
+#pilotForm .labtrail button:hover{border-color:#88deca;color:white;background:#15434a}
+#pilotForm label:has(#assign14){white-space:nowrap}#pilotForm select{width:auto;font:inherit;color:#def9f6;background:#0c2936;padding:.27em .55em;border:1px solid #3b666c}
+#pilotForm details summary{cursor:pointer;color:#86decf}
+#pilotForm article{display:block}
+#pilotForm article figure{margin:.6em auto 1em;max-width:720px}
+#pilotForm article svg{display:block;width:100%;height:auto;background:#06202a}
+#pilotForm article figcaption{font:inherit;font-size:.95em;color:#ffe0a9;padding-bottom:.48em}
+#pilotForm .scores14{display:grid;grid-template-columns:repeat(4,1fr);gap:.45em;margin:1em 0}
+#pilotForm .scores14 span{border-top:2px solid #6ec6b5;padding:.48em 0;font-variant-numeric:tabular-nums}
+#pilotForm .scores14 b{color:#f8d096;font-weight:500}
+#pilotForm fieldset label:has(input:checked){color:#9cebd4}
+#pilotForm [hidden]{display:none!important}
+#cohortResults14{margin-top:1em}
+#pilotForm #cohort14{margin-left:auto}
+@media(max-width:700px){#pilotForm .scores14{grid-template-columns:repeat(2,1fr)}#pilotForm #cohort14{margin-left:0}#pilotForm #assign14{max-width:54vw}#pilotForm label{padding-right:.3em}}
+@media(min-width:1270px) and (max-width:1500px){body:not(.presenting,.film,.focus) header:has(#resumeLecture) #traceBadge{font-size:14px}}
+
+#pilotForm .labtrail button[aria-pressed=false]{color:#cfe7df;background:transparent}
+#pilotForm .labtrail button[aria-pressed=false]:hover{color:#fff;background:#103847}
+#pilotForm .labtrail button[aria-pressed=true]{color:#052732;background:#a5efdc;border-color:#b0ffde}
+
+/* The same plot area is used for the timed and manual clip conditions. */
+#pilotForm #task15{max-width:min(15em,54vw)}
+#dlg:has(#watch15){padding-block:1em}
+#dlg:has(#watch15) #info{padding-right:0}
+#dlg:has(#watch15) #info>h2{margin:0 0 .3em;padding-right:4em}
+#pilotForm #watch15 .labtrail:first-child{padding-right:2em}
+#watch15 b{color:#adf1da;font-weight:500;margin-right:auto}
+#pilotForm #watch15 p{margin:.52em 0;color:#d2e7ec}
+#watch15 #case15{display:grid;place-content:center stretch;background:#031821;min-height:clamp(190px,41svh,449px);position:relative;isolation:isolate}
+#movie15{display:block;position:static;width:100%;height:clamp(190px,41svh,449px);max-width:100%;object-fit:contain;background:#031821}
+#watch15 #study15{padding:.8em;min-width:0;overflow-wrap:anywhere}
+#study15 .stage15{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3em}
+#study15 .stage15 span{font-size:.94em;color:#a6c9d8}
+#study15 svg{display:block;width:100%;height:auto;margin:0 auto}
+#pilotForm #study15 p{color:#ffe2a4;text-align:center}
+#pilotForm #watch15 #tell15{color:#8ce0cc}
+#pilotForm #targets15{justify-content:center;margin-bottom:0}
+#pilotForm #targets15 button:disabled[aria-pressed=false]{color:#8198aa;border-color:#254655}
+#pilotForm #targets15 button:enabled,#pilotForm #act15:enabled{border-color:#aeecd8;color:#042833;background:#a4edd9}
+#pilotForm #targets15 button[aria-pressed=true]{background:#184453;color:white;border-color:#316972}
+#pilotForm #watch15 #stop15{margin-left:auto}
+@media(max-width:550px){
+  #watch15 b{width:100%}
+  #pilotForm #watch15 .labtrail{gap:.3em}
+  #pilotForm #watch15 .labtrail button{font-size:.9em;padding:.25em .37em}
+  #watch15 #study15{padding:.54em}
+  #watch15 #case15,#watch15 #movie15{min-height:0;height:auto}
+  #watch15 #movie15{aspect-ratio:16/9}
+}
+
+/* V16. One observation clock for both study conditions. */
+#pilotForm #targets15 progress{display:block;width:min(9em,85%);height:.38em;accent-color:#a3efda}
+#pilotForm #forecast16{padding:.5em .9em;align-self:center}
+#pilotForm #forecast16 fieldset{margin:.25em 0;min-width:0}
+#pilotForm #forecast16 legend{color:#e5f5f7}
+#pilotForm #forecast16 fieldset label{white-space:normal;display:inline-flex}
+#pilotForm #forecast16 .labtrail{justify-content:center}
+#pilotForm #lateQuiz16 input[type=number]{width:6.2em;height:2.2em;margin-left:.75em;padding:0 .6em;font:inherit;border:1px solid #649aab;border-radius:.2em;color:var(--reef);background:#001922}

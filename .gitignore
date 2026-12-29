@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+._*
+
+# 开发依赖与本地渲染/测试中间产物（按 源码/复现指南.md 约定，node_modules 由锁文件恢复，qa 为中间输出）
+源码/node_modules/
+源码/qa/
+源码/.venv/
+__pycache__/
+*.pyc
+
+# 空副本目录
+源码 2/
+
+# 919 MB 成片超出 Git 单文件 100 MB 限制，已通过 GitHub Releases (v16.0) 分发
+/深海回响-V16.0-五分钟宣传片-2K60.mp4

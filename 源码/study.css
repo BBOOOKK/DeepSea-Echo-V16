@@ -1,0 +1,272 @@
+/* V15. The live desk has one primary view. Camera controls, signal tools
+   and the research catalogue are mutually exclusive. Film / immersion still
+   use the full viewport and the original WebGL camera. */
+#researchDesk{--tx15:clamp(16px,1.17vw,24px);--s15:clamp(14px,1.05vw,21px);--pad15:clamp(14px,1.7vw,42px);--header15:clamp(62px,8.8dvh,110px);--bg15:#0b2632;--edge15:#30505d;--gold15:#ffd498;--dim15:#acc4cd;--hi15:#a9f4df}
+body:not(.film,.focus) #researchDesk{padding:0;width:100%;margin:auto;max-width:3000px}
+#researchDesk header{position:relative;margin:0;padding:0 var(--pad15);height:var(--header15);align-items:center;gap:clamp(10px,1.45vw,40px);background:#071d27;border-bottom:1px solid #92bbc22e;flex-wrap:nowrap;z-index:12}
+#researchDesk .brand{gap:.57em}
+#researchDesk .brand>svg{width:clamp(25px,2.6vw,54px);height:auto}
+#researchDesk .brand h1{font-size:clamp(21px,1.76vw,38px);font-weight:500;letter-spacing:.08em}
+#researchDesk .brand span,#researchDesk .brand h1 sup,#researchDesk #traceBadge,#researchDesk nav:before,#researchDesk #experiments button:before,#researchDesk #experiments button:after,#researchDesk nav .glyph,#researchDesk :is(#outcome,#params) .bar h2:before{display:none}
+#researchDesk .navend{margin-left:0;gap:.25em;padding-left:.7em;border-left:1px solid #416170}
+#researchDesk #viewSwitch{background:none;padding:0;border:none}
+#researchDesk #viewSwitch button,#researchDesk .navend #full,#researchDesk nav button,#researchDesk nav #more,#viewTabs button{display:flex;width:auto;min-width:0;height:auto;border-radius:3px;background:none;color:#c3d8e1;font-size:var(--tx15);padding:.45em .55em;gap:.45em;flex-direction:row;font-weight:400;line-height:1.4;border:0}
+#researchDesk #viewSwitch button[aria-pressed=true]{display:none}
+#researchDesk .brand:focus-visible{outline:2px solid var(--hi15)}
+#researchDesk nav{position:static;flex-direction:row;align-items:center;width:auto;order:unset;flex-basis:auto;max-height:none;height:auto;padding:0;gap:clamp(0px,.5vw,14px);border:none;background:none;margin:0 0 0 auto}
+#researchDesk nav .menuWrap{margin:0}
+#researchDesk nav button:after,#researchDesk #viewSwitch button:after{display:none}
+#researchDesk nav button:is(:hover,[aria-expanded=true]),#researchDesk #viewSwitch button:hover,#viewTabs button:hover{color:var(--hi15);background:#15333d}
+#viewTabs{display:flex;align-items:center;justify-content:flex-start;gap:.35em;margin-left:1.6vw;height:100%}
+#researchDesk #viewTabs button{letter-spacing:.04em;padding:0 .85em;height:100%;border-radius:0;position:relative}
+#researchDesk #viewTabs button[aria-pressed=true]{color:var(--hi15)}
+#viewTabs button[aria-pressed=true]:after{content:"";position:absolute;bottom:0;height:2px;left:.7em;right:.7em;background:var(--hi15)}
+#viewTabs button .glyph{width:1.12em;height:1.12em}
+#researchDesk #viewTabs #joinTab{font-size:var(--s15);height:auto;color:#cce7eb;border:1px solid #45636c;border-radius:3px;min-height:2em;padding:0 .5em}
+#researchDesk #viewTabs #joinTab:after{display:none}
+#researchDesk #viewTabs #joinTab[aria-pressed=true]{border-color:#6faca7;color:var(--hi15)}
+#researchDesk #moreList:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.15vw,24px);width:min(33em,95vw);left:auto;right:0;top:calc(100% + .5em);bottom:auto;max-height:calc(100dvh - var(--header15));overflow:auto;font-size:var(--tx15);padding:.95em;border-radius:4px;background:#0a2430fa}
+#researchDesk nav #moreList h3{font-weight:400;letter-spacing:.04em;font-size:.94em;color:#8dbcc4;border-bottom:1px solid #38505a;margin:0 0 .45em;padding:0 .15em .45em}
+#researchDesk #moreList #experiments{display:block;margin:0;height:auto;border:0;background:none}
+#researchDesk #moreList button{font-size:1em;width:100%;justify-content:flex-start;text-align:left;padding:.4em .22em;letter-spacing:0;color:#e1edf0;height:auto;border:0;border-radius:2px;flex-direction:row;background:none;line-height:1.36}
+#researchDesk #moreList button:hover{color:#b4f6df;background:#143c47}
+#researchDesk #moreList #experiments em{display:inline;font-size:.84em;color:#91b8bd;font-weight:400;padding:0}
+#researchDesk #moreList .mini,#researchDesk #moreList .glyph{display:none}
+#researchDesk #moreList #liveDesk{box-shadow:none}
+#researchDesk .sceneBar #pickView{display:flex;color:#f2f8f9;font-size:var(--tx15);align-items:center;gap:.9em}
+#pickView #lensName{color:inherit}
+#researchDesk #cameraModes:not([hidden]){display:grid;grid-template-columns:1fr;position:absolute;left:0;right:auto;top:calc(100% + 5px);width:11em;height:auto;padding:.4em;border-radius:4px;font-size:var(--tx15);background:#062431f9}
+#researchDesk #cameraModes button{display:flex;justify-content:flex-start;text-align:left;width:100%;height:auto;padding:.55em .65em;font-size:1em;border:0;gap:.72em;color:#deecf0;letter-spacing:.02em;border-radius:2px}
+#researchDesk #cameraModes button .glyph{display:inline-flex;width:1em;height:1em;color:inherit}
+#researchDesk #cameraModes button.chosen{background:#17404a;color:var(--hi15)}
+#researchDesk #cameraModes button:last-child:after{display:none}
+#researchDesk #tuner{font-size:var(--tx15);width:min(21em,94vw);border-radius:4px;max-height:calc(100dvh - var(--header15) - 80px);overflow:auto}
+#researchDesk #tuner #skies{position:static;display:flex;justify-content:space-around;border-radius:3px;margin:.75em 0;background:none;border:1px solid var(--edge15);padding:2px;backdrop-filter:none}
+#researchDesk #tuner #skies button{flex:1;justify-content:center;font-size:.9em;margin:0;padding:.44em 0}
+body[data-mode="2"] #researchDesk #tuner #skies{display:none}
+#researchDesk #tuner #immersive{font-size:.95em;color:var(--hi15);border:1px solid var(--edge15);margin:.45em 0;padding:.3em .6em}
+#researchDesk .sceneTools{width:auto;gap:.15em}
+body:not(.focus,.film) #researchDesk article{position:relative;width:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(312px,27vw,620px);grid-template-rows:minmax(auto,1fr) auto;grid-template-areas:"view adjust" "view output";gap:0;height:auto;min-height:max(565px,calc(100dvh - var(--header15)));margin:0;align-items:stretch}
+body:not(.focus,.film) #researchDesk article>section{min-height:0;height:auto;max-height:none;box-shadow:none;border:none;border-radius:0;padding:0}
+body:not(.focus,.film) #researchDesk #station{grid-area:view;overflow:visible;background:#051a24;position:relative}
+body:not(.focus,.film) #researchDesk .view{height:auto;flex:1 1 0;overflow:hidden;border-radius:0}
+body:not(.focus,.film) #researchDesk .sceneBar{position:absolute;inset:1em 1em auto;display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;background:none;border:0;min-height:0;height:auto;padding:0;pointer-events:none}
+body:not(.focus,.film) #researchDesk .sceneBar>:is(.menuWrap,.sceneTools){pointer-events:auto;display:flex;align-items:center;gap:0;background:#001b29ad;backdrop-filter:blur(10px);color:white;border:1px solid #d5f3f328;border-radius:4px;padding:.13em}
+#researchDesk .sceneBar :is(#quality,#home,#focus,#pickView){min-height:2.23em;height:auto;padding:.22em .7em;font-size:var(--tx15);color:#efffff}
+#researchDesk .sceneBar #qualityName{display:inline;font-size:.95em;color:#e2f3f8}
+#researchDesk #focusReadout:empty{display:none}
+#researchDesk .sceneBar #focusReadout:not(:empty){margin:0 .4em}
+body:not(.focus,.film) #researchDesk #coastViews{left:calc(1.65em + var(--tx15) * 7);top:1em;bottom:auto}
+@media(min-width:641px){
+ body:not(.focus,.film,.onCampus)[data-mode="0"] #researchDesk.joined #coastViews{left:auto;right:calc(1.9em + var(--tx15)*9.7)}
+}
+body:not(.focus,.film).onCampus #researchDesk #coastViews{left:1em;right:auto;top:auto;bottom:1em}
+body:not(.focus,.film)[data-mode="3"]:not(.onCampus) #researchDesk #coastViews{left:1em;right:auto;top:auto;bottom:66px}
+body:not(.focus,.film) #researchDesk #stations{left:1em;top:5em;bottom:auto}
+#researchDesk #stations button{font-size:clamp(14px,1.16vw,22px)}
+#researchDesk .hud{margin:0}
+body:not(.focus,.film) #researchDesk .hud{left:2.5%;right:2.5%;bottom:2.9%;gap:.74em;z-index:2}
+body:not(.focus,.film) #researchDesk .view:after{content:"";position:absolute;pointer-events:none;inset:auto 0 0 0;height:17%;background:linear-gradient(transparent,#00132287);z-index:1}
+#researchDesk:not([data-panel="0"]):not(.joined) #station[inert]{display:none}
+body:not(.focus,.film) #researchDesk #timePanel{grid-area:view;align-self:stretch;display:flex;flex-direction:column;min-height:0;width:auto;align-items:stretch}
+#researchDesk #timePanel[inert]{display:none!important}
+#researchDesk #timePanel .scopePlot{position:relative;flex:1 1 auto;height:auto;min-height:0}
+#researchDesk #wave{position:absolute;width:100%;height:100%;inset:0}
+#researchDesk #timePanel .bar{height:auto;min-height:3.15em;padding:.5em 1.25em;flex-wrap:wrap;gap:.3em}
+#researchDesk #timePanel .analysisHead{display:none}
+#researchDesk #timePanel .hud{position:relative;inset:auto;background:#0a2330;padding:1.22em var(--pad15);margin:0;min-height:4.6em}
+#researchDesk #timePanel .hud #arrivals{display:block;bottom:-25px}
+#researchDesk #timePanel .hud #arrivals .offset{top:13px}
+#researchDesk #timePanel .hud #arrivals .offset:after{top:-6px;height:6px}
+#researchDesk #timePanel .hud b{font-size:var(--s15)}
+#researchDesk #timePanel #waveHint{display:inline;white-space:normal;font-size:var(--s15)}
+#researchDesk #timePanel .analysisTools{display:flex;margin-left:auto;min-width:0}
+#researchDesk #timePanel .analysisTools button{font-size:var(--tx15);padding:.37em .62em}
+#researchDesk #timePanel #readoutBar{flex-wrap:wrap;padding:.6em 1.25em;height:auto;min-height:2.2em;gap:.45em}
+#researchDesk #timePanel #cursorValue{font-size:var(--s15);white-space:normal;line-height:1.45}
+body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #station{margin-bottom:var(--share15);display:flex}
+body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #timePanel{align-self:end;height:var(--share15)}
+#researchDesk{--share15:clamp(272px,39dvh,640px)}
+body:not(.focus,.film) #researchDesk #params{grid-area:adjust;display:flex;flex-direction:column;justify-content:center;align-items:stretch;background:var(--bg15);padding:0 var(--pad15);gap:clamp(8px,1.55dvh,30px)}
+body:not(.focus,.film) #researchDesk #outcome{grid-area:output;display:flex;flex-direction:column;align-items:stretch;background:var(--bg15);padding:0 var(--pad15) var(--pad15)}
+#researchDesk :is(#params,#outcome)>.bar{padding:0;gap:.2em;height:auto;min-height:3em;border:0;background:none}
+#researchDesk #params>.bar{padding-top:1.3dvh;min-height:3.3em}
+#researchDesk :is(#params,#outcome)>.bar h2{font-size:clamp(18px,1.48vw,32px);font-weight:500;letter-spacing:.04em}
+#researchDesk :is(#params,#outcome)>.bar button,#researchDesk #status{font-size:var(--s15);padding:.35em .2em;letter-spacing:0}
+#researchDesk #settings{display:flex;flex:0 0 auto;justify-content:flex-start;min-height:0;flex-direction:column;gap:clamp(9px,2.3dvh,36px);padding:0}
+#researchDesk #settings select{font-size:var(--tx15);padding:.54em .7em;color:#eefafb;border:1px solid #345361;border-radius:3px;background:#123342;line-height:1.3}
+#researchDesk #settings>div{display:block;min-width:0}
+#researchDesk #settings label{font-size:var(--tx15);color:#b9d5df;margin:0}
+#researchDesk #settings output{font-size:1.19em;color:#eef7f2;font-weight:500}
+#researchDesk #settings input[type=range]{display:block;margin:.76em 0 .36em;background:linear-gradient(to right,#98e3d4 var(--pct,0%),#36505b var(--pct,0%));height:3px}
+#researchDesk #settings .bounds{display:none}
+#researchDesk #extraInputs{order:3;width:100%;display:flex;align-items:center;justify-content:space-between;background:none;border:0;border-top:1px solid var(--edge15);margin:0;padding:.62em .14em .1em;border-radius:0;font-size:var(--s15);color:#acccda}
+#researchDesk #extraInputs[aria-expanded=true] .chev{transform:rotate(225deg)}
+#researchDesk #settings>div:is(:has(#freq),:has(#speed)){order:4}
+#researchDesk #settings:not(.unfolded)>div:is(:has(#freq),:has(#speed)){display:none}
+#researchDesk #settings.unfolded{gap:clamp(8px,1.52dvh,23px)}
+#researchDesk #quickWidth:not([hidden]){display:flex;flex-wrap:nowrap;gap:3px;margin:0;padding:4px;background:#061a25;border-radius:3px}
+#researchDesk #quickWidth span,#researchDesk #quickWidth i{display:none}
+#researchDesk #quickWidth button{flex:1;padding:.5em .1em;font-size:var(--s15);letter-spacing:0}
+#researchDesk #params .actions{display:flex;margin:0 0 3.2dvh;padding:0;flex-direction:row;gap:.6em}
+#researchDesk #params .actions button{padding:.64em .5em;flex:1;font-size:var(--tx15)}
+#researchDesk #params #ping{flex:2;background:#a3ebd9;color:#073237;border:none}
+#researchDesk #params #snapshot{background:none;color:#d8eeef;border:1px solid #456370}
+#researchDesk #outcome .bar{border-top:1px solid #3a5964;padding-top:1.4vh;min-height:4em}
+#researchDesk #outcome .bar:before{display:none}
+#researchDesk #outcome .read{display:block;flex:0 0 auto;padding:0}
+#researchDesk #results th{font-size:var(--s15);padding-block:.55em;color:#adc8ce}
+#researchDesk #results td{padding-block:clamp(8px,1.5dvh,26px);font-size:clamp(19px,1.52vw,33px);font-weight:500}
+#researchDesk #notes{font-size:var(--s15);margin:1.8dvh 0}
+#researchDesk #notes b{font-size:1.15em}
+#researchDesk #sampleInfo{display:flex;width:100%;font-size:var(--s15);border-top:1px solid #32515d;margin-top:1em;padding:.9em 0 0}
+#researchDesk footer{display:none}
+#researchDesk:has(#fps:not([hidden])) footer,body[data-mode="2"] #researchDesk footer{display:flex;height:auto;padding:.4em 1.2em}
+body.presenting #researchDesk #settings{flex:0 0 auto}
+body.presenting #researchDesk #settings>div:not(:has(#widthMs)),body.presenting #researchDesk #params:has(#quickWidth:not([hidden])) #settings>div,body.presenting #researchDesk #extraInputs,body.presenting #researchDesk #params .actions{display:none}
+body.presenting #researchDesk #lessonRead{flex:1;display:flex;justify-content:center;gap:.72em;padding:0 0 .4em;min-height:0}
+body.presenting #researchDesk #lessonSummary{text-wrap:balance;line-height:1.55;font-size:var(--tx15)}
+body.presenting #researchDesk #lessonSummary:has(span){display:flex;gap:0 1em;flex-wrap:wrap}
+body.presenting #researchDesk #lessonSummary span{color:inherit;white-space:nowrap}
+body.presenting #researchDesk #quickWidth{margin-bottom:2.5dvh}
+body.presenting #researchDesk #outcome{padding-block:0 var(--pad15)}
+/* Reduce ancillary chrome at compact widths without dropping experiment routes. */
+@media(max-width:1140px){
+ #researchDesk header{gap:.6em}
+ #researchDesk #viewTabs{margin-left:.2em;gap:0}
+ #researchDesk #viewTabs button{padding:0 .57em}
+ #researchDesk #viewTabs button .glyph{display:none}
+ #researchDesk header #moreList:not([hidden]){position:fixed;right:2%;left:auto;top:var(--header15)}
+ #researchDesk .brand>svg{width:28px}
+ #researchDesk nav button,#researchDesk nav #more,#researchDesk .navend #viewSwitch button{padding:.41em}
+}
+@media(max-width:940px){
+ #researchDesk .brand h1{font-size:19px}
+ #researchDesk .brand{gap:.33em}
+ #researchDesk nav button,#researchDesk nav #more,#researchDesk .navend #viewSwitch button{padding:.32em}
+ #researchDesk .navend{padding-left:.35em}
+ #researchDesk #viewTabs #joinTab{font-size:13px}
+ #researchDesk #viewTabs button{padding-inline:.5em}
+}
+@media(max-height:800px) and (min-width:901px){
+ #researchDesk #settings.unfolded{gap:8px}
+ #researchDesk #settings.unfolded input[type=range]{margin:.6em 0 .29em}
+ #researchDesk #settings.unfolded output{font-size:1.04em}
+ #researchDesk #params:has(.unfolded){gap:8px}
+ #researchDesk #params:has(.unfolded) .actions{margin-bottom:1.8dvh}
+ #researchDesk #outcome .bar{min-height:3em;padding-top:.27em}
+ #researchDesk #results td{padding-block:1dvh}
+ #researchDesk #notes{margin-block:1.1dvh}
+ #researchDesk #sampleInfo{padding:.6em 0 0;margin-top:.5em}
+ #researchDesk :is(#params,#outcome)>.bar{min-height:2.85em;font-size:14px}
+ #researchDesk #quickWidth button{padding:.33em .09em}
+}
+@media(max-width:900px),(max-aspect-ratio:21/20){
+ #researchDesk{--header15:58px;--pad15:clamp(12px,2.5vw,22px);--vis15:clamp(310px,max(45dvh,100dvh - 436px),78vw);--share15:clamp(338px,48dvh,620px)}
+ body:not(.focus,.film) #researchDesk article{grid-template-columns:1fr 1fr;grid-template-rows:var(--vis15) auto;grid-template-areas:"view view" "adjust output";min-height:0}
+ body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) article{grid-template-rows:calc(var(--vis15) + var(--share15)) auto}
+ body:not(.focus,.film) #researchDesk #params,body:not(.focus,.film) #researchDesk #outcome{padding:1.5dvh var(--pad15)}
+ #researchDesk #params>.bar,#researchDesk #outcome .bar{min-height:2.5em;padding:0;border:none}
+ #researchDesk #params .actions{margin:1em 0 0}
+ #researchDesk #settings{gap:1em}
+ body.presenting #researchDesk #lessonRead{padding:.5em 0;gap:.48em}
+ #researchDesk #outcome #notes{margin:.65em 0}
+}
+@media(max-width:810px){
+ #researchDesk{--header15:94px}
+ #researchDesk header{flex-wrap:wrap;gap:0 .45em;padding:0 2%;align-content:space-between}
+ #researchDesk header .navend{height:48px;gap:0;padding:0;border:none}
+ #researchDesk #viewTabs{order:5;flex:1 0 100%;height:45px;margin:0;border-top:1px solid var(--edge15);justify-content:center;gap:1.1em}
+ #researchDesk #viewTabs button .glyph{display:flex;width:1em;height:1em}
+ #researchDesk header #moreList:not([hidden]){top:47px;max-height:calc(100dvh - 58px)}
+ #researchDesk header #moreList button{font-size:15px}
+}
+@media(max-width:640px){
+ #researchDesk{--s15:14px;--tx15:15px;--pad15:4vw;--vis15:clamp(298px,42dvh,460px)}
+ body:not(.focus,.film) #researchDesk article{grid-template-columns:100%;grid-template-rows:var(--vis15) auto auto;grid-template-areas:"view" "output" "adjust"}
+ body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) article{grid-template-rows:calc(var(--vis15) + var(--share15)) auto auto}
+ body:not(.focus,.film) #researchDesk #outcome{padding-block:.4em .85em}
+ body:not(.focus,.film) #researchDesk #params{padding-block:.6em 1em;border-top:1px solid var(--edge15);gap:.6em}
+ #researchDesk #results td,#researchDesk #results th{padding-block:.28em}
+ #researchDesk #sampleInfo{margin-top:0;padding:.45em 0 0}
+ #researchDesk #settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.96em 1.25em}
+ #researchDesk #settings select,#researchDesk #extraInputs{grid-column:1/-1}
+ #researchDesk #settings output{font-size:1em}
+ #researchDesk #settings input[type=range]{margin:.62em 0}
+ #researchDesk header{gap:0 .3em}
+ #researchDesk .brand h1{font-size:17px;letter-spacing:.02em}
+ #researchDesk .brand>svg{width:22px}
+ #researchDesk .navend #full{padding-inline:.34em}
+ #researchDesk .navend #viewSwitch button,#researchDesk nav button,#researchDesk nav #more{padding:.49em .33em;font-size:14px}
+ #researchDesk .sceneBar :is(#quality,#home,#focus,#pickView){padding:.2em .48em}
+ body:not(.focus,.film) #researchDesk .sceneBar{inset:.55em .66em auto}
+ body:not(.focus,.film) #researchDesk #coastViews{left:auto;right:.66em;top:3.8em}
+ body:not(.focus,.film) #researchDesk #stations{left:.55em;top:4em;max-width:95vw}
+ #researchDesk #stations button{font-size:13px;padding:.4em .32em}
+ #researchDesk #timePanel .bar{padding:.4em .72em}
+ #researchDesk #timePanel #readoutBar{padding:.42em .72em;gap:.3em}
+ #researchDesk #timePanel #cursorValue{font-size:13px}
+ #researchDesk #timePanel .analysisTools button{padding:.2em .5em;font-size:14px}
+ #researchDesk #timePanel #waveHint{font-size:13px}
+ #researchDesk #timePanel #waveHint:has(b){width:100%;text-align:center}
+ #researchDesk #viewTabs{gap:.42em}
+ #researchDesk .sceneBar #tuner{right:-40px;transform:none}
+ #researchDesk #timePanel .hud{min-height:3.9em;padding-block:.8em}
+ #researchDesk #timePanel .hud b{font-size:12px}
+ body:not(.focus,.film) #researchDesk:not(.joined):not([data-panel="0"]) article{grid-template-rows:calc(var(--vis15) + 50px) auto auto}
+ body:not(.focus,.film) #researchDesk .hud{gap:3px}
+ #researchDesk header #moreList:not([hidden]){grid-template-columns:1fr 1fr;padding:.7em}
+ #researchDesk #moreList #experiments em{display:none}
+ #researchDesk #moreList #experiments button{font-size:14px;min-height:34px}
+}
+@media(max-width:440px){
+ #researchDesk .brand svg{display:none}
+ #researchDesk header .navend #full{display:none}
+ #researchDesk #viewTabs button{padding-inline:.46em}
+ #researchDesk header:has(#resumeLecture) .brand{display:none}
+ #researchDesk header:has(#resumeLecture) #resumeLecture{margin:0;font-size:13px}
+}
+@media(max-width:370px){
+ #researchDesk #viewTabs button .glyph{display:none}
+ #researchDesk #viewTabs{gap:.12em}
+ #researchDesk nav button,#researchDesk nav #more,#researchDesk .navend #viewSwitch button{padding:.42em .3em;font-size:13px}
+ #researchDesk #moreList:not([hidden]){grid-template-columns:1fr 1fr}
+ #researchDesk #moreList h3{font-size:14px}
+}
+@media(max-height:700px) and (min-width:901px){
+ #researchDesk #params .actions{margin:0 0 .6em}
+ #researchDesk #params .actions button{padding:.5em}
+ #researchDesk:not(.joined) #params{gap:8px}
+ #researchDesk #settings>div output{font-size:1em}
+ #researchDesk #settings{gap:12px}
+ #researchDesk #quickWidth button{font-size:14px}
+ #researchDesk #lessonRead{gap:4px}
+}
+@media(min-width:1750px){
+ #researchDesk #outcome .bar{min-height:5em}
+ #researchDesk #lessonValue{font-size:clamp(48px,3vw,86px)}
+}
+#launch .bearing{letter-spacing:.07em}
+#launch a.labClip{min-height:34px}
+#launch #lectureLink{border:1px solid #c9dfde50;font-weight:400;color:#f1f8f9;padding:.33em .74em;border-radius:3px;background:#061b2644;line-height:1.4}
+#launch .planning .seaStill{opacity:.47}
+#launch .planning .seaStill:after{background:linear-gradient(90deg,#00131eeb,#061d2bdd 58%,#061d2b82)}
+#launch .planning .tourBar{visibility:hidden;pointer-events:none}
+#launch .planning .program>div{padding-block:1.18em}
+#launch .planning .program .testEntry{font-size:1.21em}
+#launch .planning .program .testMore{padding:.44em 0 .44em .44em;font-size:.87em}
+#launch .planning .program .testEntry em{font-size:.76em;letter-spacing:0;margin-top:.25em}
+#launch .planning .program .aimed{background:linear-gradient(90deg,#70ffe912,transparent)}
+#launch .planning .program .aimed .testEntry small{color:#f7cf8f}
+#launch .planning .program #backCover{color:var(--mist)}
+#launch .planning .program #openTest{color:var(--wash)}
+#launch .screening iframe{width:100%;height:100dvh}
+#launch .screening:not([hidden]){z-index:12}
+@media(max-width:730px){
+ #launch .planning .program .testMore{padding:.5em 0}
+ #launch .planning .program .testEntry{font-size:1.1em}
+ #launch #lectureLink{padding:.34em .6em}
+ #launch .planning .program .testEntry em{font-size:.81em}
+}
+@media(max-height:760px){#launch .planning .program>div{padding-block:.78em}}
+

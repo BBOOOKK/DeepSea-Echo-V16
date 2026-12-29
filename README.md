@@ -10,7 +10,10 @@
 ## 快速体验与离线放映
 
 1. 克隆或下载本仓库代码。
-2. 前往本仓库 **[Releases (v16.0)](https://github.com/BBOOOKK/DeepSea-Echo-V16/releases/tag/v16.0)** 下载五分钟 2K60 成片 **`深海回响-V16.0-五分钟宣传片-2K60.mp4`**，放入仓库根目录（与两个 `.html` 文件保持**同名、同目录**）。
+2. 前往本仓库 **[Releases (v16.0)](https://github.com/BBOOOKK/DeepSea-Echo-V16/releases/tag/v16.0)** 下载五分钟 2K60 成片，重命名为 **`深海回响-V16.0-五分钟宣传片-2K60.mp4`** 放入仓库根目录（与两个 `.html` 文件保持**同名、同目录**）；也可直接在仓库根目录执行以下命令自动按原文件名下载：
+   ```sh
+   curl -fL -o "深海回响-V16.0-五分钟宣传片-2K60.mp4" "https://github.com/BBOOOKK/DeepSea-Echo-V16/releases/download/v16.0/-V16.0-.-2K60.mp4"
+   ```
 3. 用 Chrome 或 Edge 直接打开 **`深海回响-V16.0-2K离线演示.html`**（课堂演示可完全断网运行，无需安装开发工具或连接声呐）。
 
 ### 三次课堂接手实验

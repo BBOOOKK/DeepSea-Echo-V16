@@ -33,7 +33,7 @@ const views=[[0,'黑板发问'],[180,'教室后排'],[318,'飞向窗口'],[402,'
       return {data:canvas.toDataURL('image/jpeg',.977).split(',')[1],w:canvas.width,h:canvas.height,err:gpu.getError(),asset:ocean.model.details.blenderAsset.revision};
     },{f,at:flight[f]});
     assert.deepEqual(errors,[]);
-    assert.deepEqual([shot.w,shot.h,shot.err,shot.asset],[2560,1440,0,'16.0']);
+    assert.deepEqual([shot.w,shot.h,shot.err,shot.asset],[2560,1440,0,'17.0']);
     console.log(f,name,shot.w,shot.h,shot.asset);
     fs.writeFileSync(path.join(dest,name+'.jpg'),Buffer.from(shot.data,'base64'));
   }

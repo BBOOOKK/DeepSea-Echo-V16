@@ -100,7 +100,7 @@ const OUCFlags=(()=>{
  const clips=new Map();
  function bake(width,height,ship,side){
    const W=ship?width/2:width,H=ship?height/2:height;
-   const N=ship?12:18,M=8,stride=N+1,L=stride*(M+1),P=30*6;
+   const N=ship?16:18,M=8,stride=N+1,L=stride*(M+1),P=30*6;
    const xyz=new Float64Array(3*L),old=new Float64Array(3*L);
    const edge=[],free=i=>+(i%stride!==0);
    function spring(i,j,length,strength){
@@ -137,7 +137,7 @@ const OUCFlags=(()=>{
        const gust=.96+.067*Math.sin(2*(a-airLag))+.054*Math.cos(3*a-u*.41+side*.39);
        const force=(ship?5.18:3.72)*v2*gust, drag=(ship?9.8:8.3)*dt*(1+(ship?.116:.198)*hem);
        const fx=force*ax/Math.sqrt(v2),fy=-9.81+(2.24+.72*v)*q-.82*hem*u;
-       const fz=force*vz/Math.sqrt(v2)+(1-.125*hem)*(ship?8+13*u:(7.1+17.8*u)*(1+.18*Math.sin(2*a+side*.82)+.063*Math.sin(3*a-side+v*1.8)))*q*(.86+.21*Math.sin(a-v));
+       const fz=force*vz/Math.sqrt(v2)+(1-.125*hem)*(ship?7.65+11.4*u:(6.3+15.92*u)*(1+.18*Math.sin(2*a+side*.82)+.063*Math.sin(3*a-side+v*1.8)))*q*(.86+.21*Math.sin(a-v));
        for(let d=0;d<3;d++){
          const b=k+d,p=xyz[b];
          xyz[b]=p+(1-drag)*(p-old[b])+dt*dt*(d===0?fx:d===1?fy:fz);
@@ -197,8 +197,8 @@ const OUCFlags=(()=>{
      // Two neighbouring samples can point in different directions. Linear
      // vertex blending would shorten the arc (most visible in crest folds).
      // Preserve interpolated bond length, rotate its tangent, and integrate
-     // from the pinned edge. Cached samples and the vessel remain unchanged.
-     if(!ship&&b>1e-7&&b<1-1e-7){
+     // from the pinned edge. Stored key samples remain unchanged.
+     if(b>1e-7&&b<1-1e-7){
        for(let j=0;j<=M;j++)for(let i=1;i<=N;i++){
          const k=3*(j*stride+i);
          const px=p[k]-p[k-3],py=p[k+1]-p[k-2],pz=p[k+2]-p[k-1];
@@ -216,6 +216,27 @@ const OUCFlags=(()=>{
          const w=(a[i]*(1-u)+a[i+3]*u)*(1-v)+(a[j]*(1-u)+a[j+3]*u)*v;
          pos.array[k+d]=ship?(d===0?-2*w:d===1?height+2*w:2*w):w
        }
+     }
+     // Round tension creases on the render mesh. Recover the pre-filter
+     // length of each individual horizontal yarn, then integrate from
+     // the sewn edge. The corner pins and the six-second closure survive.
+     const row=geo.parameters.widthSegments+1;
+     const xyz=pos.array;
+     for(let start=0;start<xyz.length;start+=3*row){
+        let x=xyz[start],y=xyz[start+1],z=xyz[start+2];
+        let dx=0,dy=0,dz=0;
+        for(let j=1;j<row;j++){
+          const k=start+3*j,px=xyz[k],py=xyz[k+1],pz=xyz[k+2];
+          const ax=px-x,ay=py-y,az=pz-z;
+          const wx=j>1?.176:0,wz=j<row-1?.176:0;
+          const c=1.-wx-wz;
+          const bx=c*ax+wx*dx+(wz?(xyz[k+3]-px)*wz:0);
+          const by=c*ay+wx*dy+(wz?(xyz[k+4]-py)*wz:0);
+          const bz=c*az+wx*dz+(wz?(xyz[k+5]-pz)*wz:0);
+          const mag=Math.sqrt((ax*ax+ay*ay+az*az)/Math.max(1e-14,bx*bx+by*by+bz*bz));
+          xyz[k]=xyz[k-3]+mag*bx;xyz[k+1]=xyz[k-2]+mag*by;xyz[k+2]=xyz[k-1]+mag*bz;
+          x=px;y=py;z=pz;dx=ax;dy=ay;dz=az
+        }
      }
      if(!ship){
        const angle=turn(t,side),c=Math.cos(angle),s=Math.sin(angle);

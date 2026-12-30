@@ -55,6 +55,11 @@ function southHall(T,root){
          float behind=1.-smoothstep(.36,.53,abs(3.318-roomPos.x-1.017*tier));
          float low=behind*(1.-smoothstep(.04,.61,ground))*
                    (1.-smoothstep(.17,.43,abs(abs(roomPos.z+6.)-2.39)));
+         // Secondary window bounce falls across the leading edge of each desk.
+         float rimLight=upFace*exp(-.29*d)*smoothstep(.68,.77,ground);
+         float reveal=smoothstep(.18,.32,min(band,1.-band));
+         bounce+=rimLight*(.16+.19*reveal);
+         sun*=.77+.23*(.49+.51*smoothstep(.015,.185,min(band,1.-band)));
          float amber=west*upFace*smoothstep(.11,.93,ground);
          bounce*=1.-.168*low;
          warm+=vec3(.118,.091,.041)*amber;
@@ -189,6 +194,25 @@ function southHall(T,root){
    }
    for(let x=235;x<=269;x++){c.fillStyle='rgba(62,45,29,'+(.36*Math.exp(-Math.abs(x-256)*.16))+')';c.fillRect(x,0,1,384)}
  },.84);
+ // One sheet of working where the camera banks towards the window.
+ const fieldNotes=surface(384,512,(c,w,h)=>{
+   c.fillStyle='#ede6d0';c.fillRect(0,0,w,h);
+   c.translate(w,0);c.rotate(Math.PI/2);
+   c.fillStyle='#42607d2e';
+   for(let j=0;j<17;j++)c.fillRect(21,54+j*18,469,1);
+   const face='px "Times New Roman",Kai,KaiTi,STKaiti,serif';
+   c.fillStyle='#183c5c';c.font='26'+face;c.fillText('时延测距',30,42);
+   c.fillText('500 m',40,95);c.fillText('504 m',316,95);
+   c.strokeStyle='#14527c';c.lineWidth=1.91;c.beginPath();
+   for(let n=0;n<447;n++)c.lineTo(29+n,168-51*Math.cos((n-224)*.357)*Math.exp(-(((n-224)/81)**2)));
+   c.stroke();c.font='58'+face;c.fillText('502 m ?',149,306);
+   c.strokeStyle='#a1432f';c.lineWidth=3.4;c.beginPath();c.ellipse(238,286,128,48,-.06,-.3,6.38);c.stroke()
+ },.79);
+ const caseBook=surface(384,512,(c,w,h)=>{
+   c.fillStyle='#354a5a';c.fillRect(0,0,w,h);c.fillStyle='#cca869';c.fillRect(0,12,w,5);
+   c.fillStyle='#faf5db';c.font='34px Kai,KaiTi,STKaiti,serif';c.fillText('信号与系统',41,107);
+   c.strokeStyle='#89bec5';c.lineWidth=2.6;c.beginPath();for(let n=0;n<348;n++)c.lineTo(19+n,273-105*Math.cos(.198*n)*Math.exp(-(((n-140)/78)**2)));c.stroke()
+ },.76);
  // Rounded rucksacks, lined cases and reusable flasks add scale to the desks.
  function solid(geo,color,r=.6,metal=.02){
    const m=daylight(new T.MeshStandardMaterial({color,roughness:r,metalness:metal}));
@@ -238,19 +262,23 @@ function southHall(T,root){
    c.fillStyle='#5c9262c2';c.fillRect(27,64,118,9)
  },.8);
  function stationery(x,h,z,r,k){
-   const focus=(r===3&&k===7)||(r===3&&k===5)||(r===6&&k===6)||(r===4&&k===7)||(r===7&&k===5);
-   const q=focus?2:(r*13+k*31)%19;
+   const focus=r===3&&k===7;
+   // Group occupied seats by desk instead of repeating a diagonal pattern.
+   // Independent seed keeps the position of every prop stable on a seek.
+   const personal=rng((r*14+k+76)*103987);
+   const pair=rng((Math.floor(k/2)+7*r+21)*143915)();
+   const q=focus?2:Math.floor(personal()*14)+(pair<.41?6:0);
    if(r===1&&k===12)return;
    if(q>7||(!focus&&random()<.15))return;
-   const a=(random()-.5)*.43,s=Math.sin(a),c=Math.cos(a);
-   const shift=.024*Math.cos(3.13*r+.73*k);
+   const a=(personal()-.5)*.39,s=Math.sin(a),c=Math.cos(a);
+   const shift=.031*(personal()-.5);
    x+=shift;z+=.024*Math.sin(1.82*r+2.43*k);
    const piece=(xx,y,zz,w,t,d,m,off=0)=>put(x+xx*c+zz*s,h+y,z+zz*c-xx*s,w,t,d,m,a+off);
    piece(.01,.002,.011,q<5?.341:.332,.001,q<5?.461:.314,contact);
    if(q<5){
       piece(0,.007,0,.292,.011,.407,0x52616a);
       piece(0,.018,0,.285,.018,.398,0xe9dfce);
-      piece(0,.028,0,.286,.003,.396,notebook);
+      piece(0,.028,0,.286,.003,.396,focus?fieldNotes:q===1?caseBook:notebook);
       // Thin folios under the cover, ribbon and an exposed bookmark.
       for(let y of [.016,.022])piece(0,y,0,.286,.001,.399,0xc6bba3);
       piece(-.142,.024,-.07,.026,.001,.014,q%2?0x894940:0x3b7482);
@@ -265,6 +293,7 @@ function southHall(T,root){
       piece(.104,.034,-.158,.059,.011,.038,0xfcda75);
       for(let n=0;n<3;n++)piece(.09+n*.012,.04,-.154,.001,.001,.022,0x817b59)
    }
+   if(!focus&&personal()<.36)return;
    const ink=q%4===1?0xa33823:q%4===2?0x203a83:0x142e43;
    piece(-.033,.008,.232,.158,.014,.014,ink,-.105);
    piece(.052,.008,.241,.017,.013,.012,0xcacdd1,-.105);
@@ -359,51 +388,83 @@ function southHall(T,root){
  if(clean14){
    const canvas=chalk.map.image,ctx=canvas.getContext('2d'),raw=document.createElement('canvas');
    raw.width=2048;raw.height=600;raw.getContext('2d').drawImage(canvas,0,0);
-   const erased=document.createElement('canvas');erased.width=846;erased.height=600;
-   erased.getContext('2d').drawImage(clean14,0,0);
-   const ans=clean14.getContext('2d'),font='px "Times New Roman",Kai,KaiTi,STKaiti,serif';
-   ans.fillStyle='#fff8e4';ans.font='50'+font;ans.fillText('信号与系统',88,103);
-   ans.strokeStyle='#ffdda57f';ans.lineWidth=2.2;ans.beginPath();ans.moveTo(88,126);ans.lineTo(345,121);ans.stroke();
-   // One changed condition at a time. A raster wipe erases the question
-   // while keeping the same physical board, texture coordinates and lighting.
+   // Keep the same chalk surface throughout. The LHS traces the signed
+   // correlation from the actual detector. The RHS is the two received
+   // bursts in the time domain. Never tween a DSP value between settings.
    const stages=[model16,echoTheory(4,4,9.84),echoTheory(4,4,3.28)];
-   const masks=[.035,.33,.647],span=.258;
-   ans.fillStyle='#c9deca';ans.font='45'+font;
-   ans.fillText('脉宽',80,209);ans.fillText('筛峰间隔',257,209);ans.fillText('读数',560,209);
-   stages.forEach((r,i)=>{
-     let y=302+i*102;
-     ans.fillStyle=i===1?'#ffe2a2':'#f9f5d8';ans.font='53'+font;
-     ans.fillText((r.tx.length/12)+' ms',78,y);
-     ans.fillStyle=i===2?'#ffe2a2':'#f9f5d8';
-     ans.fillText((i===2?3.28:9.84)+' ms',258,y);
-     ans.fillStyle=i===2?'#a2f9df':i===1?'#f9f5d8':'#ffc9a7';
-     ans.fillText(read16(r),502,y)
+   const face='px "Times New Roman",Kai,KaiTi,STKaiti,serif';
+   const X=i=>432+(i-8032)*3.62,Y=amp=>308-amp*166;
+   const marks=['#a2f9df','#ffcf8a'];
+   const panels=stages.map((r,j)=>{
+     const texture=document.createElement('canvas');texture.width=2048;texture.height=600;
+     const c=texture.getContext('2d');c.drawImage(clean14,0,0);
+     c.drawImage(raw,0,0,830,146,0,0,830,146);
+     c.drawImage(raw,846,0,1202,600,846,0,1202,600);
+     if(j){
+       // Regenerate the time traces at 4 ms with identical separation.
+       c.drawImage(clean14,849,113,1199,366,849,113,1199,366);
+       c.drawImage(clean14,1706,479,317,80,1706,479,317,80);
+       c.strokeStyle='#ebf3ec96';c.lineWidth=2.6;c.beginPath();c.moveTo(858,277);c.lineTo(1971,277);c.lineTo(1954,267);c.stroke();
+       c.fillStyle='#f7f6dc';c.font='48'+face;c.fillText('t',1978,262);
+       c.font='39'+face;c.fillText((r.tx.length/12)+' ms',1761,515);
+       for(const p of [0,1]){
+         const target=1254+p*308;
+         c.strokeStyle='#ebf3ec9d';c.lineWidth=2.7;c.setLineDash([8,9]);
+         c.beginPath();c.moveTo(target,117);c.lineTo(target,461);c.stroke();c.setLineDash([]);
+         c.strokeStyle=marks[p];c.lineWidth=4.55;c.beginPath();
+         const samples=p?r.b:r.a;
+         for(let n=-34;n<r.tx.length+34;n++)
+           c.lineTo(target+(n-(r.tx.length-1)/2)*scale16,277-samples[8000+p*r.lag+n]*326);
+         c.stroke()
+       }
+     }
+     c.strokeStyle='#dbf6d890';c.lineWidth=2.3;
+     c.beginPath();c.moveTo(58,308);c.lineTo(811,308);c.lineTo(793,298);c.stroke();
+     c.setLineDash([6,10]);c.strokeStyle='#e3f7dd73';
+     for(const d of [8000,8064]){c.beginPath();c.moveTo(X(d),173);c.lineTo(X(d),437);c.stroke()}
+     c.setLineDash([]);c.lineCap='round';c.lineJoin='round';
+     c.lineWidth=4.2;c.strokeStyle='#ecf1cf';
+     c.beginPath();for(let n=7932;n<=8132;n++)c.lineTo(X(n),Y(r.score[n]));c.stroke();
+     // Hollow circle means a retained but misplaced readout. The two
+     // thresholded markers below are actual returned indices, not truths.
+     for(const hit of r.hits){
+       const x=X(hit.i),y=Y(r.score[hit.i]),col=hit.i===8032?'#ffc499':marks[+(hit.i>8032)];
+       c.fillStyle=col;c.strokeStyle=col;c.beginPath();c.arc(x,y,8.8,0,2*Math.PI);
+       if(hit.i===8032)c.stroke();else c.fill()
+     }
+     const powder=rng(17736);
+     for(let k=0;k<10043;k++){
+        c.fillStyle=k%2?'#11353048':'#15423931';
+        c.fillRect(844*powder(),596*powder(),3.9*powder(),.9+1.6*powder())
+     }
+     return texture
    });
-   const note=clean14.getContext('2d');
-   note.strokeStyle='#e3c985dd';note.lineWidth=3.42;note.beginPath();
-   note.moveTo(498,528);note.quadraticCurveTo(632,542,785,523);note.stroke();
-   const chalkPowder=rng(1685);
-   for(let i=0;i<12100;i++){
-     ans.fillStyle=i%2?'#11353037':'#15423924';
-     ans.fillRect(855*chalkPowder(),599*chalkPowder(),4*chalkPowder(),1+chalkPowder())
-   }
-   // The original 12 ms returns remain labelled as a reference on the right.
    let last=0;
    window.answerBoard14=u=>{
      if(u===last)return;last=u;
      ctx.drawImage(raw,0,0);
-     const progress=x=>Math.min(1,Math.max(0,x));
+     const sat=x=>Math.min(1,Math.max(0,x));
      if(u>0){
-       ctx.save();ctx.globalAlpha=progress(u/.078);
-       ctx.drawImage(erased,0,0);
-
-       ctx.drawImage(clean14,0,0,846,222,0,0,846,222);
-
-       ctx.restore();
-       for(let i=0;i<3;i++){
-         const w=Math.round(846*progress((u-masks[i])/span));if(!w)continue;
-         ctx.drawImage(clean14,0,222+102*i,w,111,0,222+102*i,w,111)
+       const j=+(u>=.32-1e-8)+ +(u>=.56-1e-8);
+       const age=u-[0,.32,.56][j];
+       ctx.save();ctx.globalAlpha=sat(u/.074);ctx.drawImage(panels[j],0,0);
+       ctx.textAlign='center';ctx.lineCap='round';ctx.lineWidth=4.18;
+       for(const hit of stages[j].hits){
+          const left=hit.i===8000,x=hit.i===8032?430:left?227:630;
+          const col=hit.i===8032?'#ffc499':marks[+!left];
+          const draw=sat((age+(j===2&&left ? .29 : 0))/.141);
+          ctx.strokeStyle=col;ctx.fillStyle=col;
+          const markerY=Y(stages[j].score[hit.i]);
+          ctx.beginPath();ctx.ellipse(X(hit.i),markerY,19,17,-.21,-.39,-.39+Math.PI*2.05*draw);ctx.stroke();
+          ctx.save();ctx.globalAlpha*=sat(draw*3);
+          ctx.font=(hit.i===8032?'79':'78')+face;
+          ctx.fillText(hit.d+' m'+(hit.i===8032?' ?':''),x,hit.i===8032?515:487);
+          ctx.beginPath();
+          if(hit.i===8032)ctx.ellipse(x,484,184,65,-.029,-.22,-.22+Math.PI*2.07*draw);
+          else {ctx.moveTo(x-98,507);ctx.quadraticCurveTo(x+2,513,x-98+204*draw,504)}
+          ctx.stroke();ctx.restore()
        }
+       ctx.restore();
      }
      chalk.map.needsUpdate=true
    }
@@ -715,7 +776,7 @@ function southHall(T,root){
       put(x+.288,H+.019,z,.092,.011,.092,0x44494a);
       put(x+.212,H+.223,z,.063,.013,.063,0x5d6973);
       stationery(x+.21,H+.77,z,row,k);
-      if([[7,4],[3,11],[1,7],[3,5],[4,9],[0,3]].some(([r,i])=>r===row&&i===k))flask(x+.337,H+.77,z-.272,row+k);
+      if([[7,4],[3,11],[1,7],[4,4]].some(([r,i])=>r===row&&i===k))flask(x+.298+.047*Math.cos(row),H+.77,z+(k%2?-.272:.274),row+k);
       if([[6,3],[6,9],[4,8],[2,2],[2,10],[1,5],[3,8],[4,4],[1,9]].some(([r,i])=>r===row&&i===k))daypack(x-.19,H+.493,z,row+k);
       if([[7,6],[4,5],[5,10],[1,3]].some(([r,i])=>r===row&&i===k)){
          put(x+.259,H+.773,z-.245,.302,.002,.12,contact);
@@ -736,7 +797,7 @@ function southHall(T,root){
       put(x-.471,H+.705,z,.02,.039,.452,0x394752,0,.122);
       for(const off of [-.205,.205])put(x-.476,H+.858,z+off,.014,.017,.017,0x796457);
       put(x-.457,H+.827,z,.027,.239,.494,color,0,.122);
-      if((row*7+k*3)%17===0){put(x+.215,H+.779,z,.263,.009,.381,0xeae5d6,.13);put(x+.21,H+.79,z,.17,.011,.012,metal,.32)}
+      if((row*7+k*3)%43===0&&row>5){put(x+.215,H+.779,z,.263,.009,.381,0xeae5d6,.13);put(x+.21,H+.79,z,.17,.011,.012,metal,.32)}
     }
  }
  finish();return room

@@ -10,7 +10,7 @@ src=Path(__file__).resolve().parent.parent
 def file(name):return src/name
 route='route.json'
 assets=['校区/西海岸校区东门.blend','建模/东方红3.blend']
-reference=[route,*assets,'建模/从课堂到甲板.blend','建模/跟船入水.blend','建模/镜头轨迹.json','flags.js','spectrum.js','ocean.js','south.js','campus.js','ocean-shade.js','boat-mesh.js','path5.py']
+reference=[route,*assets,'建模/从课堂到甲板.blend','建模/跟船入水.blend','建模/镜头轨迹.json','flags.js','spectrum.js','ocean.js','south.js','campus.js','ocean-shade.js','boat-mesh.js','path5.py','建模/LibTV下降轨迹.json','建模/track.py','建模/同步片头.py']
 frames=json.loads(file(route).read_text())
 dest=Path(sys.argv[sys.argv.index('--')+1]) if '--' in sys.argv else src.parent/'实验记录'/'穿窗与登船.json'
 assert len(frames)==1921 and all(len(p)==7 and all(map(math.isfinite,p)) for p in frames)

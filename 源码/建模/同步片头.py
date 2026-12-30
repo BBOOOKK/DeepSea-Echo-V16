@@ -1,4 +1,4 @@
-"""V16.0 开场。手动运行，从同一源码目录的 route.json 更新摄影机与船心动画。
+"""V17.0 开场。手动运行，从同一源码目录的 route.json 更新摄影机与船心动画。
 不自动保存，不写入外部文件。运行前请另存自行调整过的关键帧。
 """
 from pathlib import Path
@@ -89,7 +89,7 @@ quat=np.asarray([tuple((r@Matrix.Rotation(.36,3,'Z')).to_quaternion()) for p,r i
 for i,v in enumerate(xyz.T):channel(ship,'location',i,v)
 for i,v in enumerate(quat.T):channel(ship,'rotation_quaternion',i,v)
 s.frame_start=1;s.frame_end=count;s.render.fps=60;s.render.fps_base=1.
-s.name='从课堂到甲板 · V16.0'
+s.name='从课堂到甲板 · V17.0'
 s['route_sha256']=hashlib.sha256(route.read_bytes()).hexdigest()
 s['source']='../route.json'
 s.timeline_markers.clear()
@@ -99,4 +99,4 @@ for frame,label in [
  (1729,'前甲板'),(1920,'片头末帧'),(1921,'跟船衔接点')]:
     s.timeline_markers.new(label,frame=frame)
 s.frame_set(1)
-print('V16.0',count,'samples',s['route_sha256'])
+print('V17.0',count,'samples',s['route_sha256'])

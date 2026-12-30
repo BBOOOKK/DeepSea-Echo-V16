@@ -1,4 +1,4 @@
-"""Build the 60 fps opening from the modelled window crossing and V16 camera controls."""
+"""Build the 60 fps opening from the modelled window crossing and V17 camera controls."""
 from pathlib import Path
 import numpy as np,json
 from scipy.interpolate import CubicSpline
@@ -70,6 +70,28 @@ tap=np.clip(np.minimum(t-12.03,17.7-t)/1.23,0.,1.)
 tap=tap*tap*(3.-2.*tap)
 yaw=e[:,3].copy()
 e[:,3]+=tap*(gaussian_filter1d(yaw,30)-yaw)
+# Dampen the second sweep over the campus road. This only changes gaze,
+# never the physical eye trajectory, lens or surveyed classroom crossing.
+# Preserve the direction on either side of the blend with a quintic ramp.
+def ease17(x):
+ u=np.clip(x,0.,1.)
+ return u**3*(10+u*(-15+6*u))
+tap=ease17(np.minimum((t-15.66)/1.84,(27.24-t)/2.4))
+e[:,3]+=tap*(gaussian_filter1d(e[:,3],33)-e[:,3])
+# 3D-BOX rail referenced to its endpoint chord. Carry the lateral movement
+# and bank into the release from shore, vanishing before deck approach.
+rail=np.asarray(json.loads((base/'建模/LibTV下降轨迹.json').read_text())['samples'])
+assert np.all(np.diff(rail[:,0])>0)
+u=np.clip((t-18.45)/7.1,0.,1.)
+weight=np.sin(np.pi*u)**4
+drift=CubicSpline(rail[:,0],rail[:,1:],bc_type='natural')(u*rail[-1,0])-np.outer(1.-u,rail[0,1:])-np.outer(u,rail[-1,1:])
+e[:,0]+=weight*.68*drift[:,0]
+e[:,1]+=weight*.47*drift[:,1]
+e[:,2]+=weight*.62*drift[:,2]
+e[:,6]+=weight*np.radians(-.0082*drift[:,4])
+for lo,hi in [(17.2,1154/60),(1154/60,24.)]:
+ a=np.diff(np.degrees(e[round(lo*60):round(hi*60)+1,3]))*60
+ print('Release over shore',lo,hi,'deg/s and deg/s²',abs(a).max(),abs(np.diff(a)*60).max())
 for field in [yaw,e[:,3]]:
  speed=np.diff(np.degrees(field))*60
  acc=np.diff(speed)*60

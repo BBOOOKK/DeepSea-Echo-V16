@@ -28,10 +28,26 @@ keys=[
  (31.2,405,-234,753,309,-208,0,1.06),
  (35,440,-242,1500,440,-211,0,1.08),
  (37,440,-242,1500,440,-211,0,1.08)]
+# Use the original 3D-BOX dolly as a rail offset in the two Blender rigs.
+# Remove the end-to-end line first. A C2 envelope preserves both joins,
+# the waterline crossing and the first fixed underwater target.
+import numpy as np
+rail=json.loads((root/'LibTV下降轨迹.json').read_text(encoding='utf-8'))
+curve=np.asarray(rail['samples'])
+def drift(row):
+ t,x,y,z,ax,ay,az,lens=row
+ if not 2.<t<17.:return row
+ p=(t-2.)/15.
+ a=p*curve[-1,0]
+ sway,heave,reach=[np.interp(a,curve[:,0],curve[:,j])-((1-p)*curve[0,j]+p*curve[-1,j]) for j in (1,2,3)]
+ k=math.sin(math.pi*p)**4
+ return (t,x+1.92*k*sway,y+1.6*k*heave,z+2.27*k*reach,ax+.76*k*sway,ay+.63*k*heave,az+.68*k*reach,lens-.008*k*sway)
+keys=[drift(row) for row in keys]
 def make():
  bpy.ops.wm.read_factory_settings(use_empty=True)
  s=bpy.context.scene
  s.name='跟船入水 · 60 FPS'
+ s['3D-BOX']=rail['project']+' · '+str(len(curve))+' key samples'
  s.frame_start=1;s.frame_end=2221;s.render.fps=60
  s.render.resolution_x=2560;s.render.resolution_y=1440;s.render.resolution_percentage=100
  s.unit_settings.system='METRIC';s.unit_settings.scale_length=.5

@@ -463,7 +463,12 @@ function westCoastCampus(T,world){
        float seam=1.-smoothstep(.0006,.0019,abs(min(hem.x,hem.y)-.0095));
        vec3 through=diffuseColor.rgb*vec3(1.,.979,.94)*(.093+.245*transmitted+.142*rim*rim);
        float hemShadow=1.-smoothstep(.0,.061,vMapUv.x);
-       float silk=.32*pow(rim,2.75)+.21*transmitted*glancing;
+       float silk=.247*pow(rim,2.75)+.19*transmitted*glancing;
+       // The upper fly is one ply, but both turned hems and the hoist
+       // have two layers. Rear-lit cloth picks up a subdued warm glow.
+       float ply=1.-.68*fold-.29*hemShadow;
+       float spillLight=transmitted*(.29+.71*glancing)*max(.0,ply);
+       through+=diffuseColor.rgb*vec3(.264,.228,.197)*spillLight;
        float threads=.5+.5*sin(vMapUv.x*1884.96)*sin(vMapUv.y*1256.63);
        float density=1.-smoothstep(.13,.83,630.*length(fwidth(vMapUv)));
        outgoingLight=outgoingLight*(1.-.136*fold-.28*hemShadow)+through*(1.-.54*fold)+seam*.048*diffuseColor.rgb;
@@ -473,7 +478,7 @@ function westCoastCampus(T,world){
        float curvature=clamp(length(fwidth(normal))/max(.01,13.*length(fwidth(vMapUv))),0.,1.);
        float stitch=1.-smoothstep(.13,.21,length(fwidth(vMapUv))*33.);
        float trim=1.-smoothstep(.001,.004,abs(hem.y-.016));
-       outgoingLight*=1.-.148*curvature-.12*trim*stitch;
+       outgoingLight*=1.-.073*curvature-.12*trim*stitch;
        outgoingLight+=diffuseColor.rgb*(.063*stitch*seam+.082*glancing*transmitted)*(1.-curvature);
        // Satin highlights follow the actual bent warp running outward
        // from the hoist. Avoid sparkling when a fold becomes subpixel.
@@ -482,7 +487,7 @@ function westCoastCampus(T,world){
        warp/=max(.0000001,length(warp));
        float nap=pow(max(0.,1.-abs(dot(warp,viewDir))),5.);
        outgoingLight+=vec3(.033,.029,.023)*(transmitted*rim*rim+.43*nap*rim)*(1.-fold);
-       outgoingLight*=1.-.137*curvature*(1.-abs(dot(warp,viewDir)))*(.43+.57*rim);
+       outgoingLight*=1.-.069*curvature*(1.-abs(dot(warp,viewDir)))*(.43+.57*rim);
        #include <opaque_fragment>
      `)
    };
@@ -496,6 +501,7 @@ function westCoastCampus(T,world){
  function hall(x,z,w,d,floors,library=false){
    const h=floors*3.86;
    box(x,h/2,z,w,h,d,library?0x384650:0xc6c6bf);
+   const occupancy=rng(31076+751*Math.abs(x)+floors*117);
    const face=map(512,512,(c,W,H)=>{
      for(let i=0;i<4;i++)for(let j=0;j<8;j++){
        let a=i*128,b=j*64,grad=c.createLinearGradient(a,b,a,b+64);
@@ -513,6 +519,23 @@ function westCoastCampus(T,world){
        }
        for(let k=0;k<4;k++){
          let r=random();
+         // Deep reveals bound each sash. Adjacent rooms have different
+         // interior luminance and blind settings, sharing one facade atlas.
+         const L=a+32*k+3,T=b+(library?6:23),H=library?53:36;
+         const level=occupancy();
+         c.fillStyle=level<.31?'#061420aa':level>.78?'#b2cddf58':'#1431402c';
+         c.fillRect(L,T,29,H);
+         if(level<.37){
+           c.fillStyle='#bfd3c876';c.fillRect(L+4,T+6,10,1.8);
+           c.fillStyle='#131c23a9';c.fillRect(L+7,T+H-8,16,8)
+         }
+         if(level>.72){
+           const h=H*(.08+.69*occupancy());
+           c.fillStyle='#e0d8b490';c.fillRect(L,T,28,h);
+           c.fillStyle='#4b473bba';c.fillRect(L,T+h,28,1.35)
+         }
+         c.fillStyle='#070f1c70';c.fillRect(L,T,3,H);c.fillRect(L,T,28,4);
+         c.fillStyle='#c9e2e772';c.fillRect(L+25,T+2,1.5,H-2);
          if(r>.48){
            c.fillStyle=r>.91?'#534c44ae':'#d2cfbd5e';
            c.fillRect(a+4+k*32,b+(library?5:22),28,(library?44:33)*r)
@@ -543,6 +566,15 @@ function westCoastCampus(T,world){
      for(let row=1;row<floors;row++){
         box(x,3.86*row,z0+.224,w-.12,.164,.457,0x929ba0);
         box(x,3.86*row+.076,z0+.462,w-.11,.08,.072,0xe2dfd7);
+        // Projecting slab undersides and intermittent louvred service
+        // panels add parallax on the turn from the flag terrace.
+        const ledger=3.86*row;
+        box(x,ledger-.142,z0+.208,w-.11,.093,.343,0x485864);
+        for(const dir of [-1,1]){
+            const xx=x+dir*(w*.5-3.22);
+            box(xx,ledger+1.327,z0+.148,1.598,1.81,.124,0x30434d);
+            for(let l=0;l<6;l++)box(xx,ledger+.58+l*.27,z0+.216,1.66,.104,.184,0x99a5a8)
+        }
         for(let side of [-1,1])box(x+side*(w/2+.147),3.86*row,z,.316,.147,d,0x959e9f)
      }
      if(w<79){
@@ -638,7 +670,40 @@ function westCoastCampus(T,world){
     }
     grains(c,w,h,24)
  });
- wall(0,.09,25,1440,19,asphalt,130,2).rotation.x=-Math.PI/2;
+ const avenue=wall(0,.09,25,1440,19,asphalt,130,2);
+ avenue.rotation.x=-Math.PI/2;
+ // Fade tyre marks across distinct stretches, independent of the tiling
+ // aggregate texture under them. Long road joints use real lane centres.
+ avenue.material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
+       #include <color_fragment>
+       vec2 street=(vMapUv/vec2(130.,2.)-.5)*vec2(1440.,19.);
+       float across=abs(street.y);
+       float runoff=smoothstep(7.73,9.41,across);
+       float path=abs(mod(across-.75,4.375)-2.1875);
+       float rubber=exp(-7.85*pow(abs(path-.786),2.));
+       float fading=.41+.29*sin(street.x*.12+.56*street.y)+.22*cos(.278*street.x+.21*street.y);
+       float seam=1.-smoothstep(.006,.041+fwidth(street.y),abs(path-1.968));
+       float roadWear=.5+.5*cos(.224*street.x+.418*street.y);
+       diffuseColor.rgb*=1.-.25*runoff-.283*rubber*fading-.105*seam-.051*roadWear;
+       diffuseColor.rgb+=.0085*vec3(1.,.77,.56)*runoff*roadWear;
+       `)
+ };
+ const streetSeed=rng(1741);
+ // Break up the long straight kerb line with joint covers and stone seams.
+ for(let i=-33;i<=33;i++){
+    const ax=2.633*i;
+    for(const zz of [15.45,34.55]){
+       box(ax,.261,zz,.031,.006,.141,0x616668);
+       if(streetSeed()<.17)box(ax-.219,.266,zz,.282,.006,.122,0xafa79c)
+    }
+ }
+ for(let side of [-1,1])for(let a=0;a<6;a++){
+    const ax=side*(6.92+12.28*a+streetSeed()*3.5),z=a%2?16.83:33.27;
+    stamp(cyl,ax,.101,z,.405,.011,.405,0x252d32);
+    stamp(cyl,ax,.109,z,.354,.009,.354,0x484e51);
+    for(let d of [-1,1])box(ax+.184*d,.118,z,.056,.009,.164,0x2d3233)
+ }
  box(0,.1,25,58,.2,1.5,0x63793d);
  for(let s of [-1,1]){
    box(s*377.5,.102,25,685,.2,1.5,0x63793d);

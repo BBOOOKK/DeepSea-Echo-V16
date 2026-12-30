@@ -167,6 +167,20 @@ void main(){
    c+=vec3(.014,.108,.145)*joints*(.41+.61*bleed);
    c=mix(c,flooded,edge*(.53+.32*band));
    c=mix(c,watercol(gl_FragCoord.y/resolution.y,gl_FragCoord.x/resolution.x),max(1.-smoothstep(.001,.142,-eye.y),smoothstep(520.,min(3680.,1070.+abs(cameraPosition.y)*7.2),dist)));
+   // As the lens clears the interface, light is cut off under the
+   // shadow of the research vessel. A tilted, decaying volume of bubbles
+   // stays below the crest, without introducing a second flat horizon.
+   if(cinematic>.5){
+     float keelShade=smoothstep(-106.,-85.,waterline.x)*(1.-smoothstep(70.,99.,waterline.x))*
+        (1.-smoothstep(-1.,11.,shellGap+2.36*normalXZ.y));
+     float shear=n(g*vec2(.14,.32)+vec2(1.31*t,-.64*t)+1.9*normalXZ);
+     float scatter17=smoothstep(.18,.67,fft.b+.47*gust.b+.28*longS.b)*(.34+.66*shear);
+     float column=exp(-.054*abs(cameraPosition.y)-.009*dist);
+     c*=1.-.51*keelShade*(1.-.47*edge);
+     c+=vec3(.082,.163,.161)*column*scatter17*bleed;
+     float upBlend=smoothstep(-.11,.18,-eye.y+.046*(band-.5));
+     c=mix(watercol(gl_FragCoord.y/resolution.y,gl_FragCoord.x/resolution.x),c,.28+.72*upBlend);
+   }
    vec3 extinction=exp(-max(0.,-cameraPosition.y)*vec3(.0043,.0021,.00135));
    gl_FragColor=vec4(c*extinction+vec3(.001,.022,.032)*(1.-extinction),1.);return;
  }
@@ -258,6 +272,15 @@ void main(){
  float weatherShade=1.-.273*sunBreak;
  col*=vec3(.956,.994,1.02)*(.69+.31*weatherShade);
  float glitter=(.77+.23*waveShadow)*sunLobe+.29*glimmer*rim;
+ if(cinematic>.5){
+   // The brightest patches move with the wind below the resolution
+   // limit. Anisotropy follows the existing long wind direction.
+   float veil17=.47+.53*smoothstep(.11,.72,1.-sunBreak);
+   float fleck17=smoothstep(.027,.273,incidence)*thinLip*(1.-lod)*daylight;
+   float lobe17=exp(-dot(facet*facet,vec2(.18,.64))/(sigma*1.68));
+   glitter+=.24*lobe17*veil17*rim*occlusion;
+   col+=vec3(.014,.068,.073)*fleck17*(.43+.61*back);
+ }
  float glancing=smoothstep(.0,.52,1.-cosI)*(1.-smoothstep(.78,.996,1.-cosI));
  float surfGlint=glimmer*glancing*(.44+sat(incidence))*(1.-.43*lod);
  col+=sunlightColor()*(glitter*(.54+.58*fresnel)+.51*surfGlint)*(1.-shade)*weatherShade;
@@ -485,6 +508,22 @@ void main(){
           detach16*(.6+.31*blueWake));
  float flank16=exp(-sq((shellGap-1.91-.61*net)/.72))*liftSheet*travel;
  foam=sat(foam+.27*flank16*(.15+.85*strand16));
+ if(cinematic>.5){
+    // Entrained air below the shoulder thins into braided streaks.
+    // shellGap is measured from the displaced hull and signed by side.
+    float clearing17=exp(-sq((shellGap-3.26-.95*lobes)/2.38))*amid*travel;
+    float line17=sin(.531*waterline.x+4.2*t+1.7*lobes+.76*shellGap);
+    float slip17=exp(-sq((shellGap-1.34-1.16*line17-.42*fft.x)/.67))*travel;
+    float crown17=sat(liftSheet+.27*rollFace)*smoothstep(.11,.84,curl+.32*lace);
+    float crest17=sat(.59*slip17+.37*clearing17)*crown17;
+    float recede17=clearing17*(1.-smoothstep(.31,.71,veil+.14*line17));
+    foam*=1.-.39*recede17;
+    foam=sat(foam+.73*crest17*(.42+.57*flecks));
+    col+=vec3(.008,.091,.083)*(1.-shade)*(.48*recede17+.73*crest17);
+    froth*=1.-vec3(.21,.13,.094)*recede17;
+    // Warm narrow rims catch low-angle light, leaving the troughs cool.
+    froth+=sunlightColor()*(1.-shade)*crown17*rim*(.11+.27*flecks);
+ }
  col*=1.-.23*revetment*(1.-net);
  col*=1.-.45*trough;
  froth*=1.-.39*trough-.075*skirt;

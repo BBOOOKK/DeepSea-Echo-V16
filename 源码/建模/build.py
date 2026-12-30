@@ -75,6 +75,15 @@ def material(ink):
             bs.inputs['Coat Weight'].default_value=.105
             bs.inputs['Coat Roughness'].default_value=.073
             bs.inputs['Metallic'].default_value=0.
+            # Individual front pane laminates scatter the sky slightly
+            # differently. A stable panel ID drives roughness in Cycles.
+            n=m.node_tree.nodes.new;link=m.node_tree.links.new
+            info=n('ShaderNodeObjectInfo');info.location=(-650,-90)
+            polish=n('ShaderNodeMapRange');polish.location=(-415,-90)
+            polish.inputs['To Min'].default_value=.052
+            polish.inputs['To Max'].default_value=.134
+            link(info.outputs['Random'],polish.inputs['Value'])
+            link(polish.outputs['Result'],bs.inputs['Roughness'])
         if ink in (LAMP,ELECTRIC):
             bs.inputs['Emission Color'].default_value=c
             bs.inputs['Emission Strength'].default_value=.74
@@ -1022,6 +1031,34 @@ for side in (-1,1):
         tube('灯罩 / Globe',(50.867,26.453,z),(50.984,26.453,z),.109,LAMP,10)['detail_rank']=2
         for j in range(5):
             block('护栏前防滑条 / Anti-slip rib',50.296-.214*j,26.666,z-side*1.164,.078,.023,1.16,STEEL)['detail_rank']=2
+section='05r · 驾驶台检修与紧固件 / Maintenance fittings'
+# Close approach. Drain perforations on both forward ladders, independently
+# hinged access handholds and paired caged lamps outside the wheelhouse.
+for side in (-1,1):
+    for j in range(14):
+        xx=59.24-j*.60;yy=20.99+j*.42
+        for h in (-1,1):
+            z=(10+1.615*h)*side
+            tube('踏步穿销 / Cross-pin',(xx,yy+.066,z),(xx,yy+.107,z),.061,METAL,6)['detail_rank']=2
+        for h in range(-4,5):
+            z=(10+h*.325)*side
+            block('踏板泄水槽 / Drain slot',xx+.19,yy+.063,z,.077,.007,.197,RECESS)['detail_rank']=2
+    for z in [8.2*side,11.8*side]:
+        block('梯脚加强板 / Heel plate',59.797,20.746,z,.553,.077,.522,STEEL,.018)['detail_rank']=2
+        for u in (-1,1):
+            tube('梯脚螺母 / Nut',(59.95,20.784,z+.144*u),(59.95,20.839,z+.144*u),.051,TRIM,6)['detail_rank']=2
+    z=4.674*side
+    tube('登舱把手 / Grab',(45.856,27.835,z),(45.856,29.712,z),.054,WHITE,10)['detail_rank']=1
+    for y in (27.835,29.712):
+        tube('把手底脚 / Offset',(45.482,y,z),(45.856,y,z),.058,STEEL,8)['detail_rank']=2
+        block('把手基座 / Mount',45.536,y,z,.122,.264,.199,TRIM,.015)['detail_rank']=2
+    for j in range(-3,4):
+        p=6*side+.139*j
+        tube('舱灯保护罩 / Lamp cage',(45.946,31.325,p),(45.946,31.509,p),.0135,STEEL,6)['detail_rank']=2
+    # Deckhead supports in shade below the bridge overhang.
+    for z in (3.33*side,7.29*side,11.14*side):
+        span('外走道支承 / Beam knee',(41.04,36.46,z),(43.297,37.592,z),.121,.236,STEEL,.01)['detail_rank']=1
+        block('甲板梁 / Beam',42.906,37.531,z,3.839,.219,.184,WHITE)['detail_rank']=1
 section='06 · 甲板属具与桅杆 / Fittings' 
 fittings=json.loads(subprocess.check_output([node,str(HERE/'hardware.cjs')],cwd=HERE))
 for key,g in fittings.items():

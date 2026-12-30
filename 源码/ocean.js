@@ -343,6 +343,12 @@ Object.entries(mats).forEach(([id,m])=>{
    diffuseColor.rgb*=1.-vec3(.14,.19,.236)*trace*(.79+.47*curtain);
    diffuseColor.rgb+=vec3(.003,.015,.024)*trace;
  }
+ // Low-flying spray rises in a fan from the flare. The edge follows
+ // live shell elevation so the wet band moves with the waterline.
+ float fan17=smoothstep(52.,83.,run)*(1.-smoothstep(92.,103.,run));
+ float wash17=exp(-abs(shellElevation-.72-.46*glimmer-.23*patina)*1.29);
+ diffuseColor.rgb*=1.-.16*wash17;
+ totalEmissiveRadiance+=vec3(.047,.137,.153)*grade*fan17*wash17*(.62+.68*saltFilm);
  float edgeBead=smoothstep(.16,.77,patina)*seam*wet*hullDetail;
  diffuseColor.rgb+=vec3(.057,.078,.092)*edgeBead;
  float prismatic=1.-smoothstep(.0,.21,abs(glimmer-.49*shimmer+.14*saltFilm));
@@ -511,6 +517,15 @@ Object.entries(mats).forEach(([id,m])=>{
        outgoingLight*=1.-.21*hood*(1.-night);
        // A broad polarising strip under the brow with a fine silver lip,
        // allowing the seat backs and throttle levers to show through it.
+       // Raked glass catches a second image of the distant white
+       // cloud bank. The chief-ray offset is unique for each window,
+       // but constant throughout a camera sweep.
+       float facet17=fract(sin((panel.z+7.23)*4.815)*137.92);
+       float slant17=ray.y+(.056+.06*facet17)*(pane-.5)+.112*ray.x+.031*(facet17-.5);
+       float roll17=smoothstep(-.09,.03,slant17)*(1.-smoothstep(.13,.27,slant17));
+       float glow17=roll17*detail*(1.-seal)*(.24+.76*face);
+       env+=vec3(.083,.142,.183)*glow17*(.44+.71*facet17);
+       filmLight*=.92+.26*facet17;
        float brow16=smoothstep(.69,.79,v);
        float lip16=exp(-abs(.725-v)*117.)*detail;
        env*=mix(vec3(1.),vec3(.72,.86,.91),.79*brow16*detail);
@@ -634,6 +649,14 @@ for(const id of [0xcb311d,0xd62c1d,0x737f84,0x548b84,0x718795,0x466072,0xc9d7de,
           diffuseColor.rgb*=1.-.31*drop-.139*leach*beads;
           diffuseColor.rgb+=vec3(.017,.048,.067)*leach*beads;
           pool=clamp(pool+.442*leach*beads,0.,1.);
+          // Every rail foot and sill casts a local contact occlusion
+          // patch. Tie locations to Blender collection 05p.
+          float spacing17=mix(1.49,3.25,high);
+          float pitch17=(mix(16.47,15.45,high)-walkway)/spacing17;
+          float zfoot17=abs(pitch17-clamp(floor(pitch17+.5),0.,3.))*spacing17;
+          float shoe17=exp(-4.72*length(vec2(zfoot17,endDist)));
+          float sill17=exp(-2.4*length(max(vec2(0.),abs(vec2(workP.x-45.68,walkway-6.))-vec2(.23,1.12))));
+          diffuseColor.rgb*=1.-.56*shoe17-.31*sill17*(1.-high);
        }
        float pitch=abs(fract((workP.x-46.66)/3.15+.5)-.5);
        float darken=1.-smoothstep(.02,.034,pitch);
@@ -660,6 +683,12 @@ for(const id of [0xcb311d,0xd62c1d,0x737f84,0x548b84,0x718795,0x466072,0xc9d7de,
           deckShade+=.31*exp(-1.27*length(max(vec2(0.),stairFoot)));
           // Scuff marks follow both access ways, preserving the yellow
           // perimeter of the science hatch in glancing light.
+          vec2 local17=q-vec2(59.797,10.);
+          float heel17=exp(-5.6*length(vec2(local17.x,abs(local17.y)-1.8)));
+          float patch17=exp(-.89*((local17.x-.76)*(local17.x-.76)/1.7956)-.89*(local17.y*local17.y/1.5376));
+          diffuseColor.rgb*=1.-.54*heel17;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.223,.19),
+                              .33*patch17*smoothstep(.28,.78,grain+.17*rainField));
           float boots=exp(-.43*abs(walkway-9.62))*smoothstep(56.,62.,q.x);
           diffuseColor.rgb*=1.+.136*boots*(.39+grain);
           diffuseColor.rgb*=1.-clamp(deckShade,.0,.63);

@@ -3,20 +3,23 @@
   "用途": "教学场景中的虚拟摄影机。几何尺寸与航线不供实地飞行或导航。",
   "轨迹": "五分钟影片开场 32 秒 × 60 帧/秒。零起点帧 0 至 1919 对应片头，另验 1920 处跟船衔接点。",
   "输入SHA256": {
-    "route.json": "7adad0ab6de9ab51164efd83a920cbe96471bbccc2a002aad19d67dfe6de0255",
-    "校区/西海岸校区东门.blend": "5a48cea928643a8ef997e54093544f95cceef39710399bea88b06c3b5b2e4674",
-    "建模/东方红3.blend": "6b965f09ab74a7c8757bbca4a964c5bfde9fd6718be056c9dec49b69c4565ab5",
-    "建模/从课堂到甲板.blend": "396b95c1a6f26030eb7c48b3b36b1e461614a11aa1365b59bb5fdc95ddc797cc",
-    "建模/跟船入水.blend": "b4cdb977cd839f04ee4d5e1ae55b6fe7e8da222ec6a6d85b292f03567cd83fe5",
-    "建模/镜头轨迹.json": "def4ed6fc1c1f062d8b11d31bdb637b00171e39f3d603972ad017ce3a66d367a",
-    "flags.js": "bb89bac4d4d5512caaee6d53208bde92bd8a51832f2acc733a1dee843855d595",
+    "route.json": "c089a729cf6e5d0d911250f4a51a8836c9e0883b8766a99ecded7da0e5da317f",
+    "校区/西海岸校区东门.blend": "9b7f98b80e4a00b0481c57caed966c93cea2b83732b519731ec6d4b8165468f0",
+    "建模/东方红3.blend": "9ac0ffa2c660103cdbe7666d5d4991874c934d882d63dfb2d9948e0552d6b12c",
+    "建模/从课堂到甲板.blend": "50bfa89cd3b99e604ca69ec1e0549222d54d3a64f3533ae41e71da69b2139df8",
+    "建模/跟船入水.blend": "fcf3288e371ea5472de88aff29d014b60eabbe38d00173de4c17df29a57fc004",
+    "建模/镜头轨迹.json": "e950bff6d5f4a7bb0e99dcd948d101fddf0f58397a8444228bd59275de2bd2ce",
+    "flags.js": "6e14fc2009dfa1d3dd7c4e66684906c24275a2d785dcbffd06860104e6e8ce35",
     "spectrum.js": "31eea069ef6c55941f1289ed626349442328c4a55e2216e9da4ce01501483ccc",
-    "ocean.js": "9063506f37dcb67eca88af6ea44a69a9dfac04dd9390f1df3523c5de94501108",
-    "south.js": "adc197de3496e309b1b037a8cf108c33c7d0adcf6f8c46ac496f687f967dbfc7",
-    "campus.js": "72164834eb1a5ca26fcbf9f6403f186caaf85b52b03a8a2806e66dfc64e62e32",
-    "ocean-shade.js": "0389d2c4b701f0a200e21f9464c92a01bb6a1251b3fdc40d52ea1f74cdbada5b",
-    "boat-mesh.js": "5e77f8193da77d01893295a226a0afbdc808a623d6e30db0e4a0d993b4aa5ffa",
-    "path5.py": "4486d842b4d0346ab9ac73c9af6037b1355de2c2c199728fa11706cbd1433fcb"
+    "ocean.js": "77f1b1b02ab6807453e9e3b9979b751af76af60c4db33e4fb0c29c1cb6b88f87",
+    "south.js": "c012314bda77e362720c14c7d2162ea1c21bb70f3b167fa22e832d1938d6d92c",
+    "campus.js": "64714c6470a0e2d2be1692eefb82eb0d8433e690d837d5c709e24609585463ac",
+    "ocean-shade.js": "5279cd4eb4b41023f41a4be10535b9623a6b1f502b2d67d5da041a4905c41017",
+    "boat-mesh.js": "ee6951bde898ffd53e615be599648019df0f64aa8742c052928e30863df53c00",
+    "path5.py": "ae7eefe3e4def71f4399fbc40d2138138019c23543eeb7b6c8e13bc024123a33",
+    "建模/LibTV下降轨迹.json": "6e4415cd10496e5c55d0a6687c61b75d12ed7b2ce103735244d56ff16262f621",
+    "建模/track.py": "f231248a4fe3f431f1251fc7a4641d98df944365fc70753a0c8bc421008a3b98",
+    "建模/同步片头.py": "fb570f79c0ecfb0ff5ba5457a33b9f9cd6ee56dab0cae8accf4a2fceb8002f48"
   },
   "联动工程与32秒衔接": {
     "片头帧数含衔接点": 1921,
@@ -127,8 +130,8 @@
       "最近帧_零起点": 686,
       "秒": 11.43333,
       "最近网格": "校旗 · 左杆",
-      "中心最小采样距离_m": 28.47179,
-      "近裁面包围球沿折线保守余量_m": 27.81633,
+      "中心最小采样距离_m": 28.47691,
+      "近裁面包围球沿折线保守余量_m": 27.82144,
       "中心穿面区间的末帧": []
     },
     "广场与校内步道": {
@@ -239,8 +242,8 @@
         0,
         1920
       ],
-      "偏航角速度绝对峰值_deg_s": 41.74297,
-      "偏航角加速度绝对峰值_deg_s2": 57.78036,
+      "偏航角速度绝对峰值_deg_s": 40.69684,
+      "偏航角加速度绝对峰值_deg_s2": 41.64724,
       "模型线速度峰值_m_s": 29.66684
     },
     {
@@ -266,8 +269,8 @@
         1032,
         1154
       ],
-      "偏航角速度绝对峰值_deg_s": 24.57028,
-      "偏航角加速度绝对峰值_deg_s2": 57.78036,
+      "偏航角速度绝对峰值_deg_s": 21.68527,
+      "偏航角加速度绝对峰值_deg_s2": 19.13603,
       "模型线速度峰值_m_s": 14.94754
     },
     {
@@ -275,9 +278,9 @@
         1154,
         1440
       ],
-      "偏航角速度绝对峰值_deg_s": 41.74297,
-      "偏航角加速度绝对峰值_deg_s2": 40.58109,
-      "模型线速度峰值_m_s": 12.27731
+      "偏航角速度绝对峰值_deg_s": 40.69684,
+      "偏航角加速度绝对峰值_deg_s2": 26.17152,
+      "模型线速度峰值_m_s": 11.79747
     }
   ]
 }

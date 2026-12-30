@@ -1,4 +1,4 @@
-深海回响 V17.0  反例复算
+深海回响 V18.0  反例复算
 python verify14.py --csv qa
 
 24 段船噪，各段均留三峰。按录音分列双命中片段数，顺序为 Passengership16 / Tanker19 / Cargo41 / Tug49。

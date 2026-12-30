@@ -74,12 +74,12 @@ svg text{font-family:"Times New Roman","KaiTi","楷体","STKaiti",serif}
  <div class="caption">东方红3　·　三维仿真场景</div>
 </header>
 <section id="lead">
- <div><h2>两个目标，为什么会检出五个峰？</h2>
- <p>卷积生成回波，互相关测出往返时延 <i>τ</i>，再用 <i>R = cτ / 2</i> 换算斜距。</p></div>
- <aside><b>Δτ = 2 ΔR / c ≈ 5.33 ms</b><div>斜距 500 m 与 504 m　·　声速 1500 m/s</div></aside>
+ <div><h2>目标在两侧，为何报出 502 m？</h2>
+ <p>12 ms 脉冲下，模板在 502 m 处同时匹配两路回波。</p></div>
+ <aside><b>0.347216 + 0.345860 = 0.693076</b><div>500 m 与 504 m　·　到达时差 5.33 ms</div></aside>
 </section>
 <section id="quad">
- <div class="heading"><h2>固定两个目标，分开改变脉宽与筛峰间隔</h2><span class="small">载频 1500 Hz　·　采样率 12 kHz　·　无噪声</span></div>
+ <div class="heading"><h2>固定斜距，分别改变脉宽与筛峰间隔</h2><span class="small">载频 1500 Hz　·　采样率 12 kHz　·　无噪声</span></div>
  <p id="reading">相关值高于 0.12 的峰按从高到低筛选，峰距须严格超过设定间隔。浅绿带为 ±1 m，绿点命中，红叉误报。</p>
  <div id="plots"></div>
  <p id="scan16">固定 12 ms 脉宽，筛峰间隔从 3 调到 10 ms。<strong id="both16"></strong>，但 502 m 处的最强峰每次都误报。</p>

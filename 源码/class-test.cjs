@@ -12,6 +12,7 @@ const {chromium}=require('playwright-core'),url=require('url'),path=require('pat
  await p.waitForTimeout(160);assert(await p.evaluate(()=>Math.abs(clock-350/750)<.0001&&fftInfo.pk===515&&fftInfo.from===5600-384));
  await p.evaluate(()=>{$('noise').value=0;refresh();locateEcho(1)});
  assert(await p.evaluate(()=>fftInfo.hz===1500));
+ await click('#params16');assert(await p.isVisible('#reset'));
  await click('#reset');await click('#compare');
  for(let width of [12,4]){
   await click('#quickWidth [data-width="'+width+'"]');await p.evaluate(()=>{anim=3.1;rev++});await p.mouse.move(0,0);await snap('lesson'+width);

@@ -1,7 +1,7 @@
-深海回响 V17.0　实验与教学验收
+深海回响 V18.0　实验与教学验收
 
 下列为自动化操作与断言。模拟作答只检验程序，未计入课堂结果。学习增量、迁移表现和一周后复测待实际采集。
-接手耗时从页面预载就绪后按 E 计至读数状态可用，单独报告预载时间。
+handoff17 记录页面读数就绪，handoff18 计至画面稳定，分别报告即刻接手和预载后的用时。
 
 【experiments-test.cjs】
 Prediction and reveal spacing 12 / 24
@@ -56,8 +56,8 @@ PASS · playback state, gate controls, scoring and waveform residuals
 challenge16 1366 [ 0, 0 ]
 challenge16 1280 [ 0, 0 ]
 challenge16 1024 [ 0, 0 ]
-challenge16 390 [ 0, 40 ]
-challenge16 320 [ 0, 198 ]
+challenge16 390 [ 0, 73 ]
+challenge16 320 [ 0, 212 ]
 challenge16 1440 [ 0, 0 ]
 cursor16 1366 [ 0, 0 ]
 cursor16 1280 [ 0, 0 ]
@@ -68,8 +68,8 @@ cursor16 1440 [ 0, 0 ]
 pad16 1366 [ 0, 0 ]
 pad16 1280 [ 0, 0 ]
 pad16 1024 [ 0, 0 ]
-pad16 390 [ 0, 149 ]
-pad16 320 [ 0, 296 ]
+pad16 390 [ 0, 147 ]
+pad16 320 [ 0, 294 ]
 pad16 1440 [ 0, 0 ]
 补零初相反例.csv 10
 precision16 1366 [ 0, 0 ]
@@ -84,45 +84,135 @@ PASS · 701 spacings, shorter pulse, normalized sample 82, 58 paired cells, 8301
 PASS · P, 701, 3.99→4.00 ms, n=82/143/207, 45°, 8304 and responsive layout
 PASS · independent lock before explanation, deferred feedback, regrading, opt-out compatible files, pending backups, exclusions, Wilson CI and legacy data. Software tests only.
 
+【lab18-test.cjs】
+502 m · 0 0.347216064 0.345859752 0.693075816
+502 m · 1 0.011475087 0.011430263 0.022905350
+502 m · 2 0.347216064 -0.345859752 0.001356313
+Transfer · 9.25, 9.50 ms [ [ 500, 507 ], [ 500, 507.5 ] ] 0°, 180° 1.1597549937841853 0.8402450062158147 8270–8272 [
+  [ 0.00016397462099739603, 2 ],
+  [ 1.039501817956534e-12, 1 ],
+  [ 1.056044141023449e-12, 0 ]
+]
+PASS · 771 two-path samples, 701 + 37 gaps, cumulative energy, 8302–8304, Cargo41 and new transfer conditions
+
 【handoff17-test.cjs】
-PASS 6450 准备含定位 2024 ms，按 E 至页面读数就绪 14 ms
-PASS 9522 准备含定位 1428 ms，按 E 至页面读数就绪 4 ms
-PASS 13260 准备含定位 1607 ms，按 E 至页面读数就绪 8 ms
-PASS 6450 准备含定位 1338 ms，按 E 至页面读数就绪 14 ms
-PASS 9522 准备含定位 1323 ms，按 E 至页面读数就绪 4 ms
-PASS 13260 准备含定位 1565 ms，按 E 至页面读数就绪 7 ms
-PASS 6450 准备含定位 1381 ms，按 E 至页面读数就绪 6 ms
-PASS 9522 准备含定位 1512 ms，按 E 至页面读数就绪 4 ms
-PASS 13260 准备含定位 1837 ms，按 E 至页面读数就绪 6 ms
-1366 × 768，Chrome 断网，预载后 E 至读数状态更新，中位 6 ms，范围 4 14
-PASS 7260 #challenge16 true
+PASS 6450 准备含定位 1617 ms，按 E 至页面读数就绪 16 ms
+PASS 9522 准备含定位 1002 ms，按 E 至页面读数就绪 198 ms
+PASS 13260 准备含定位 949 ms，按 E 至页面读数就绪 10 ms
+PASS 6450 准备含定位 1153 ms，按 E 至页面读数就绪 145 ms
+PASS 9522 准备含定位 710 ms，按 E 至页面读数就绪 10 ms
+PASS 13260 准备含定位 1026 ms，按 E 至页面读数就绪 15 ms
+PASS 6450 准备含定位 717 ms，按 E 至页面读数就绪 11 ms
+PASS 9522 准备含定位 670 ms，按 E 至页面读数就绪 77 ms
+PASS 13260 准备含定位 944 ms，按 E 至页面读数就绪 22 ms
+1366 × 768，Chrome 断网，预载后 E 至读数状态更新，中位 16 ms，范围 10 198
+PASS 7260 #qSlider 3.99
+PASS 7290 #qSlider 4
 PASS 7560 #gateWidth 12
 PASS 7590 #gateWidth 4
 PASS 7872 #gateLimit 3.28
-PASS 13406 #phase16 false
-PASS 13407 #phase16 true
-PASS 13488 #phase16 true
+PASS 13373 #phase16 false
+PASS 13374 #phase16 true
+PASS 13494 #rsPad 8303
+PASS 13578 #rsPad 8304
 PASS Cargo41 120.25 m，NOAA 第 8、9 次发射，零外部请求
 
+【handoff18-test.cjs】
+Timing {
+  frame: 6450,
+  prepareMs: 1574,
+  warm: false,
+  readyMs: 547,
+  transitionEndMs: 1254,
+  read: '片中　12 ms · 间隔 6.57 ms',
+  live: '当前 6.57 ms'
+}
+Timing {
+  frame: 9522,
+  prepareMs: 422,
+  warm: false,
+  readyMs: 405,
+  transitionEndMs: 529,
+  read: '片中　504 m · 极性 −1 · n = 82',
+  live: '积分至 n = 82　C[n] / D全程 -0.0165'
+}
+Timing {
+  frame: 13260,
+  prepareMs: 118,
+  warm: false,
+  readyMs: 946,
+  transitionEndMs: 1078,
+  read: '片中　510 m · 8266 点 · 初相 0° · 门限 0.120',
+  live: '当前 8266 点　越界 38 点'
+}
+Timing {
+  frame: 6450,
+  prepareMs: 970,
+  warm: true,
+  readyMs: 8,
+  transitionEndMs: 153,
+  read: '片中　12 ms · 间隔 6.57 ms',
+  live: '当前 6.57 ms'
+}
+Marker {
+  before: { x: 705.01, y: 225.95, pixels: 76 },
+  after: { x: 704.09, y: 226.05, pixels: 97 },
+  delta: 0.93
+}
+Timing {
+  frame: 9522,
+  prepareMs: 1269,
+  warm: true,
+  readyMs: 5,
+  transitionEndMs: 111,
+  read: '片中　504 m · 极性 −1 · n = 82',
+  live: '积分至 n = 82　C[n] / D全程 -0.0165'
+}
+Timing {
+  frame: 13260,
+  prepareMs: 1374,
+  warm: true,
+  readyMs: 5,
+  transitionEndMs: 132,
+  read: '片中　510 m · 8266 点 · 初相 0° · 门限 0.120',
+  live: '当前 8266 点　越界 38 点'
+}
+PASS 98 s ±60 frames, E and R on both sides
+PASS 114 s ±60 frames, E and R on both sides
+PASS 211 s ±60 frames, E and R on both sides
+PASS 228 s ±60 frames, E and R on both sides
+PASS 484 boundary checks and 14 actual E/R interactions, offline
+
 【frame-test.cjs】
-PASS 1680 mappings
+PASS 1980 mappings
 PASS side trips keep primary progress after X Q D
 PASS 8302/16384 display
 PASS 8266 → 8304 → continue 8304 → E 8266, fullscreen + play
+PASS 98 9.84
+PASS 98.05 9.84
 PASS 100 9.84
 PASS 101.32 9.84
 PASS 104.9 8.44
 PASS 107.5 6.57
 PASS 110.8 3.28
 PASS 111.7 3.28
-PASS 215 8192
-PASS 217 8216
-PASS 219 8233
+PASS 113.5 3.28
+PASS 113.98333333333333 3.28
+PASS 211 8192
+PASS 212.95 8192
+PASS 215 8216
+PASS 217 8233
+PASS 219 8266
 PASS 221 8266
-PASS 222.55 8302
-PASS 223 8302
+PASS 221.25 8302
+PASS 222.88333333333333 8302
+PASS 222.9 8302
 PASS 223.45 8302
-PASS 225 8304
+PASS 224.9 8303
+PASS 226.3 8304
+PASS 227 8304
+PASS 227.55 8304
+PASS 227.98333333333332 8304
 PASS 141 4.125
 PASS 145 4.25
 PASS 9522 n=82 -0.016467700175325225
@@ -152,9 +242,15 @@ PASS width + guard 290 12 9.84
 PASS width + guard 293.2 4 9.84
 PASS width + guard 295.6 4 3.28
 PASS tail 206 0
-PASS tail 208 1
-PASS tail 210 2
-PASS tail 212 3
+PASS tail 207 1
+PASS tail 209 2
+PASS tail 210.5 3
+PASS cursor / edge 54.75 8032
+PASS cursor / edge 82 0
+PASS cursor / edge 182.37 2045
+PASS cursor / edge 119 3.99
+PASS cursor / edge 121.5 4
+PASS pause shortcut 3516
 PASS pause shortcut 6450
 PASS pause shortcut 9522
 PASS pause shortcut 13260
@@ -179,7 +275,8 @@ Playback metadata [
 Campus dock, original frame 0 and button return OK
 Route pair12 1920 目标	往返 ms	斜距 m	误差 m
 单峰	669.33	502
-Route conv 3420 关闭
+Route quad 5880 9.84 ms
+Route conv 3600 关闭
 实验目录
 卷积演示
 投影
@@ -192,7 +289,6 @@ Route gates 5280 关闭
 退出投影
 只缩短脉冲，能分开两个峰吗？
 500
-Route quad 5940 9.84 ms
 Route pair4 16500 目标	往返 ms	斜距 m	误差 m
 ● A	666.67	50
 Route phase 8160 关闭
@@ -232,8 +328,8 @@ Route aliasing 11940 关闭
 返回单项实验
 导出
 折回误报
-Route seam 12780 8192
-Route holdout 13620 关闭
+Route seam 12660 8192
+Route holdout 13680 关闭
 同一批船噪
 能量与门限分开比较
 返回留出验证
@@ -242,7 +338,7 @@ Route noaa 14880 实测数据验证
 关闭　×
 NOAA　实测回波 DeepShip　船
 Route scatter 15660 强峰变化
-D / R transfer 7020 OK
+D / R transfer 7080 OK
 D / R cross 9300 OK
 D / R split 12420 OK
 D / R transfer 6360 OK

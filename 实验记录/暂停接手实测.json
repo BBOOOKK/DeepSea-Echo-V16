@@ -1,0 +1,146 @@
+{
+  "preview": false,
+  "timings": [
+    {
+      "frame": 6450,
+      "prepareMs": 1574,
+      "warm": false,
+      "readyMs": 547,
+      "transitionEndMs": 1254,
+      "read": "片中　12 ms · 间隔 6.57 ms",
+      "live": "当前 6.57 ms"
+    },
+    {
+      "frame": 9522,
+      "prepareMs": 422,
+      "warm": false,
+      "readyMs": 405,
+      "transitionEndMs": 529,
+      "read": "片中　504 m · 极性 −1 · n = 82",
+      "live": "积分至 n = 82　C[n] / D全程 -0.0165"
+    },
+    {
+      "frame": 13260,
+      "prepareMs": 118,
+      "warm": false,
+      "readyMs": 946,
+      "transitionEndMs": 1078,
+      "read": "片中　510 m · 8266 点 · 初相 0° · 门限 0.120",
+      "live": "当前 8266 点　越界 38 点"
+    },
+    {
+      "frame": 6450,
+      "prepareMs": 970,
+      "warm": true,
+      "readyMs": 8,
+      "transitionEndMs": 153,
+      "read": "片中　12 ms · 间隔 6.57 ms",
+      "live": "当前 6.57 ms"
+    },
+    {
+      "frame": 9522,
+      "prepareMs": 1269,
+      "warm": true,
+      "readyMs": 5,
+      "transitionEndMs": 111,
+      "read": "片中　504 m · 极性 −1 · n = 82",
+      "live": "积分至 n = 82　C[n] / D全程 -0.0165"
+    },
+    {
+      "frame": 13260,
+      "prepareMs": 1374,
+      "warm": true,
+      "readyMs": 5,
+      "transitionEndMs": 132,
+      "read": "片中　510 m · 8266 点 · 初相 0° · 门限 0.120",
+      "live": "当前 8266 点　越界 38 点"
+    }
+  ],
+  "boundaries": [
+    {
+      "frame": 5879,
+      "route": "gates:pulse",
+      "warm": false,
+      "readyMs": 528,
+      "transitionEndMs": 646,
+      "read": "片中　12 ms · 间隔 9.84 ms",
+      "live": "当前 12 ms · 9.84 ms"
+    },
+    {
+      "frame": 5880,
+      "route": "quad:gap",
+      "warm": false,
+      "readyMs": 561,
+      "transitionEndMs": 679,
+      "read": "片中　12 ms · 间隔 9.84 ms",
+      "live": "当前 9.84 ms"
+    },
+    {
+      "frame": 6839,
+      "route": "quad:gap",
+      "warm": false,
+      "readyMs": 571,
+      "transitionEndMs": 699,
+      "read": "片中　12 ms · 间隔 3.28 ms",
+      "live": "当前 3.28 ms"
+    },
+    {
+      "frame": 6840,
+      "route": "quad:gap",
+      "warm": false,
+      "readyMs": 682,
+      "transitionEndMs": 784,
+      "read": "片中　12 ms · 间隔 3.28 ms",
+      "live": "当前 3.28 ms"
+    },
+    {
+      "frame": 12659,
+      "route": "split:split",
+      "warm": false,
+      "readyMs": 959,
+      "transitionEndMs": 1067,
+      "read": "片中　510 m · 实际折回",
+      "live": ""
+    },
+    {
+      "frame": 12660,
+      "route": "seam:pad",
+      "warm": false,
+      "readyMs": 922,
+      "transitionEndMs": 1023,
+      "read": "片中　510 m · 8192 点 · 初相 0° · 门限 0.120",
+      "live": "当前 8192 点　越界 112 点"
+    },
+    {
+      "frame": 13679,
+      "route": "seam:pad",
+      "warm": false,
+      "readyMs": 964,
+      "transitionEndMs": 1073,
+      "read": "片中　510 m · 8304 点 · 初相 45° · 门限 0.120",
+      "live": "当前 8304 点　越界 0 点 · 45°"
+    },
+    {
+      "frame": 13680,
+      "route": "holdout:auto",
+      "warm": false,
+      "readyMs": 1366,
+      "transitionEndMs": 1488,
+      "read": "片中　σ = 0.40 · 自动门限",
+      "live": ""
+    }
+  ],
+  "marker": {
+    "before": {
+      "x": 705.01,
+      "y": 225.95,
+      "pixels": 76
+    },
+    "after": {
+      "x": 704.09,
+      "y": 226.05,
+      "pixels": 97
+    },
+    "delta": 0.93
+  }
+}

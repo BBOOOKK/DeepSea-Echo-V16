@@ -1,19 +1,19 @@
 [
   {
-    "file": "深海回响-V17.0-2K离线演示.html",
-    "sha256": "62aad94e0cd48235912c6f2642fee683a75c2219d194816faaebefb5ceddd891"
+    "file": "深海回响-V18.0-2K离线演示.html",
+    "sha256": "bfaa99972e3e1c6370b3275c544fb69450bab7c0a42068e6760700271d40fe8d"
   },
   {
-    "file": "深海回响-V17.0-课堂播放.html",
-    "sha256": "35c787b364cd00ffd190e83c509250bbaf330f5f8722a6da4a1c902d8c2b4fd6"
+    "file": "深海回响-V18.0-课堂播放.html",
+    "sha256": "401101fb1fddef55570556fa63de0c00c14784963a839262d6d9c95cfce8c9d1"
   },
   {
-    "file": "深海回响-V17.0-中文字幕.srt",
-    "sha256": "bb1fcd7176245a2834d9823bea575633ca12012fea55364afc5a02db5e7edce4"
+    "file": "深海回响-V18.0-中文字幕.srt",
+    "sha256": "0d4571e5c5e8af12767dd768678b1e07d2edc8eff816aabeb13929bddfcfcac8"
   },
   {
     "file": "成果展板.pdf",
-    "sha256": "1b8b810b1be7644463335ac2a3b1faaf04aa9ccc1cf7e5591a78946d0bb94b76"
+    "sha256": "a02afd74a077f3bbdaced20a2467107be875da3440d86671187ef7d1f79d1dd2"
   },
   {
     "file": "实验记录/DeepShip.csv",
@@ -218,5 +218,33 @@
   {
     "file": "源码/extended.part",
     "sha256": "caef7f6b9355eed2d78bba2ec91dfe76b82ef1e28edceb7694a29f5dcc079cef"
+  },
+  {
+    "file": "实验记录/暂停接手实测.json",
+    "sha256": "7bd9f86e02c1b909ad3236980c6c41069aceaf06747157a1665ad1dbc2fdbf46"
+  },
+  {
+    "file": "实验记录/叠峰与返航复算.txt",
+    "sha256": "32caddc4ebee34a8a7ca894a200c338a3100c59f46472e2eacc9ccff78cb35d3"
+  },
+  {
+    "file": "源码/verify18.py",
+    "sha256": "f9dad0b5da2c02f0c0d125af4ae18088da12bd8a61ffd942c6fc283e15e962ea"
+  },
+  {
+    "file": "源码/lab18-test.cjs",
+    "sha256": "334d9d474173a8cf91eb3c89df13d4760ea78ee2fe4bd1f3190154a9059b6375"
+  },
+  {
+    "file": "源码/handoff18-test.cjs",
+    "sha256": "3252793e8aa72b860e74805ac82ef7a75797bc5fa0ed54f0099a61912d1edd2c"
+  },
+  {
+    "file": "一镜到底预览.jpg",
+    "sha256": "f3bd4fe2b6732e5c885964454a0c891bf43280433e96cf6e5135be3c93eb762c"
+  },
+  {
+    "file": "宣传片预览.jpg",
+    "sha256": "90cade1bb9d9a4b7b07349f276543967be1e0de984422e284061328d80b3f391"
   }
 ]

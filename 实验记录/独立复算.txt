@@ -1,4 +1,4 @@
-深海回响 V17.0  独立复算
+深海回响 V18.0  独立复算
 python verify.py --raw --csv qa
 
 原始数据重提取通过，records.js 逐字节一致。

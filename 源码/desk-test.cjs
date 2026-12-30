@@ -1,6 +1,6 @@
 // node desk-test.cjs [index.html] [output directory]
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),url=require('node:url');
-const file=path.resolve(process.argv[2]||'../深海回响-V16.0-2K离线演示.html');
+const file=path.resolve(process.argv[2]||'../深海回响-V17.0-2K离线演示.html');
 const out=path.resolve(process.argv[3]||'qa/desk');
 fs.mkdirSync(out,{recursive:true});
 (async()=>{

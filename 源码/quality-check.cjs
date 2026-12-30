@@ -5,7 +5,7 @@ const {chromium}=require('playwright-core'),assert=require('assert'),path=requir
  let p=await b.newPage({viewport:{width:1366,height:768}}),errs=[];
  p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,300))});
  p.setDefaultTimeout(18000);
- const src=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V16.0-2K离线演示.html')).href;
+ const src=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V17.0-2K离线演示.html')).href;
  await p.context().setOffline(true);
  await p.emulateMedia({reducedMotion:'no-preference'});await p.goto(src);await p.click('#glIntro');
  for(const [time,view,name] of [[2,3,'sunrise'],[10,3,'bow'],[15,1,'dive'],[19,1,'underwater']]){
@@ -28,7 +28,11 @@ const {chromium}=require('playwright-core'),assert=require('assert'),path=requir
  for(let i=0;i<5;i++)await p.selectOption('#preset',{index:i});
  await snap('three');await click('#reset');
  for(let id of ['guide','real','scope','lab','about','help']){
-  if(['scope','lab','about','help'].includes(id))await click('#more');await click('#'+id);
+  if(['scope','lab','about','help'].includes(id)){
+    await click('#more');
+    if(!await p.isVisible('#'+id))await click('#moreList details:has(#'+id+') summary');
+  }
+  await click('#'+id);
   await p.waitForSelector('dialog[open]');await p.keyboard.press('Escape');await p.waitForTimeout(150)
  }
  for(let i=1;i<=4;i++){
@@ -41,7 +45,7 @@ const {chromium}=require('playwright-core'),assert=require('assert'),path=requir
  await click('#seaTab');for(let i of [2,3,4]){await click('#pickView');await click('.modes button:nth-child('+i+')')}
  await click('#focus');await p.waitForTimeout(3400);assert(await p.evaluate(()=>document.body.classList.contains('still')));await snap('immersive');
  await p.keyboard.press('Escape');assert(await p.evaluate(()=>!document.body.classList.contains('focus')));
- await click('#more');await click('#feature');await p.waitForTimeout(700);await click('#skip');
+ await click('#more');if(!await p.isVisible('#feature'))await click('#moreList details:has(#feature) summary');await click('#feature');await p.waitForTimeout(700);await click('#skip');
  await p.setViewportSize({width:2560,height:1440});
  await p.evaluate(()=>{light(0);view(0);setup(0);locateEcho(1)});
  await p.waitForTimeout(750);await p.mouse.move(1,1);await p.screenshot({path:out+'/control.png'});

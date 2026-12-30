@@ -27,6 +27,7 @@ const icons={
 function svgIcon(k){return '<svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'}
 function mountConsole(){
  document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',svgIcon(el.dataset.icon)));
+ $('saveRead').onclick=()=>$('save').click();
  const menus=[['more','moreList'],['quality','tuner'],['pickView','cameraModes']];
  function closeAll(){
   for(let [id,menu] of menus){$(id).setAttribute('aria-expanded','false');$(menu).hidden=true}
@@ -36,7 +37,10 @@ function mountConsole(){
    $(id).setAttribute('aria-expanded',String(open));$(menu).hidden=!open;
  };
  document.addEventListener('click',e=>{if(!e.target.closest('.menuWrap')||e.target.closest('#moreList button,#cameraModes button,#immersive'))closeAll()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menus.some(([,m])=>!$(m).hidden)){e.stopImmediatePropagation();closeAll()}},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menus.some(([,m])=>!$(m).hidden)){e.stopImmediatePropagation();
+    const section=$('moreList').querySelector('details[open]');
+    if(!$('moreList').hidden&&section){section.open=false;section.querySelector('summary').focus();return}
+    const trigger=menus.find(([,m])=>!$(m).hidden);closeAll();$(trigger[0]).focus()}},true);
  function setQuality(i){
    if(!ocean)return;
    ocean.quality(i);$('qualityName').textContent=['轻量','高帧率','2K','电影级'][i];

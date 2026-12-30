@@ -1,5 +1,5 @@
-深海回响 V16.0  反例复算
-python verify14.py --csv 浏览器导出
+深海回响 V17.0  反例复算
+python verify14.py --csv qa
 
 24 段船噪，各段均留三峰。按录音分列双命中片段数，顺序为 Passengership16 / Tanker19 / Cargo41 / Tug49。
 3.33 ms　[6, 6, 6, 6]　双命中 24/24 段，误报 24 个，漏检 0 个，双中且无误报 0/24 段。

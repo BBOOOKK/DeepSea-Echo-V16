@@ -1,7 +1,20 @@
-/* V16 • Keep single actions on the graph and put secondary routes in the catalogue. */
-#researchDesk header nav #moreList:not([hidden]){grid-template-columns:1fr 1fr;width:min(22em,94vw);column-gap:1.6em;padding:1.1em}
-#researchDesk header nav #moreList h3{color:#9ad6d1}
-#researchDesk header nav #moreList button{padding:.38em .33em}
+/* V17. Common actions stay visible. Only one secondary list can open. */
+#researchDesk header nav #moreList:not([hidden]){display:block;width:min(14.6em,93vw);padding:.55em .9em;background:#0a222efc;border:1px solid #304b59;box-shadow:0 13px 42px #00111b70;border-radius:6px;max-height:calc(100dvh - 76px);overflow:auto;overscroll-behavior:contain}
+#researchDesk header #moreList :is(button,summary){display:flex;justify-content:space-between;align-items:center;cursor:pointer;line-height:1.35;padding:.49em .46em;letter-spacing:.01em;min-height:2.16em;font-size:1em;color:#d9edf2;border-radius:3px}
+#researchDesk header #moreList :is(button,summary):is(:focus-visible,:hover){background:#193f48;color:#aeffef;outline:1px solid #549291}
+#moreList details,#moreList .homeStep{border-top:1px solid #304954;padding-block:.14em}
+#moreList .menuCore{padding-block:.17em .35em}
+#moreList summary{list-style:none}
+#moreList summary::-webkit-details-marker{display:none}
+#moreList summary:after{content:"";width:.41em;height:.41em;border:solid #77cdbd;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-.21em .36em 0 0}
+#moreList details[open]>summary:after{transform:rotate(225deg);margin-top:.2em}
+#researchDesk header #moreList details[open] summary,#researchDesk header #moreList #backStart{color:#91dfd1}
+#researchDesk header #moreList details button{padding-left:1.34em;font-size:.96em;color:#bdd2d9}
+#researchDesk #outcome .bar #status{margin-left:auto}
+#researchDesk #outcome .bar #saveRead{height:auto;padding:.2em .36em .2em .69em;margin-left:.7em;border:0;border-left:1px solid #325465;background:none;border-radius:0;line-height:1.3;font-size:var(--s15);color:#98dfd3}
+#researchDesk #outcome .bar #saveRead:hover{color:white}
+body.presenting #saveRead,body.focus #saveRead{display:none}
+@media(max-width:540px){#researchDesk header nav #moreList:not([hidden]){right:3vw}#researchDesk #outcome .bar #saveRead{margin-left:.34em;padding-left:.42em}}
 #launch .seaStill:after{background:linear-gradient(90deg,#021522eb,#061e2baa 24%,transparent 61%),linear-gradient(0deg,#021422ed,transparent 39%,transparent 76%,#041a2a8c)}
 #launch .trip button[aria-pressed=true]:before{width:2em}
 #launch .bearing>a{letter-spacing:.07em}

@@ -94,25 +94,42 @@ header b{font-size:21px;letter-spacing:.09em}
 @media(max-width:620px){#screen header{padding:0 7px;gap:1px}#screen header button,#screen header a{padding:4px 6px;font-size:14px}header b{font-size:16px}#behavior{display:none}#screen .controls{gap:1px}#screen .controls button{padding:3px}#read{font-size:12px;margin:0 3px}#speed{font-size:14px;width:54px}#atPause{padding:6px 5px;gap:2px}#atPause button{font-size:14px;padding:6px 5px}#dock .line15{font-size:14px;padding-inline:8px}#dock .line15 b{font-size:14px}#dock .line15 #info15{flex:1;max-width:unset}#live15{order:5;flex-basis:100%;max-width:none;text-align:center}#dock .line15 #time15{display:none}#backTrip{font-size:13px}#menu svg{display:none}#cover strong{font-size:37px}}
 @media(max-width:380px){header b{letter-spacing:0}#read{font-size:11px}#full{padding:1px}#prev,#next{font-size:14px}#atPause button{padding:5px 4px;font-size:13px}}
 @media(max-height:520px){#screen{height:100dvh;min-height:0}#screen header{height:34px}#transport{padding-bottom:0}.controls{height:38px}.controls button{padding:2px}#atPause{min-height:0;padding-block:3px}#atPause small{width:auto}#atPause button{font-size:13px;padding:4px}#cover{gap:5px}#cover strong{font-size:31px}#cover i{height:29px;width:29px}}
+#more17{color:#c5d9e1}
+#extras17{position:absolute;z-index:5;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);display:flex;gap:4px;align-items:center;justify-content:center;max-width:96vw;flex-wrap:wrap;background:#09202e;box-shadow:0 5px 32px #0009;border:1px solid #345566;border-radius:7px;padding:7px}
+#extras17 button:hover{background:#163b47}
+#transport{z-index:3}
+#atPause{z-index:4}
+#pending17{position:absolute;z-index:30;bottom:15%;left:50%;transform:translateX(-50%);background:#052734f2;color:var(--mint);padding:5px 12px;white-space:nowrap;border-radius:5px}
+#screen.wait17 #stage,#screen.wait17 header,#screen.wait17 #atPause,#screen.wait17 #transport{pointer-events:none}
+#dock[hidden].warm17{display:flex!important;visibility:hidden;pointer-events:none}
+#dock iframe[hidden].spare17{display:block!important;visibility:hidden;pointer-events:none}
+#dock.wait17{visibility:hidden;pointer-events:none}
+#dock.arrive17{animation:handover17 .22s ease-out}
+@keyframes handover17{from{opacity:0;transform:translateY(var(--top17,0)) scale(var(--scale17,1))}to{opacity:1;transform:none}}
+@media(max-width:620px){#atPause #resume15{order:5}#extras17{width:96vw}}
+@media(prefers-reduced-motion:reduce){#dock.arrive17{animation:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <main>
- <section id="screen" aria-label="影片放映区" tabindex="-1"><header><b>深海回响</b><span class="group">　V16.0</span>
+ <section id="screen" aria-label="影片放映区" tabindex="-1"><header><b>深海回响</b><span class="group">　V17.0</span>
  <span class="spacer"></span><button id="backTrip">返回首页</button><a id="desk" href="PLACEHOLDER_DESK">实验台首页</a><a id="campus" href="PLACEHOLDER_DESK#campus">漫游校区</a><button id="menu" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>章节</button>
- 
+
  <a id="practice" href="PLACEHOLDER_DESK" title="按 E 暂停影片并打开对应实验">跟做实验</a>
 </header>
 <div id="stage">
- <video id="film" playsinline preload="metadata" poster="PLACEHOLDER_POSTER" src="./深海回响-V16.0-五分钟宣传片-2K60.mp4"></video>
+ <video id="film" playsinline preload="metadata" poster="PLACEHOLDER_POSTER" src="./深海回响-V17.0-五分钟宣传片-2K60.mp4"></video>
  <button id="cover" aria-label="播放深海回响"><small>从 304303 到东方红3</small><strong>深海回响</strong><span><i><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></i>放映全片　05:00</span></button>
- <p id="missing" role="alert" hidden>找不到可播放的影片。请将 v16.0 的 MP4 放在本页所在目录并刷新。支持原中文名或 GitHub 下载名 -V16.0-.-2K60.mp4。<br><a href="PLACEHOLDER_DESK">打开离线实验台 ↗</a></p>
- 
+ <p id="missing" role="alert" hidden>找不到可播放的影片。请将 v17.0 的 MP4 放在本页所在目录并刷新。支持原中文名或 GitHub 下载名 -V17.0-.-2K60.mp4。<br><a href="PLACEHOLDER_DESK">打开离线实验台 ↗</a></p>
+
  </div><div id="atPause" hidden role="group" aria-label="暂停实验">
   <small id="reading"></small>
   <button id="copyFrame" title="按 E 复现，按 R 返回">复现本帧</button>
-  <button id="guess" title="按 Q 先预测再揭晓">先做预测</button>
+  <button id="resume15" hidden title="恢复这个暂停点最后一次实验操作">继续上次操作</button>
+  <button id="more17" hidden aria-controls="extras17" aria-expanded="false">对照与预测 ▾</button>
+  <div id="extras17" hidden role="group" aria-label="本段配套实验">
+  <button id="guess" title="按 Q 先预测再揭晓">先做预测　Q</button>
   <button id="counter14" title="按 X 检查反例">反例</button>
-  <button hidden id="proofJump" title="按 D 进入本段对照实验">看对照</button><button id="resume15" hidden title="恢复这个暂停点最后一次实验操作">继续上次操作</button>
+  <button hidden id="proofJump" title="按 D 进入本段对照实验">看对照</button></div>
  </div>
  <div id="transport">
   <div class="rail"><div id="ticks"></div><div id="progress"></div><input id="seek" aria-label="影片进度" type="range" min="0" max="PLACEHOLDER_DURATION" value="0" step="0.016666666666666666"></div>
@@ -127,17 +144,22 @@ header b{font-size:21px;letter-spacing:.09em}
   </div>
  </div>
  <div id="tip15" hidden>空格 播放或暂停　← → 切章节　E 接手实验　R 返回　F 全屏　Q 预测　X 反例　D 对照</div>
+ <div id="pending17" hidden role="status"><span id="loading17">正在计算本帧</span>　<button id="cancel17">返回　R</button></div>
  <div id="dock" hidden><div class="line15"><button id="back15">← 返回原帧　R</button><b id="time15"></b><span id="info15"></span><span class="spacer"></span><span id="live15" aria-live="polite"></span><button id="retry15">重算本页</button></div></div></section>
  <aside id="drawer" aria-label="章节目录" hidden><div class="bar">全片章节<span class="spacer"></span><button id="hide">收起　×</button></div><nav id="fast15" aria-label="定位课堂暂停点"><button data-stop="6450">筛峰<time>01:47.5</time></button><button data-stop="9522">反相<time>02:38.7</time></button><button data-stop="13260">补零<time>03:41</time></button></nav><nav id="catalog"></nav></aside>
 </main>
 <script>
-const {shots,sections,fps,total,takes,motion}=PLACEHOLDER_TIMELINE;
+const {shots,sections,fps,total,takes,motion,warp}=PLACEHOLDER_TIMELINE;
 const $=id=>document.getElementById(id),v=$('film'),len=total/fps,screenEl=$('screen'),drawer=$('drawer'),desk=$('desk').getAttribute('href');
 const route=shots.map(s=>s.route);
-let selected=0,started=false,waiting=false,idle,experimentTab;
+let selected=0,started=false,waiting=false,idle;
 const time=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
-const find=t=>Math.max(0,shots.findLastIndex(s=>s.start/fps<=t+.000001));
-const frameNo=()=>Math.min(total-1,Math.floor(v.currentTime*fps+.0001));
+// Chrome's local MP4 clock can report 131.199998 after seeking to 131.2.
+// Allow 5 µs at a frame edge, well below one sample of the 12 kHz signal.
+const tick17=.000005;
+const find=t=>Math.max(0,shots.findLastIndex(s=>s.start/fps<=t+tick17));
+const frameNo=()=>Math.min(total-1,Math.floor((v.currentTime+tick17)*fps));
+const seekTime17=t=>t>0&&t<len?t+tick17:t;
 const embedded=parent!==window;
 document.body.classList.toggle('embedded',embedded);
 $('backTrip').onclick=()=>parent.postMessage('echo15-exit','*');
@@ -145,17 +167,25 @@ const branch=k=>[24,27,35,45].includes(k)?1:[25,28,34].includes(k)?2:[23,26,37,4
 const options14=['','quad','polarity','seam'],cases14=['','spacing','energy','endpoint'];
 function take14(f){
  const s=shots[find(f/fps)],sec=f/fps;
- if(s.k===45){
-   const t=129+1.1*(sec-126),value=t<129.5?0:t<134.7?1:2;
-   return {mode:'pulse',wall:1,value,text:(value===0?12:4)+' ms · 间隔 '+(value===1?'9.84':'3.28')+' ms'}
+ // Match the renderer's time warp, including the easing table used by the moving cursor.
+ const i=warp.findIndex(k=>k[1]>=sec),[a,b]=warp[Math.max(0,i-1)],[u,v]=warp[Math.max(1,i)];
+ const t=sec>=275?282+(sec-275)*.72:a+(u-a)*(sec-b)/(v-b);
+ const curve=(left,right,k=motion.hold)=>{
+   const x=Math.max(0,Math.min(1,(t-left)/(right-left)))*(k.length-1),l=Math.floor(x);
+   return k[l]+(k[Math.ceil(x)]-k[l])*(x-l)
+ };
+ if(s.k===45||s.k===24||s.k===22&&sec>=290){
+   const value=s.k===24?0:s.k===45?(sec<126.5?0:sec<131.2?1:2):(sec<293.2?0:sec<295.6?1:2);
+   return {mode:'pulse',wall:1,value,text:(value===0?12:4)+' ms · 间隔 '+(value===2?'3.28':'9.84')+' ms'}
  }
- if(s.k===37&&sec>=205.18){
-   const t=212+(sec-205)*(219.3-212)/8,value=t<214?0:t<216?1:t<218?2:3;
+ if(s.k===34)return {mode:'grid',wall:0,value:+(t>=172.65&&t<176.66),text:'12 ms · 斜距差 4 m · 容差 ±1 m'};
+ if(s.k===26)return {mode:'padding',wall:0,value:8192,text:'504 m · 8192 点 · 16 点折回'};
+ if(s.k===37){
+   if(t<212.16)return {mode:'alias',wall:0,value:8192,text:'510 m · 8192 点 · 112 点折回'};
+   const value=t<214?0:t<216?1:t<218?2:3;
    return {mode:'split',wall:0,value,text:'510 m · '+['完整保留','只截尾','保留并复制','实际折回'][value]}
  }
  if(s.k===25||s.k===28){
-   const t=sec<151?140+(sec-136):155+(sec-151)*13/14;
-   const k=motion.hold,curve=(a,b)=>{const x=Math.max(0,Math.min(1,(t-a)/(b-a)))*(k.length-1),i=Math.floor(x);return k[i]+(k[Math.ceil(x)]-k[i])*(x-i)};
    const j=Math.round(4*curve(142,148.72)*(1-curve(152,155.72))),flip=t>=158.12;
    if(s.k===28){
      const cursor=64+Math.floor(79*curve(160.15,165.92));
@@ -164,16 +194,24 @@ function take14(f){
    return {mode:'phase',value:4+j/16,wall:1,text:'B　'+(504+j/16)+' m · '+j*45+'°'}
  }
  if(s.k===41){
-   const t=220.32+(sec-227)*(240-220.32)/21;
    const mode=t>=232.5?'blank':t>=227.64?'fixed':'auto',sigma=t>=224?.7:.4;
    return {mode,wall:0,value:sigma,text:'σ = '+sigma.toFixed(2)+' · '+({auto:'自动门限',fixed:'门限 0.3553',blank:'仅船噪 · 0.3553'})[mode]}
  }
- if(s.k===27)return {mode:'gap',value:3.28,wall:1,text:'12 ms · 间隔 3.28 ms'};
+ if(s.k===27){
+   const value=sec>=124?9.84:3.28,audit=sec>=119.3&&sec<124;
+   return {mode:'gap',value,wall:1,audit,text:'12 ms · 间隔 '+value+' ms'+(audit?' · 核验 701 档':'')}
+ }
+ if(s.k===19){
+   const count=Math.min(32,Math.max(1,Math.floor(32*curve(239.74,247.46,motion.soft)+.5)));
+   return {mode:'ping',wall:0,value:count,text:'NOAA · 第 '+count+' 次发射'}
+ }
+ if(s.k===21)return {mode:'median',wall:0,value:16,text:'NOAA · 31 个相邻差值 · 第 16 个'};
+
  if(s.k!==35&&s.k!==48)return;
  const item=takes.findLast(x=>x[0]<=f&&x[0]>=s.start);if(!item)return;
- const [frame,mode,value,wall]=item;
- const text=mode==='gap'?'12 ms · 间隔 '+Number(value).toFixed(2)+' ms':'510 m · '+value+' 点 · 门限 0.120';
- return {mode,value,wall,text}
+ const [frame,mode,value,wall,phi]=item;
+ const text=mode==='gap'?'12 ms · 间隔 '+Number(value).toFixed(2)+' ms':'510 m · '+value+' 点 · 初相 '+phi+'° · 门限 0.120';
+ return {mode,value,wall,text,phi}
 }
 function url(key,f=frameNo(),exact=true){
  const p=new URLSearchParams({lesson:f});
@@ -181,21 +219,32 @@ function url(key,f=frameNo(),exact=true){
  if(!exact)p.set('predict','1');
  else if(key===shot.route){
    const a=take14(f);
-   if(a){if(a.mode==='pulse')key='gates';if(a.mode==='split')key='split';p.set('show',a.mode);p.set('at',a.value);p.set('wall',a.wall);if(a.cursor!=null)p.set('cursor',a.cursor)}
-
+   if(a){
+     if(a.mode==='pulse')key='gates';
+     if(a.mode==='split')key='split';
+     p.set('show',a.mode);p.set('at',a.value);p.set('wall',a.wall);
+     if(a.cursor!=null)p.set('cursor',a.cursor);
+     if(a.phi)p.set('phi',a.phi);
+     if(a.audit)p.set('audit',1)
+   }
  }
  return desk+'?'+p+'#'+key
 }
+function extras17(on){
+ $('extras17').hidden=!on;$('more17').setAttribute('aria-expanded',String(on))
+}
+$('more17').onclick=()=>extras17($('extras17').hidden);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#extras17,#more17'))extras17(false)});
 function pausedTools(){
  const f=frameNo(),s=shots[find(f/fps)],a=take14(f),b=branch(s.k);
  $('atPause').hidden=!v.paused||!started||v.seeking;
- $('guess').hidden=$('counter14').hidden=!b;
+ $('guess').hidden=$('counter14').hidden=$('more17').hidden=!b;extras17(false);
  $('practice').hidden=started&&v.paused;
  remember();$('reading').textContent=a?a.text:time(f/fps)+'　'+s.title;
  $('copyFrame').textContent=a?'复现本帧　E':'进入实验　E';
  $('practice').textContent=(a?'复现本帧':s.k===-1?'走进教室':'跟做实验');
  $('practice').href=url(s.route,f);
- $('counter14').textContent=['','峰距反例','累计能量比','零时延判峰'][b]
+ $('counter14').textContent=['','峰距反例　X','累计能量比　X','零时延判峰　X'][b]
 }
 
 $('copyFrame').onclick=e=>experiment(e);
@@ -211,7 +260,7 @@ const buttons=shots.map((s,i)=>{
 for(const b of document.querySelectorAll('#fast15 button'))b.onclick=()=>{
  const n=+b.dataset.stop,t=n/fps;
  started=true;waiting=false;v.pause();menu(false);
- const show=()=>{v.currentTime=t;mark(find(t));state();screenEl.focus({preventScroll:true})};
+ const show=()=>{v.currentTime=seekTime17(t);mark(find(t));state();screenEl.focus({preventScroll:true})};
  if(v.readyState)show();else v.addEventListener('loadedmetadata',show,{once:true})
 };
 function menu(on){drawer.hidden=!on;$('menu').setAttribute('aria-expanded',String(on));if(on)drawer.scrollTop=0}
@@ -226,12 +275,12 @@ function mark(i){
  buttons.forEach((b,j)=>{b.classList.toggle('current',i===j);if(i===j)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
  const key=[null,'transfer','cross','split'][branch(shots[i].k)];
  $('proofJump').hidden=!key;
- if(key){$('proofJump').textContent=({transfer:'换条件复测',cross:'包络与权重',split:'拆开折回'})[key];$('proofJump').onclick=e=>experiment(e,false,key)}
+ if(key){$('proofJump').textContent=({transfer:'换条件复测',cross:'包络与权重',split:'拆开折回'})[key]+'　D';$('proofJump').onclick=e=>experiment(e,false,key)}
  $('now').textContent=shots[i].title;pausedTools();follow()
 }
 function jump(i,play){
  i=Math.max(0,Math.min(shots.length-1,i));started=true;waiting=false;
- if(!play)v.pause();v.currentTime=shots[i].start/fps;mark(i);state();if(play)start()
+ if(!play)v.pause();v.currentTime=seekTime17(shots[i].start/fps);mark(i);state();if(play)start()
 }
 function wake(){
  clearTimeout(idle);screenEl.classList.remove('idle');
@@ -261,36 +310,122 @@ function sync(){
  $('progress').style.width=(100*t/len)+'%';
  if(!v.paused)requestAnimationFrame(sync)
 }
-// Keep the lab iframe attached while exploring a counterexample. Moving a frame
-// across DOM parents reloads it. A change of movie frame retires both views.
-let base16=null,side16=null,isMain16=true;
-const rememberTicket16=()=>url(shots[find(frameNo()/fps)].route,frameNo());
-let dockFrame=null,priorKey='',priorAt=-1,currentTask='',externalFull=false;
-const dock=$('dock'), resume15=$('resume15');
+// One speculative lab, plus the user's retained experiment and one side visit.
+// A prepared lab has not received any user input, so only it may be retargeted.
+let base16=null,side16=null,isMain16=true,spare17=null,plan17,timer17;
+const ticket17=f=>url(shots[find(f/fps)].route,f);
+let dockFrame=null,priorKey='',priorAt=-1,externalFull=false;
+const dock=$('dock'),resume15=$('resume15');
+const marks17=[6450,9522,13260];
 function remember(){
- resume15.hidden=!(base16 && base16.dataset.ticket===rememberTicket16())
+ resume15.hidden=!(base16&&base16.dataset.ticket===ticket17(frameNo()))
+}
+function instantiate17(ticket){
+ const fr=document.createElement('iframe');
+ fr.title='可操作的离线信号实验';fr.setAttribute('allow','fullscreen');
+ fr.dataset.ticket=ticket;fr.src=ticket;
+ return fr
+}
+function discard17(){
+ spare17?.remove();spare17=null;dock.classList.remove('warm17')
+}
+function returnFocus17(fr){
+ // A dialog opened by the lab's startup code can focus its frame even when
+ // that frame is inert. Preserve the lecturer's transport/keyboard focus.
+ if(fr===spare17&&dock.hidden&&document.activeElement===fr){
+   const el=fr.focusBefore;
+   (el&&el.isConnected&&el.offsetWidth&&el!==document.body?el:screenEl).focus({preventScroll:true})
+ }
+}
+function prepare17(f){
+ if(!dock.hidden||v.seeking||!started||document.hidden||v.error||side16)return;
+ const ticket=ticket17(f);
+ if(spare17?.dataset.ticket===ticket)return;
+ discard17();
+ spare17=instantiate17(ticket);spare17.hidden=true;spare17.inert=true;spare17.className='spare17';
+ spare17.focusBefore=document.activeElement;
+ spare17.addEventListener('load',e=>returnFocus17(e.currentTarget),{once:true});
+ dock.classList.add('warm17');dock.append(spare17)
+}
+function planWarm17(){
+ clearTimeout(plan17);
+ if(!dock.hidden||!started||v.seeking||v.error)return;
+ const f=frameNo();
+ if(priorAt!==f&&priorAt>=0){
+   base16?.remove();side16?.remove();base16=side16=dockFrame=null;priorAt=-1;remember()
+ }
+ if(v.paused){
+   // Debounce frame stepping. A direct E during this interval starts immediately.
+   if(take14(f))plan17=setTimeout(()=>prepare17(f),100);
+   else discard17()
+ }else{
+   const mark=marks17.find(x=>x>=f-1.8*fps&&x<=f+4*fps*Math.max(1,v.playbackRate));
+   if(mark!==undefined)prepare17(mark);
+   else if(spare17)discard17()
+ }
+}
+v.addEventListener('timeupdate',()=>{if(!v.paused)planWarm17()});
+for(const name of ['seeked','pause','play'])v.addEventListener(name,planWarm17);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(plan17);discard17()}else planWarm17()});
+function pending17(wait){
+ clearTimeout(timer17);
+ dock.classList.toggle('wait17',wait);screenEl.classList.toggle('wait17',wait);
+ dock.classList.toggle('arrive17',!wait&&!dock.hidden);
+ $('pending17').hidden=true;
+ if(wait){
+   $('live15').textContent='正在重算…';
+   $('loading17').textContent='正在计算本帧';
+   timer17=setTimeout(()=>{
+     $('pending17').hidden=false;
+     timer17=setTimeout(()=>{$('loading17').textContent='请核对离线演示文件是否齐全'},15000)
+   },250)
+ }
+}
+function reveal17(){
+ if(dock.hidden||!dockFrame)return;
+ $('live15').textContent=dockFrame.dataset.status||'';
+ if(dock.classList.contains('wait17')){
+   // Start the live plot inside the letterboxed image rather than at the
+   // window edges. Keep the film visible until the child has a real reading.
+   const box=v.getBoundingClientRect(),r=dock.getBoundingClientRect();
+   const ratio=Math.min(box.width,box.height*(v.videoWidth/v.videoHeight||16/9))/Math.max(1,r.width);
+   dock.style.setProperty('--scale17',String(Math.min(1,Math.max(.76,ratio))));
+   dock.style.setProperty('--top17',Math.round(box.top+box.height/2-r.top-r.height/2)+'px');
+   pending17(false);dockFrame.focus({preventScroll:true})
+ }
 }
 function reset15(){
  if(!priorKey)return;
- const frame=document.createElement('iframe');
- frame.title='可操作的离线信号实验';frame.setAttribute('allow','fullscreen');
  const old=isMain16?base16:side16;
- if(old)old.remove();
- dockFrame=frame;frame.dataset.ticket=priorKey;
- if(isMain16)base16=frame;else side16=frame;
- frame.style.opacity='0';
- frame.addEventListener('load',()=>{
-    frame.style.opacity='1';
-    if(frame===dockFrame&&!dock.hidden)frame.contentWindow.postMessage('echo15-wake','*')
- },{once:true});
- $('live15').textContent='正在重算…';frame.src=priorKey;
- dock.append(frame);frame.addEventListener('load',()=>{if(dockFrame===frame)frame.focus()},{once:true})
+ old?.remove();
+ const warm=spare17,ticket=warm?.dataset.ticket;
+ const same=ticket===priorKey;
+ // If the lecturer stopped just off the cue, push the current value to the
+ // untouched plot. Do not reuse a modified student's experiment as a reset.
+ const update=!same&&warm?.dataset.ready&&isMain16&&['quad','seam','polarity'].some(k=>ticket.endsWith('#'+k)&&priorKey.endsWith('#'+k));
+ if(same||update){
+   dockFrame=warm;spare17=null;dockFrame.hidden=dockFrame.inert=false;dockFrame.className='';
+   dockFrame.dataset.ticket=priorKey;
+ }else{
+   dockFrame=instantiate17(priorKey);dock.append(dockFrame)
+ }
+ discard17();
+ if(isMain16)base16=dockFrame;else side16=dockFrame;
+ if(update){
+   delete dockFrame.dataset.ready;
+   dockFrame.contentWindow.postMessage({type:'echo17-retime',query:priorKey.split('?')[1].split('#')[0]},'*')
+ }else if(same&&dockFrame.dataset.ready){
+   reveal17();dockFrame.contentWindow.postMessage('echo15-wake','*')
+ }
 }
 function back15(){
  if(dock.hidden)return;
- dock.hidden=true;v.pause();screenEl.classList.remove('working');
+ dock.hidden=true;pending17(false);v.pause();screenEl.classList.remove('working');
  $('stage').inert=false;state();screenEl.focus({preventScroll:true});wake();
- if(dockFrame)dockFrame.contentWindow.postMessage('echo15-rest','*')
+ if(dockFrame)dockFrame.contentWindow.postMessage('echo15-rest','*');
+ if(base16)base16.hidden=true;
+ if(side16)side16.hidden=true;
+ planWarm17()
 }
 function experiment(e,campus=false,preferred='',predict=false,keep=false){
  e.preventDefault();v.pause();started=true;state();menu(false);$('tip15').hidden=true;
@@ -302,12 +437,14 @@ function experiment(e,campus=false,preferred='',predict=false,keep=false){
  for(const child of [base16,side16])if(child)child.hidden=true;
  const candidate=isMain16?base16:side16;
  const resume=(keep||!isMain16)&&candidate&&candidate.dataset.ticket===target;
- if(resume){dockFrame=candidate;dockFrame.hidden=false;$('live15').textContent=dockFrame.dataset.status||''}
- if(isMain16&&!keep&&base16)base16.remove();
  priorKey=target;priorAt=f;dock.hidden=false;screenEl.classList.add('working');$('stage').inert=true;
  $('time15').textContent=time(f/fps)+(f%fps?'.'+String(Math.floor((f%fps)*100/fps)).padStart(2,'0'):'');
  $('info15').textContent=preferred?(predict?'先预测，再验证':e.currentTarget.textContent.replace('↗','')):campus?'校园漫游':a?'片中　'+a.text:shots[i].title;
- if(!resume)reset15();else{dockFrame.contentWindow.postMessage('echo15-wake','*');dockFrame.focus()}
+ pending17(true);
+ if(!resume)reset15();
+ else{
+   discard17();dockFrame=candidate;candidate.hidden=false;candidate.contentWindow.postMessage('echo15-wake','*')
+ }
 }
 function full15(){
  if(embedded){parent.postMessage('echo15-full','*');return}
@@ -317,12 +454,19 @@ function full15(){
 }
 window.addEventListener('message',e=>{
  if(embedded&&e.source===parent&&e.data?.type==='echo15-screen'){externalFull=!!e.data.full;$('full').title=externalFull?'退出全屏':'全屏';return}
- if(!dockFrame||e.source!==dockFrame.contentWindow)return;
+ const target=[dockFrame,spare17].find(fr=>fr&&fr.contentWindow===e.source);
+ if(!target)return;
+ if(e.data?.type==='echo15-live'){
+   if(e.data.frame!==new URL(target.dataset.ticket,location.href).searchParams.get('lesson'))return;
+   target.dataset.status=String(e.data.value||'').slice(0,95);target.dataset.ready='1';
+   if(target===dockFrame)reveal17();else returnFocus17(target);
+   return
+ }
+ if(target!==dockFrame||dock.hidden)return;
  if(e.data==='echo15-back')return back15();
  if(e.data==='echo15-full')return full15();
- if(e.data?.type==='echo15-live')dockFrame.dataset.status=$('live15').textContent=String(e.data.value||'').slice(0,80)
 })
-$('back15').onclick=back15;$('retry15').onclick=reset15;
+$('back15').onclick=$('cancel17').onclick=back15;$('retry15').onclick=()=>{pending17(true);reset15()};
 resume15.onclick=e=>experiment(e,false,'',false,true);
 $('tools15').onclick=()=>$('tip15').hidden=!$('tip15').hidden;
 $('practice').onclick=e=>experiment(e);$('campus').onclick=e=>experiment(e,true);
@@ -331,7 +475,7 @@ $('prev').onclick=()=>jump(selected-1,true);$('next').onclick=()=>jump(selected+
 $('speed').onchange=e=>{v.playbackRate=+e.target.value;e.target.blur()};
 $('behavior').onchange=e=>{waiting=false;e.target.blur()};
 $('full').onclick=full15;
-$('seek').oninput=e=>{waiting=false;started=true;v.currentTime=+e.target.value;mark(find(v.currentTime));state()};
+$('seek').oninput=e=>{waiting=false;started=true;v.currentTime=seekTime17(+e.target.value);mark(find(v.currentTime));state()};
 function volume(){$('mute').innerHTML=icon('M3 9h4l5-4v14l-5-4H3z'+(v.muted?'M16 9l6 6m0-6l-6 6':'M16 9q3 3 0 6M19 6q6 6 0 12'));$('mute').setAttribute('aria-label',$('mute').title=v.muted?'打开环境声':'静音')}
 $('mute').onclick=()=>{v.muted=!v.muted;volume()};
 v.onplay=()=>{started=true;state();sync()};
@@ -347,7 +491,7 @@ function retryLocalRelease(){
  if(triedRelease||opened){$('missing').hidden=false;return}
  triedRelease=true;
  const playAfterLoad=started&&!location.hash.startsWith('#at-');
- v.src='./-V16.0-.-2K60.mp4';
+ v.src='./-V17.0-.-2K60.mp4';
  if(playAfterLoad)v.addEventListener('loadedmetadata',()=>{if(started&&v.paused)start()},{once:true});
 }
 v.onerror=retryLocalRelease;
@@ -356,7 +500,8 @@ document.addEventListener('pointermove',wake);document.addEventListener('fullscr
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.target.matches('select')||e.target===$('seek')&&e.code.startsWith('Arrow'))return;
  if(e.repeat)return;
- if(!dock.hidden){if(e.code==='KeyR')back15();return}
+ if(!dock.hidden){if(e.code==='KeyR'||e.code==='Escape')back15();if(e.code==='KeyF')full15();return}
+ if(e.code==='Escape'&&!$('extras17').hidden){extras17(false);$('more17').focus();return}
  if(e.code==='Escape'&&!drawer.hidden){menu(false);return}
  if(e.code==='Escape'){if(embedded)$('backTrip').click();else menu(false)}
  if(e.code==='KeyQ'&&branch(shots[find(frameNo()/fps)].k))$('guess').click();
@@ -368,11 +513,15 @@ document.addEventListener('keydown',e=>{
  wake()
 });
 mark(0);volume();state();sync();
-const resume=location.hash.match(/^#at-(\d{1,6})$/);
+function restoreHash17(){
+ const resume=location.hash.match(/^#at-(\d{1,6})$/);
 if(location.hash==='#show')start();
 if(location.hash==='#catalog')menu(true);
 if(resume){
- const restore=()=>{const t=Math.min(total-1,Number(resume[1]))/fps;v.pause();v.currentTime=t;started=true;mark(find(t));state()};
+ const restore=()=>{const t=Math.min(total-1,Number(resume[1]))/fps;v.pause();v.currentTime=seekTime17(t);started=true;mark(find(t));state()};
  if(v.readyState)restore();else v.addEventListener('loadedmetadata',restore,{once:true})
 }
+}
+window.addEventListener('hashchange',()=>{back15();menu(false);restoreHash17()});
+restoreHash17();
 </script></html>

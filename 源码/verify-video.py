@@ -29,7 +29,7 @@ sample_times.extend([123.98,124,125.95,126.48,126.50,126.6,131.18,131.2,171.8,17
 sample_times=list(dict.fromkeys(round(x*60)/60 for x in sample_times))
 samples={round(t*60):i for i,t in enumerate(sample_times)}
 assert len(samples)==len(sample_times)
-dur=0;prev=None; repeats=[];drifts=[];dark=[];jumps=[]
+dur=0;prev=None; previousFrame=None; candidates=[]; repeats=[];drifts=[];dark=[];jumps=[]
 codec=av.CodecContext.create('mjpeg','w');codec.width=1920;codec.height=1080;codec.pix_fmt='yuvj420p';codec.time_base=Fraction(1,60);codec.qmin=2;codec.qmax=3;codec.open()
 for i,f in enumerate(c.decode(video=0)):
     error=abs(float(f.pts*st.time_base)-i/60);drifts.append(error)
@@ -38,14 +38,21 @@ for i,f in enumerate(c.decode(video=0)):
     a=y[::9,::9].astype(np.int16)
     if prev is not None:
         change=np.abs(a-prev)
-        if not change.max():repeats.append(i)
+        if not change.max():
+            # A 9-pixel grid can miss very small motion as a camera eases to a stop.
+            # Confirm every candidate against all decoded pixels, including chroma.
+            old=previousFrame.to_ndarray(format='yuv420p')
+            new=f.to_ndarray(format='yuv420p')
+            diff=int(np.count_nonzero(old!=new))
+            candidates.append(dict(frame=i,changedY=int(np.count_nonzero(old[:f.height]!=new[:f.height])),changedYUV=diff))
+            if not diff:repeats.append(i)
         jumps.append((float(change.mean()),i))
     if a.max()<55 and 36<i<st.frames-50:dark.append(i)
     if i in samples:
         down=f.reformat(codec.width,codec.height,format='yuvj420p')
         down.pts=i;down.time_base=Fraction(1,60)
         Path(('qa/movie')+str(samples[i])+'.jpg').write_bytes(b''.join(bytes(q) for q in codec.encode(down)))
-    prev=a;dur=i+1
+    prev=a;previousFrame=f;dur=i+1
 assert dur==seconds*60
 caps=[]
 if dur==18000:
@@ -74,6 +81,6 @@ with av.open(str(p)) as audio:
         peak=max(peak,float(np.max(np.abs(frame.to_ndarray()))))
         ns+=frame.samples
     assert 0.1<peak<.995 and abs(ns-300*48000)<1025
-res=dict(codec=st.cctx.codec.name,frames=dur,fps=float(st.average_rate),duration=c.duration/1e6,width=st.cctx.width,height=st.cctx.height,audioStreams=1,sampleRateHz=48000,soundPeak=peak,decodedAudioSamples=ns,bytes=p.stat().st_size,subtitles=len(caps),maxPtsErrorSeconds=max(drifts),unchangedSampledFrames=len(repeats),darkFrames=len(dark),unchangedAt=repeats,largestAdjacentMeanLumaChanges=sorted(jumps,reverse=True)[:10],stills=list(samples))
+res=dict(codec=st.cctx.codec.name,frames=dur,fps=float(st.average_rate),duration=c.duration/1e6,width=st.cctx.width,height=st.cctx.height,audioStreams=1,sampleRateHz=48000,soundPeak=peak,decodedAudioSamples=ns,bytes=p.stat().st_size,subtitles=len(caps),maxPtsErrorSeconds=max(drifts),unchangedSampledFrames=len(candidates),sampleGridCandidates=candidates,identicalDecodedFrames=len(repeats),darkFrames=len(dark),unchangedAt=repeats,largestAdjacentMeanLumaChanges=sorted(jumps,reverse=True)[:10],stills=list(samples))
 Path('qa/decode.json').write_text(json.dumps(res,indent=2));print(res)
 assert not dark and max(drifts)<.000022 and not repeats

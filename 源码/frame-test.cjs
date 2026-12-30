@@ -3,7 +3,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('ass
 (async()=>{
  const dir=path.resolve(process.argv[2]||'..'),out=path.resolve(process.argv[3]||'qa');
  fs.mkdirSync(out,{recursive:true});
- const file=url.pathToFileURL(path.join(dir,'深海回响-V16.0-课堂播放.html')).href;
+ const file=url.pathToFileURL(path.join(dir,'深海回响-V17.0-课堂播放.html')).href;
  const source=JSON.parse(fs.readFileSync('实操/inputs.json','utf8'));
  const b=await chromium.launch({headless:true,channel:process.env.ECHO_BROWSER||(process.platform==='win32'?'msedge':'chrome')});
  try{
@@ -14,7 +14,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('ass
   const rows=await p.evaluate(()=>[...Array(18000).keys()].filter(f=>f>=5940&&f<6780||f>=12780&&f<13620).map(f=>[f,take14(f)]));
   for(const [f,x] of rows){
     const step=source.findLast(s=>s.t<=f/60+1e-6);assert(x);
-    assert.equal(x.value,+step.state[x.mode])
+    assert.equal(x.value,+step.state[x.mode]);assert.equal(x.phi,Number(step.state.phi??0))
   }
   assert.equal(rows.length,1680);console.log('PASS 1680 mappings');
   async function seek(t){
@@ -59,13 +59,15 @@ const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('ass
   await p.waitForFunction(()=>!v.paused&&v.currentTime>221.1);await p.keyboard.press('Space')
   console.log('PASS 8266 → 8304 → continue 8304 → E 8266, fullscreen + play')
   await p.keyboard.press('f');await p.waitForFunction(()=>!document.fullscreenElement)
-  for(const t of [100,101.32,104.9,107.5,110.8,111.7,215,217,219,221,222.55,223,225]){
+  for(const t of [100,101.32,104.9,107.5,110.8,111.7,215,217,219,221,222.55,223,223.45,225]){
     await seek(t);if(t===107.5)await shot('筛峰拖动暂停')
     const id=t<113?'#qSlider':'#rsPad';lab=await enter('e',id)
     const val=await lab.locator(id).inputValue(),m=source.findLast(s=>s.t<=t+.00001)
     assert.equal(val,m.state[t<113?'gap':'pad'])
     if(t===107.5)await shot('筛峰拖动复现')
     if(t===111.7)await shot('五峰复现')
+    if(t>=213)assert.equal(+await lab.locator('#rsPad').getAttribute('data-phase'),Number(m.state.phi??0));
+    if(t===223.45)assert.equal(await lab.locator('#phase16').getAttribute('aria-pressed'),'true');
     if(t===223){assert.equal(val,'8302');await shot('补零8302复现')}
     await back(lab,t);console.log('PASS',t,val)
   }
@@ -80,7 +82,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('ass
    if(label)await shot(label)
    await back(lab,t);console.log('PASS',t,value.slice(0,57))
   }
-  for(const [t,w,g] of [[126,12,3.28],[127,4,9.84],[131,4,9.84],[132,4,3.28]]){
+  for(const [t,w,g] of [[126,12,9.84],[126.5,4,9.84],[127,4,9.84],[131,4,9.84],[131.2,4,3.28],[132,4,3.28],[290,12,9.84],[293.2,4,9.84],[295.6,4,3.28]]){
    await seek(t);lab=await enter('e','#gateWidth');
    assert.equal(+await lab.locator('#gateWidth').inputValue(),w)
    assert.equal(+await lab.locator('#gateLimit').inputValue(),g)
@@ -102,7 +104,9 @@ const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('ass
   }
   for(const [width,height] of [[320,695],[390,844],[844,390],[1024,768],[1366,768],[1920,1080]]){
    await p.setViewportSize({width,height});await seek(107.5)
+   assert(await p.locator('#extras17').isHidden());await p.click('#more17');
    assert(await p.evaluate(()=>['#copyFrame','#counter14','#proofJump','#guess','#play','#full'].every(k=>{const r=document.querySelector(k).getBoundingClientRect();return r.width>0&&r.x>=-1&&r.right<=innerWidth+1&&r.y>=-1&&r.bottom<=innerHeight+1})),width+' fit')
+   await p.click('#more17');
    if(width===390||width===1366)await shot('同窗暂停'+width)
   }
   assert.deepEqual(errors,[]);console.log('PASS local, same window, keyboard, no offsite loads')

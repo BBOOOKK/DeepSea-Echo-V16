@@ -31,12 +31,21 @@ function applyBand(a,fc,bw){
  }
  fourier(x,y,true);return [x.slice(5000,5000+N),response]
 }
+// The workbench P listener yields to open dialogs. Scope this shortcut to
+// the active course only and keep text entry and browser shortcuts intact.
+document.addEventListener('keydown',e=>{
+ if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.key.toLowerCase()!=='p')return;
+ if(e.target.closest('input:not([type=range]),select,textarea,[contenteditable]'))return;
+ const trigger=document.querySelector('#dlg.course[open] #wall13');
+ if(!trigger||!trigger.getClientRects().length)return;
+ e.preventDefault();trigger.click()
+});
 function course(tab=0,compare=false){
  const dlg=$('dlg'),cfg=config(),src=frame,L=src.tx.length;
  let paint=()=>{},loop=0,selected=0,playing=true,epoch=0;
  const C='#52e4d3',A='#ffbc71',B='#a8bbff';
  dlg.classList.add('course');
- modal('<h2>信号实验室<button id="wall13" aria-pressed="false" title="只看操作、波形与结果">投影</button><button id="controlMode" hidden></button></h2><div id="ctabs">'+['卷积演示','时频联动','带通滤波','距离分辨力','相位干涉','脉宽与筛峰','卷积定理'].map((t,i)=>'<button>'+t+'</button>').join('')+'</div><div id="labBody"></div>');
+ modal('<h2>信号实验室<button id="wall13" aria-keyshortcuts="P" aria-pressed="false" title="切换投影（P）">投影</button><button id="controlMode" hidden></button></h2><div id="ctabs">'+['卷积演示','时频联动','带通滤波','距离分辨力','相位干涉','脉宽与筛峰','卷积定理'].map((t,i)=>'<button>'+t+'</button>').join('')+'</div><div id="labBody"></div>');
  window.placeLabNav?.();
  window.mountLabDirectory16?.();
  dlg.classList.remove('wall13');

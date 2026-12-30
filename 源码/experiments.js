@@ -518,11 +518,18 @@ function setupComparison(root,tab,extended,swap,study,select){
    // Reuse exactly the same list for the challenge and for the table export.
    let trial=0,scan;
    const batch=()=>scan||(scan=frozenTable(four[0]));
-   range.closest('.rs-strip').insertAdjacentHTML('beforeend','<button id="challenge16" aria-expanded="false">核验 701 档</button><button id="solve16" hidden>改为 4 ms</button>');
-   $('challenge16').onclick=()=>{trial=trial?0:1;paint()};
+   // Keep the scrubber width stable while revealing the counterexample.
+   $('qRead').insertAdjacentHTML('afterend','<div id="compare17"><button id="challenge16" aria-expanded="false">核验 701 档</button><button id="solve16" hidden>改为 4 ms</button><button id="edge17" title="只移动 0.01 ms，比较保留峰和命中数">比较 3.99 与 4.00 ms</button></div>');
+   let edge=false;
+   $('edge17').onclick=()=>{
+     edge=true;trial=0;
+     range.value=+range.value===3.99?4:3.99;
+     paint()
+   };
+   $('challenge16').onclick=()=>{trial=trial?0:1;edge=false;paint()};
    $('solve16').onclick=()=>{trial=trial===1?2:1;paint()};
    lock.onclick=()=>{
-     const active=$('frozen11').hidden;trial=0;
+     const active=$('frozen11').hidden;trial=0;edge=false;
      if(active)slider.value=four[0].candidates.slice().sort((i,j)=>four[0].score[j]-four[0].score[i])[0];
      $('frozen11').hidden=!active;$('quadPanel').hidden=active;
      lock.textContent=active?'四组同步':'锁定长脉冲';lock.setAttribute('aria-pressed',active);
@@ -531,8 +538,8 @@ function setupComparison(root,tab,extended,swap,study,select){
    $('qTable').onclick=()=>saveControl(...batch());
    const presets=[9.84,3.28];
    const gaps=body.querySelectorAll('[data-gap11]');
-   gaps.forEach((b,i)=>b.onclick=()=>{range.value=presets[i];paint()});
-   range.oninput=()=>paint();
+   gaps.forEach((b,i)=>b.onclick=()=>{range.value=presets[i];edge=false;paint()});
+   range.oninput=()=>{edge=edge&&[3.99,4].includes(+range.value);paint()};
    $('qChart').onpointermove=e=>{
      if(e.pointerType==='touch'&&!e.buttons)return;
      slider.value=Math.round(7904+256*radiusFromPointer($('qChart'),e));paint()
@@ -565,10 +572,13 @@ function setupComparison(root,tab,extended,swap,study,select){
        graph($('qChart'),[{label:'○ 剔除　● 命中　× 误报　门限 0.12',truth:true,scale:.8,waves:[[q.score.subarray(7904,8161),'#70e1cd']],threshold:.12,marks}],
          [494,496,498,500,502,504,506,508,510],(k-7904)/256,'m');
        $('qRead').innerHTML='<b>'+r.candidates.length+' → '+r.peaks.length+' 峰</b><span>'+r.peaks.join(' / ')+' m</span><span>容差 ±1 m　命中 '+r.hit+' / 2　误报 '+r.fp+'</span>';
-       if(!trial)note.textContent='最强峰 '+top+' m 超出两条容差带。只调间隔，能双中且零误报吗？';
+       $('edge17').hidden=trial===2;
+       $('edge17').textContent=edge?(guard===3.99?'调至 4.00 ms':'回到 3.99 ms'):'比较 3.99 与 4.00 ms';
+       if(edge)note.textContent='只保留峰距严格大于设定值的峰。相距 48 个采样间隔即 4 ms，'+(guard===3.99?'两侧峰刚好入选。再增 0.01 ms 试试。':'两侧峰被筛掉。新入选的峰都在容差带外。');
+       else if(!trial)note.textContent='最强峰 '+top+' m 超出两条容差带。只调间隔，能双中且零误报吗？';
        else if(trial===1){
          const rows=batch()[2],ok=rows.filter(z=>z[4]===2);
-         note.textContent='12 ms 的 '+rows.length+' 档中，双中 '+ok.length+' 档，双中且无误报 '+ok.filter(z=>!z[5]).length+' 档。最高峰先保留，'+rows.filter(z=>z[2]===502).length+' 档都报 502 m。'
+         note.textContent='12 ms 的 '+rows.length+' 档中，双中 '+ok.length+' 档，双中且无误报 '+ok.filter(z=>!z[5]).length+' 档。共 '+new Set(rows.map(z=>z[3])).size+' 种峰位组合，均保留 502 m。'
        }else note.textContent=(r.hit===2&&!r.fp?'达成双中且零误报。':'试试 3.28 ms。')+'保持这个间隔，切回 12 ms 对照。';
        return
      }
@@ -586,18 +596,20 @@ function setupComparison(root,tab,extended,swap,study,select){
      })))
  }else if(tab===4){
    const both=[echoPolarity(1),echoPolarity(-1),echoPhasePair(1,4.25)];
-   let sign=0,k=8104,animation=0;
+   let sign=0,k=8104,animation=0,rolling=false;
    const choose=choices('polarity',['B 正向　+1','B 反向　−1','B 移远 25 cm'],i=>{stop();sign=i;k=Math.min(k,7999+144+both[i].lag)});
    const subTitle=root.querySelector('.ctrl-head span');
    const el=board();
    body.insertAdjacentHTML('beforeend','<div class="ctrl-motion"><button id="integrate">逐点积分</button><input id="crossCursor" aria-label="交叉项积分上限" type="range" min="8000" max="8207" value="8104"><output id="crossValue"></output></div>');
-   body.insertAdjacentHTML('beforeend','<div id="energy11"><span>叠加能量 / 两路能量之和</span>'+
+   body.insertAdjacentHTML('beforeend','<div id="energy11"><button id="den17" aria-pressed="false">看累计分母</button><button id="tail17" hidden>重叠末端</button>'+
      [2,1].map(i=>'<button data-route11="'+i+'">'+(i===2?'移远 25 cm':'原位反相')+'　<b>'+both[i].ratio.toFixed(4)+'</b></button>').join('')+
      '<button id="energyCsv11">三组 CSV</button></div>');
    const twins=body.querySelectorAll('[data-route11]');
    twins.forEach(b=>b.onclick=()=>opts.querySelector('[data-polarity="'+b.dataset.route11+'"]').click());
    $('energyCsv11').onclick=()=>saveControl(...phaseComparison());
    const bar=$('crossCursor'),play=$('integrate');
+   $('den17').onclick=()=>{stop();rolling=!rolling;paint()};
+   $('tail17').onclick=()=>{stop();k=k===8143?+bar.max:8143;paint()};
    function stop(){cancelAnimationFrame(animation);animation=0;play.textContent='逐点积分'}
    bar.oninput=()=>{stop();k=+bar.value;paint()};
    // The film indexes k relative to the first arrival at absolute sample 8000.
@@ -627,6 +639,14 @@ function setupComparison(root,tab,extended,swap,study,select){
      twins.forEach(b=>b.setAttribute('aria-pressed',sign===+b.dataset.route11));
      const wave=a=>a.subarray(8000,8001+count);
      const den=q.ea+q.eb,energy=wave(q.cross).map(v=>v/den);
+     // C[n] is the same numerator in both views. The ratio uses a
+     // growing D[n], while the film divides C[n] by the full-record energy.
+     let partial=0;
+     for(let j=8000;j<=k;j++)partial+=(q.a[j]**2+q.b[j]**2)/F;
+     $('den17').setAttribute('aria-pressed',rolling);
+     $('den17').textContent=rolling?'回到全程分母':'看累计分母';
+     $('tail17').hidden=!rolling;
+     $('tail17').textContent=k===8143?'全程末端':'重叠末端';
      graph(el,[
        {label:'分量　a 青　bₛ 橙　·　重叠 '+(144-q.lag)+' 点',overlap:[q.lag/count,143/count],scale:.6,waves:[[wave(q.a),mint],[wave(q.b),gold]]},
        {label:'接收信号　a + bₛ',scale:.6,waves:[[wave(q.rx),ice]]},
@@ -638,11 +658,17 @@ function setupComparison(root,tab,extended,swap,study,select){
      $('controlStats').innerHTML='<div class="ctrl-vector">'+phasor+metric('载波相位差',q.phase+'°',gold)+'</div>'+
        metric('全程交叉项 / (E₁ + E₂)',(q.crossEnergy/den).toFixed(4),sign?gold:mint)+metric('叠加能量 / 两路能量之和',q.ratio.toFixed(4),mint)+
        metric('保留峰斜距 / m',q.hits.map(h=>h.d).sort((a,b)=>a-b).join(' / '),ice);
-     $('crossValue').textContent='n = '+(k-8000)+'　累计占比 '+(q.cross[k]/den).toFixed(4);
+     if(rolling){
+       $('controlStats').innerHTML=metric('交叉项 C[n] × 10³',(q.cross[k]*1000).toFixed(6),gold)+
+         metric('分母 D[n] × 10³',(partial*1000).toFixed(6),mint)+
+         metric('累计能量比 1 + C[n] / D[n]',partial?(1+q.cross[k]/partial).toFixed(6):'未定义',white);
+     }
+     $('crossValue').textContent='n = '+(k-8000)+'　C[n] / D全程　'+(q.cross[k]/den).toFixed(4);
      $('crossValue').dataset.normalized=String(q.cross[k]/den);
      $('crossValue').title='累计交叉项 × 10³ 为 '+(q.cross[k]*1000).toFixed(5);
      note.classList.add('take11');
      note.textContent=['两路能量之和再加交叉项 2∫ a bₛ dt，得到叠加能量。','原位反相只改变交叉项的符号。时延差仍为 64 点，两个包络重叠 80 点。','时延差增至 68 个采样间隔。反相不变，包络重叠少了 4 点，能量比主要随重叠量改变。'][sign];
+     if(rolling)note.textContent=!partial?'两路累计能量之和为零，累计能量比未定义。':k<8143?'下方曲线用全程分母。右侧 D[n] 只累加到游标，试着拖到重叠末端。':'重叠结束后，交叉项 C[n] 保持不变。B 的尾段仍使 D[n] 增长，累计能量比向 1 靠近。';
      $('ctrlCsv').textContent='原位 CSV'
    };
    $('ctrlCsv').onclick=()=>saveControl('固定斜距相位对照','B极性,样本,A,B,叠加,交叉项累计,总能量,能量比,相关值,保留峰',

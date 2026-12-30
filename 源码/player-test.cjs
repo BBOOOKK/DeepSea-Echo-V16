@@ -3,7 +3,7 @@ const {chromium}=require('playwright-core'),url=require('url'),path=require('pat
 const preview=process.argv[2]==='--preview';
 if(preview&&!process.argv[3])throw Error('请提供临时预览目录');
 const target=preview?path.resolve(process.argv[3]):path.resolve(__dirname,'..');
-const file=target.endsWith('.html')?target:path.join(target,'深海回响-V16.0-课堂播放.html');
+const file=target.endsWith('.html')?target:path.join(target,'深海回响-V17.0-课堂播放.html');
 const output=preview?path.dirname(file):path.resolve(__dirname,'qa');
 const {shots:timeline,total:frames,fps:rate}=require('./timeline.cjs');
 const point=(k,offset=0)=>timeline.find(s=>s.k===k).start/rate+offset;
@@ -101,6 +101,7 @@ const entry=url.pathToFileURL(file).href;
  // document's live-reading handshake before using its local selectors.
  async function enter(key,frame,trigger){
    await settled(frame);
+   if(trigger==='#proofJump')await click('#more17');
    if(trigger.startsWith('#'))await click(trigger);else await p.keyboard.press(trigger);
    await p.waitForSelector('#dock iframe:not([hidden])');
    await p.waitForFunction(()=>$('live15').textContent!=='正在重算…');
@@ -177,11 +178,11 @@ const entry=url.pathToFileURL(file).href;
  // Work in an isolated temporary directory. The user's film is never renamed.
  if(!preview){
    const tmp=fs.mkdtempSync(path.join(output,'release-name-'));
-   const local=path.join(tmp,path.basename(file)),other=path.join(tmp,'-V16.0-.-2K60.mp4');
+   const local=path.join(tmp,path.basename(file)),other=path.join(tmp,'-V17.0-.-2K60.mp4');
    try{
      fs.copyFileSync(file,local);
      const alt=path.join(target,path.basename(other));
-     const full=path.join(target,'深海回响-V16.0-五分钟宣传片-2K60.mp4');
+     const full=path.join(target,'深海回响-V17.0-五分钟宣传片-2K60.mp4');
      fs.linkSync(fs.existsSync(full)?full:alt,other);
      const testPage=await ctx.newPage();
      await testPage.goto(url.pathToFileURL(local).href+'#at-9522');

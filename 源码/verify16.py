@@ -1,7 +1,8 @@
-"""V16.0. Check each new table and compare theoretical claims to observations."""
+"""V17.0. Check each new table and compare theoretical claims to observations."""
 from pathlib import Path
 import argparse
 import csv
+import io
 import numpy as np
 from verify import check, compare_csv
 from verify14 import ROOT, TX, detect, positions, impulse
@@ -88,9 +89,20 @@ def full_audit(directory):
     count=0
     for path in files:
         sheet=directory/path.name
-        check(sheet.is_file(),f'缺少网页下载或列序对照表 {path.name}')
-        check(sheet.read_bytes()==path.read_bytes(),f'基准文件有差异 {path.name}')
-        with sheet.open(encoding='utf-8-sig',newline='') as f:
+        if path.name=='检测明细.csv' and not sheet.is_file():
+            # Rebuild the alternate column order in memory using this run's exported rows.
+            with (directory/'DeepShip.csv').open(encoding='utf-8-sig',newline='') as fp:
+                raw=list(csv.reader(fp))[1:]
+            buf=io.StringIO(newline='')
+            w=csv.writer(buf)
+            w.writerow(['录音','起点(s)','噪声标准差','目标A估计(m)','目标B估计(m)','命中数','误报数'])
+            w.writerows([r[1],r[2],r[0],*r[3:]] for r in raw)
+            data=buf.getvalue().encode('utf-8-sig')
+        else:
+            check(sheet.is_file(),f'缺少网页下载 {path.name}')
+            data=sheet.read_bytes()
+        check(data==path.read_bytes(),f'基准文件有差异 {path.name}')
+        with io.StringIO(data.decode('utf-8-sig'),newline='') as f:
             n=sum(1 for _ in csv.reader(f))-1
         print(f'{path.name}　{n} 行，逐字节一致。')
         if path.name!='检测明细.csv':

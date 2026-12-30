@@ -718,7 +718,23 @@
 @media(max-width:640px){#pScore15 #grid15{font-size:14px;gap:.18em}#dlg:has(#pScore15){padding-inline:10px}}
 
 /* Keep analysis controls available in the lab, out of the projected clip. */
-#dlg.course.wall13 :is(#phase16,#challenge16,#solve16,#test16Csv){display:none}
+#dlg.course.wall13 #test16Csv{display:none}
+#compare17{display:flex;flex-wrap:wrap;gap:.68em;margin-top:.5em}
+#dlg.course #info #compare17 button{background:none;line-height:1.36;font-size:.91em;padding:.27em .72em;color:#a9d5df}
+#dlg.course #info #compare17 button:is(:hover,[aria-expanded=true]),#dlg.course #info #compare17 #solve16{color:#9af5df;border-color:#589b99;background:#15383e}
+#dlg.course #info #rsSteps #phase16{margin-left:auto;border-color:#a88c62;color:#fdd99d}
+#dlg.course #info #rsSteps #phase16[aria-pressed=true]{background:#ffcf88;color:#12232c;border-color:#ffcf88}
+#dlg.course #info #crossValue{color:#ffda9c;font-size:1.08em;font-variant-numeric:tabular-nums}
+#dlg.course #info #den17[aria-pressed=true]{color:#a8f6e5}
+@media(min-width:841px) and (max-height:800px){
+ #dlg.course.wall13 #info #ctrlBody #qChart{height:41vh}
+}
+@media(max-width:720px){
+ #dlg.course #info #rsSteps #phase16{margin-left:0}
+ #dlg.course #info #compare17{gap:.32em}
+ #dlg.course #info #compare17 button{padding:.3em .38em}
+ #dlg.course #info #crossValue{min-width:0}
+}
 #dlg.course #phase16[aria-pressed=true]{background:#ffcf88;color:#152837}
 #dlg.course:not(.wall13) #rsSteps span{display:none}
 #dlg.course:not(.wall13) #ctrlBody.foldLive #rsSteps{gap:.32em}

@@ -1,7 +1,7 @@
 // node lab16-test.cjs [entry] [output]
 const {chromium}=require('playwright-core'),fs=require('node:fs'),url=require('node:url'),path=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
- const file=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V16.0-2K离线演示.html')).href;
+ const file=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V17.0-2K离线演示.html')).href;
  const dir=path.resolve(process.argv[3]||'qa');
  fs.mkdirSync(dir,{recursive:true});
  const b=await chromium.launch({channel:process.env.ECHO_BROWSER||(process.platform==='win32'?'msedge':'chrome'),headless:true});

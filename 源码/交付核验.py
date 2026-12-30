@@ -1,4 +1,4 @@
-"""Check the V16.0 handoff in place. Read-only and stdlib-only."""
+"""Check the V17.0 handoff in place. Read-only and stdlib-only."""
 from pathlib import Path
 import csv
 import hashlib
@@ -10,8 +10,8 @@ import unicodedata
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / '源码'
 REC = ROOT / '实验记录'
-FILM = '深海回响-V16.0-五分钟宣传片-2K60.mp4'
-ALT = '-V16.0-.-2K60.mp4'
+FILM = '深海回响-V17.0-五分钟宣传片-2K60.mp4'
+ALT = '-V17.0-.-2K60.mp4'
 
 
 def check(value, message):
@@ -36,29 +36,37 @@ def main():
     movie = ROOT / FILM
     if not movie.is_file():
         movie = ROOT / ALT
-    check(movie.is_file(), '请把 v16.0 Release 中的 MP4 放到两份 HTML 所在目录。')
+    check(movie.is_file(), '请把 v17.0 Release 中的 MP4 放到两份 HTML 所在目录。')
     report = read(REC / 'film-final.json')
     decode = read(REC / 'decode.json')
     check(movie.stat().st_size == decode['bytes'] and
           digest([movie]) == report['deliverySha256'], '影片与解码验收记录不一致')
     check([decode[k] for k in ('frames','fps','duration','width','height','subtitles')]
-          == [18000,60,300,2560,1440,45], '成片参数不符')
+          == [18000,60,300,2560,1440,46], '成片参数不符')
     check(report['count'] == 18000 and not report['error'] and not report['overflow'],
           '渲染记录中有错误')
-    cues = (ROOT / '深海回响-V16.0-中文字幕.srt').read_text(encoding='utf-8-sig')
+    check(decode['maxPtsErrorSeconds'] < .000022 and decode['darkFrames'] == 0
+          and decode['identicalDecodedFrames'] == 0 and decode['unchangedAt'] == [],
+          '解码记录中有时基、黑帧或重复帧问题')
+    candidates=decode['sampleGridCandidates']
+    check(len(candidates)==decode['unchangedSampledFrames'] and
+          all(c['changedYUV']>0 for c in candidates), '网格初筛标记的帧缺少整帧核对')
+    check(decode['sampleRateHz']==48000 and decode['audioStreams']==1 and
+          abs(decode['decodedAudioSamples']-14400000)<1025, '环境声音轨异常')
+    cues = (ROOT / '深海回响-V17.0-中文字幕.srt').read_text(encoding='utf-8-sig')
     check(cues.count(' --> ') == decode['subtitles'], '字幕数量不同')
-    print('影片与验收记录一致，300 秒、2560 × 1440、60 FPS、45 条字幕。')
+    print('影片与验收记录一致，300 秒、2560 × 1440、60 FPS、46 条字幕。')
 
     for name, expected in read(REC / '穿窗与登船.json')['输入SHA256'].items():
         check(digest([SRC / name]) == expected, '需重新核验三维场景或轨迹 ' + name)
     takes = read(SRC / '实操/inputs.json')
-    check(len(takes) == 549 and sum(e['action']=='drag' for e in takes) == 541,
+    check(len(takes) == 550 and sum(e['action']=='drag' for e in takes) == 541,
           '实操记录缺失')
     inputs = ['lecture.js','timeline.cjs','建模/LibTV下降轨迹.json','route.json',
               '建模/镜头轨迹.json','实操/inputs.json']
     paths = [SRC / n for n in inputs] + [SRC / '实操' / row['name'] for row in takes]
     check(digest(paths) == report['timelineAndInputSha256'], '拍摄输入与成片不同')
-    print('四份 Blender 工程、相机轨迹、公式与 549 张网页原帧通过校验。')
+    print('四份 Blender 工程、相机轨迹、公式与 550 张网页原帧通过校验。')
 
     tables = [p for p in REC.glob('*.csv') if p.name != '检测明细.csv']
     rows = 0

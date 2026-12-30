@@ -1,7 +1,7 @@
 // Local, offline checks for the linked layout and the course menus.
 const {chromium}=require('playwright-core');
 const fs=require('node:fs'),path=require('node:path'),url=require('node:url'),assert=require('node:assert/strict');
-const home=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V16.0-2K离线演示.html')).href;
+const home=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V17.0-2K离线演示.html')).href;
 const out=process.argv[3]||'qa/reading';fs.mkdirSync(out,{recursive:true});
 (async()=>{
  const b=await chromium.launch({channel:process.env.ECHO_BROWSER||(process.platform==='win32'?'msedge':'chrome'),headless:true});
@@ -14,7 +14,17 @@ const out=process.argv[3]||'qa/reading';fs.mkdirSync(out,{recursive:true});
  await p.goto(home+'#desk');await p.waitForFunction(()=>!ocean||ocean.ready);
  await p.evaluate(()=>locateEcho(1));await tap('#more');
  assert.equal(await p.locator('#moreList button').count(),15);
- await snap('menu16');await tap('#more');await tap('#timeTab');await tap('#joinTab');
+ assert.equal(await p.locator('#moreList button:visible').count(),4);
+ await snap('menu16');
+ for (const [i,id] of ['#trial','#newSet','#feature'].entries()){
+  await p.locator('#moreList summary').nth(i).click();
+  assert(await p.isVisible(id));
+  assert.equal(await p.locator('#moreList details[open]').count(),1)
+ }
+ await p.keyboard.press('Escape');assert(await p.isVisible('#moreList'));
+ await p.keyboard.press('Escape');assert(!await p.isVisible('#moreList'));
+ const down=p.waitForEvent('download');await tap('#saveRead');assert((await down).suggestedFilename().endsWith('.csv'));
+ await tap('#timeTab');await tap('#joinTab');
  for(const [width,height] of [[920,980],[810,980],[768,1024],[538,728],[390,844],[320,700]]){
    await p.setViewportSize({width,height});await p.waitForTimeout(260);await p.evaluate(()=>window.scrollTo(0,0));
    await p.waitForSelector('#joint16');await snap('linked'+width);

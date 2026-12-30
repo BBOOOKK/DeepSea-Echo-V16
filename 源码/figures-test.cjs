@@ -3,7 +3,7 @@ const fs=require('fs'),{chromium}=require('playwright-core'),url=require('url'),
  const tmp=process.env.ECHO_FIGURES_TEST_ROOT;
  const ziproot=tmp?path.resolve(tmp,'实验图集'):'../实验图集';
  const qa=tmp?path.resolve(tmp,'gallery'):'qa';
- const entry=process.env.ECHO_FIGURES_SOURCE||'../深海回响-V16.0-2K离线演示.html';
+ const entry=process.env.ECHO_FIGURES_SOURCE||'../深海回响-V17.0-2K离线演示.html';
  fs.mkdirSync(qa,{recursive:true});
  const b=await chromium.launch({channel:process.env.ECHO_BROWSER||(process.platform==='win32'?'msedge':'chrome'),headless:true}),p=await b.newPage({viewport:{width:1600,height:900}}),errors=[];
  p.setDefaultTimeout(18000);p.on('pageerror',e=>errors.push(e.message));

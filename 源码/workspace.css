@@ -146,3 +146,27 @@ body:not(.presenting,.film,.focus) #traceBadge{line-height:1.25;text-align:right
 #pilotForm #forecast16 fieldset label{white-space:normal;display:inline-flex}
 #pilotForm #forecast16 .labtrail{justify-content:center}
 #pilotForm #lateQuiz16 input[type=number]{width:6.2em;height:2.2em;margin-left:.75em;padding:0 .6em;font:inherit;border:1px solid #649aab;border-radius:.2em;color:var(--reef);background:#001922}
+
+/* One unassisted transfer problem. No grading colours until both choices are locked. */
+#pilotForm #independent17 p{margin:.52em 0}
+#pilotForm #independent17 label[for=search17]{width:100%;padding:.5em 0;gap:1em}
+#pilotForm #search17{flex:1;min-width:3em;height:.32em;background:#355563}
+#read17{min-width:4.15em;color:#a8f6e5;font-variant-numeric:tabular-nums}
+#view17{display:block;width:100%;max-height:23svh;background:#041a25}
+#pilotForm #find17{color:#ffe5b6}
+#pair17{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3em}
+#pair17>div{display:flex;align-items:flex-start;flex-direction:column;gap:.32em;border-top:1px solid #36616a;padding:.62em 0}
+#pair17 b{font-weight:500;color:#edf7fb}
+#pair17 output{font-variant-numeric:tabular-nums;color:#83e4d4}
+#pair17 button{font:inherit;font-size:.92em;margin-top:auto}
+#pilotForm #lock17:enabled{background:#a4edd9;color:#042833}
+#pilotForm #lock17:disabled{opacity:.45;cursor:default}
+#pilotForm .backup17{border-top:1px solid #33545e;margin:0;padding-top:.45em;font-size:.9em}
+#pilotForm #independent17 .backup17 button{color:#a8c9d7;border:0;background:none;padding:.15em 0;margin-right:1em}
+#pilotForm #independent17 .backup17 button:hover{color:#fff;text-decoration:underline}
+@media(max-width:530px){
+ #pair17{gap:.68em}
+ #pair17 button{padding:.4em .3em}
+ #pilotForm #independent17 label[for=search17]{gap:.42em}
+ #pilotForm #independent17 .labtrail{font-size:.89em}
+}

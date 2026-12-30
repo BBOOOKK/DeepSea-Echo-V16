@@ -1,7 +1,7 @@
 // Offline interface QA. Trial responses are generated in memory, never delivered as student records.
 const {chromium}=require('playwright-core'),assert=require('assert/strict'),fs=require('fs'),path=require('path'),url=require('url');
 (async()=>{
- const home=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V16.0-2K离线演示.html')).href;
+ const home=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V17.0-2K离线演示.html')).href;
  const dir=path.resolve(process.argv[3]||'qa');fs.mkdirSync(dir,{recursive:true});
  const browser=await chromium.launch({headless:true,channel:process.env.ECHO_BROWSER||(process.platform==='win32'?'msedge':'chrome')});
  try{

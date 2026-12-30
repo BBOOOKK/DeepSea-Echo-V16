@@ -1,24 +1,18 @@
-深海回响 V16.0　离线网页核验
+深海回响 V17.0　网页核验
 
-核验对象　深海回响-V16.0-2K离线演示.html
-SHA-256　ad24004b4e7721f7375ccc3bfa81049c72259a3995acb2cc9d4aa900374d779f
-以上为增加 GitHub 下载名兼容前的测试版本。最终版在测评视频加载失败时重试同目录下的下载文件名。两种文件名的最终核验见《离线验收.txt》。
-最终版主网页 SHA-256　e586c2dda3d8c3df9b55523d5bd53217d74d3d88e40677a9db22fdae816cf595
-运行环境　macOS，Chrome 159.0.8154.113，Playwright Core 1.66.1
-使用本地文件，在浏览器断网模式下操作。操作与截图均来自上述版本。
-在源码目录逐一执行 node 脚本名.cjs ../深海回响-V16.0-2K离线演示.html qa/输出目录
+Chrome 本地文件模式，关闭外部网络。按实际分组展开菜单后测试。不同窗口下的图表及控件同时留有截图。
+双击离线演示页可以单独运行，放映请将 MP4 放在两份 HTML 旁。
 
-实测结果
-1　联看海域。320、390、538、768、810、920 像素宽的视口均能在首屏联看海域和时域波形。将脉宽从 12 调至 11 ms 后，主控件同步，发射模板为 132 点。点击 B 目标定位到 960 ms。课程目录 14 个入口、快速关开及补零表下载均通过。
-2　离线兼容性。14 种窗口设置覆盖 320 × 700 至 2560 × 1440。分别在启动时禁用 WebGL、运行中强制丢失上下文。两种情形都自动进入二维剖面，短脉冲测得 500 m 和 504 m。
-3　课堂投影。对脉宽与筛峰、极性和补零测试 1024 × 768、1280 × 720、1536 × 864、1920 × 1080 四种视口。共 12 组，弹窗水平、垂直溢出量均为 0 px。
-4　实验快照。WebGL 与二维模式分别检查参数恢复、波形叠加、频谱游标、自动回放结束、单独重播后手动停止、HTML 导出与再次打开。长脉冲、只改脉宽、再改间隔分别保留 1、1、2 个峰。截图较慢时，第三幅快照可能在点击停止之前已播放完毕。复验时先等到自动结束，再重播并点击停止。同目录的课堂快照示例.html 来自本次实际导出。
-5　校园和旗帜。旗阵检查 151 帧，最窄旗幅 131.12 px，最小间隔 72.51 px。门厅检查 123 帧，最近边距 199.73 px。含出入校园、观察机位、旋转、缩放、光照恢复及二维回退。
-6　实时三维。22 秒网页开场、画质档位、结果定位、观察机位、沉浸显示和窄屏操作通过。原验收脚本访问已撤下的菜单，改用课程实验内的实验目录并逐项检查标题后重跑。
+【launch-test.cjs】
+Media [ 2560, 1440, true, true, true, 300 ]
+1920 PASS
+390 PASS
+320 PASS
+1366 PASS
+1024 PASS
+768 PASS
 
-以下为成功测试的终端输出。联看布局的三列数值是相对视口顶部的上下界和横向溢出量，单位 px。投影布局的前两列是水平和垂直溢出量，第三、四列是实验区的上下界，单位 px。
-
-reading-test.cjs
+【reading-test.cjs】
 920 [
   [ 'joint16', 58, 110, 0 ],
   [ 'station', 110, 564, 0 ],
@@ -57,37 +51,54 @@ reading-test.cjs
 ]
 Linked view, experiment directory and CSV export OK
 
-offline-test.cjs
-no WebGL false []
-no WebGL true []
+【class-test.cjs】
+grid 1280 [ 0, 0 ]
+grid 1024 [ 0, 0 ]
+grid 390 [ 0, 109 ]
+grid 320 [ 0, 217 ]
+1440 [ 1440 ]
+1280 [ 1280 ]
+1024 [ 1024 ]
+960 [ 960 ]
+810 [ 810 ]
+390 [ 390 ]
+320 [ 320 ]
+time align, FFT, twin peaks & lighting OK
 
-projection-test.cjs
-quad 1024 [ 0, 0, 111.4375, 559.328125, '最强峰 502 m 超出两条容差带。只调间隔，能双中且零误报吗？' ]
+【desk-test.cjs】
+WebGL snapshot replay & HTML report, 1–1–2 peaks, linked formula, aligned overlay, spectrum cursor, 8 classroom sizes and 3 extra lab routes passed
+2D snapshot replay & HTML report, 1–1–2 peaks, linked formula, aligned overlay, spectrum cursor, 8 classroom sizes and 3 extra lab routes passed
+
+【projection-test.cjs】
+quad 1024 [ 0, 0, 111.4375, 563.0625, '最强峰 502 m 超出两条容差带。只调间隔，能双中且零误报吗？' ]
 seam 1024 [ 0, 0, 115.03125, 568.328125, '两个目标都读准了，仍有 38 个位置折回。' ]
 polarity 1024 [ 0, 0, 170.109375, 555.109375, '两路能量之和再加交叉项 2∫ a bₛ dt，得到叠加能量。' ]
-quad 1280 [ 0, 0, 112.609375, 542.578125, '最强峰 502 m 超出两条容差带。只调间隔，能双中且零误报吗？' ]
+quad 1280 [ 0, 0, 112.609375, 551.078125, '最强峰 502 m 超出两条容差带。只调间隔，能双中且零误报吗？' ]
 seam 1280 [ 0, 0, 116.421875, 558.546875, '两个目标都读准了，仍有 38 个位置折回。' ]
 polarity 1280 [ 0, 0, 169.265625, 554.609375, '两路能量之和再加交叉项 2∫ a bₛ dt，得到叠加能量。' ]
-quad 1536 [ 0, 0, 132.59375, 646.390625, '最强峰 502 m 超出两条容差带。只调间隔，能双中且零误报吗？' ]
+quad 1536 [ 0, 0, 132.59375, 699.390625, '最强峰 502 m 超出两条容差带。只调间隔，能双中且零误报吗？' ]
 seam 1536 [ 0, 0, 137.171875, 666.953125, '两个目标都读准了，仍有 38 个位置折回。' ]
 polarity 1536 [ 0, 0, 203.53125, 748.609375, '两路能量之和再加交叉项 2∫ a bₛ dt，得到叠加能量。' ]
-quad 1920 [ 0, 0, 165, 806.984375, '最强峰 502 m 超出两条容差带。只调间隔，能双中且零误报吗？' ]
+quad 1920 [ 0, 0, 165, 872.765625, '最强峰 502 m 超出两条容差带。只调间隔，能双中且零误报吗？' ]
 seam 1920 [ 0, 0, 170.71875, 832.015625, '两个目标都读准了，仍有 38 个位置折回。' ]
 polarity 1920 [ 0, 0, 238.265625, 839.625, '两路能量之和再加交叉项 2∫ a bₛ dt，得到叠加能量。' ]
 projection OK
 
-desk-test.cjs
-WebGL snapshot replay & HTML report, 1–1–2 peaks, linked formula, aligned overlay, spectrum cursor, 8 classroom sizes and 3 extra lab routes passed
-2D snapshot replay & HTML report, 1–1–2 peaks, linked formula, aligned overlay, spectrum cursor, 8 classroom sizes and 3 extra lab routes passed
+【offline-test.cjs】
+no WebGL false []
+no WebGL true []
 
-campus-test.cjs
-旗帜六秒循环、系边、展向弧长、校旗底色、国旗星区与相对风向通过 {"summary":[{"ship":false,"side":-1,"physical":0.9969829723317146,"interpolated":0.9653621928949632,"shortest":0.9653621928949632,"longest":1.000000190804552,"lock":4.768371586472142e-8,"loop":0,"minimum":0.7876873016357422,"maximum":2.096203565597534},{"ship":false,"side":0,"physical":0.9997637491759825,"interpolated":0.9720304106734252,"shortest":0.9720304106734252,"longest":1.000000172772086,"lock":5.7220459037665705e-8,"loop":0,"minimum":1.0183610916137695,"maximum":2.4594883918762207},{"ship":false,"side":1,"physical":0.9904422622410823,"interpolated":0.9672741684120634,"shortest":0.9672741684120634,"longest":1.0000001936071872,"lock":4.768371586472142e-8,"loop":0,"minimum":0.7611039876937866,"maximum":2.099208116531372},{"ship":true,"side":2,"physical":0.9885481741686971,"interpolated":0.9656424908356458,"shortest":0.9656424908356458,"longest":1,"lock":1.0728836041806744e-7,"loop":0,"minimum":-4.642848491668701,"maximum":-3.193728446960449}],"blue":[0,64,152,255],"stars":5797,"stray":0}
+【campus-test.cjs】
+旗帜六秒循环、系边、展向弧长、校旗底色、国旗星区与相对风向通过 {"summary":[{"ship":false,"side":-1,"physical":0.9983313417521106,"interpolated":0.9676539229908959,"shortest":0.9676539229908959,"longest":1.0000002651585889,"lock":4.768371586472142e-8,"loop":0,"minimum":0.7770938277244568,"maximum":2.1456284523010254},{"ship":false,"side":0,"physical":0.9999381400951622,"interpolated":0.9725065600180375,"shortest":0.9725065600180375,"longest":1.000000291967021,"lock":5.7220459037665705e-8,"loop":0,"minimum":1.0880130529403687,"maximum":2.4787986278533936},{"ship":false,"side":1,"physical":0.9905757180021043,"interpolated":0.9635684217211218,"shortest":0.9635684217211218,"longest":1.0000002421217302,"lock":4.768371586472142e-8,"loop":0,"minimum":0.821346640586853,"maximum":2.100053548812866},{"ship":true,"side":2,"physical":0.999999667207606,"interpolated":0.9725490090803309,"shortest":0.9725490090803309,"longest":1.0000002504365288,"lock":1.0728836041806744e-7,"loop":0,"minimum":-4.617201328277588,"maximum":-2.671724796295166}],"blue":[0,64,152,255],"stars":5797,"stray":0}
 水平视场范围与逐帧最大变化率 630 859 43.99578140236747 61.658122661727184 10.89038338344551
 水平视场范围与逐帧最大变化率 1047 1130 82.01209183699433 82.111380646232 0.42759186008765937
-旗阵和南北两侧门厅投影，画面 2560 × 1440，单位 px {"motionMin":0.02370729111135006,"loopMax":0,"flags":151,"gate":123,"flagWidth":131.11666690241032,"flagInset":76.21953742533492,"gateInset":199.73014038473184,"gap":72.50946632606656}
+旗阵和南北两侧门厅投影，画面 2560 × 1440，单位 px {"motionMin":0.02370729111135006,"loopMax":0,"flags":151,"gate":123,"flagWidth":139.0953730544711,"flagInset":76.21953742533492,"gateInset":68.53741777534606,"gap":71.44038564173775}
 campus entry, both cameras, drag, zoom, exit and light restore OK
 2D fallback OK
 
-quality-check.cjs
+【quality-check.cjs】
 22 s real-time opening OK
 WebGL: 0 Errors: []
+
+【figures-test.cjs】
+100 files, browser export OK

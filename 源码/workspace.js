@@ -300,11 +300,11 @@
    movie15.events.push([Math.round(performance.now()-learning),movie15.chapter,kind,value]);
  }
  function writeMovie15(){
-   save('接手观察-'+session+'.csv',['session,arm,assignment,elapsed_ms,task,event,value',...movie15.events.map(row=>[session,arm,assignment,row[0],clip15[row[1]].id,row[2],row[3]].join(','))].join('\r\n'))
+   save('接手观察-'+session+'.csv',['session,arm,assignment,elapsed_ms,task,event,value',...movie15.events.map(row=>[session,arm,assignment,row[0],clip15[row[1]]?.id||'independent',row[2],row[3]].join(','))].join('\r\n'))
  }
  function movieStudy15(){
    const item=clip15[movie15.chapter],manual=arm==='take',current=movie15;
-   const src=(location.pathname.endsWith('/index.html')?'../':'./')+'深海回响-V16.0-五分钟宣传片-2K60.mp4';
+   const src=(location.pathname.endsWith('/index.html')?'../':'./')+'深海回响-V17.0-五分钟宣传片-2K60.mp4';
    const wrap=$('pilotForm');
    $('info').querySelector('h2').textContent='课堂测评　片段学习';
    if(current.events.at(-1)?.[1]===current.chapter&&current.events.at(-1)[2]!=='retry')log15('retry');
@@ -317,7 +317,7 @@
    const savePre=$('savePre14');savePre.onclick=writePair;$('events15').onclick=writeMovie15;
    $('reset15').onclick=()=>{v.pause();log15('retry');movieStudy15()};
    $('stop15').onclick=()=>{if(confirm('清空本次记录并重测吗？')){first=post=applied=null;movie15=initMovie15();predictions.length=0;dlg.close();pilot()}};
-   const fail=()=>{if(!valid()||button.textContent==='读取失败')return;button.disabled=true;button.textContent='读取失败';msg.textContent='未能读取同目录的 V16.0 成片。检查文件后重试，或保存前测、结束重测并改选图示对照。';log15('unavailable')};
+   const fail=()=>{if(!valid()||button.textContent==='读取失败')return;button.disabled=true;button.textContent='读取失败';msg.textContent='未能读取同目录的 V17.0 成片。检查文件后重试，或保存前测、结束重测并改选图示对照。';log15('unavailable')};
    // Never assign the video source before committing the first prediction.
    // A retry opens only the clip, never a chance to change the prediction.
    function unlock(){
@@ -345,7 +345,7 @@
      if(!valid()||!v.error)return;
      if(alternate||v.readyState||v.played.length)return fail();
      alternate=true;
-     v.src=src.slice(0,src.lastIndexOf('/')+1)+'-V16.0-.-2K60.mp4'
+     v.src=src.slice(0,src.lastIndexOf('/')+1)+'-V17.0-.-2K60.mp4'
    };
    if(v.error)v.onerror();
    dlg.addEventListener('close',()=>{if(!dlg.open&&v.isConnected)v.pause()},{once:true});
@@ -456,7 +456,136 @@
  const code=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');
  const groups={static:'静态读图',live:'交互实验',watch:'片段固定演示',take:'片段暂停接手'};
  const mfields=['u1','u2','u3','transfer','trials','returns','entry_s','retries','transfer_s','clarity_s','observed_s','predict_1','reason_1','predict_2','reason_2','predict_3','reason_3'];
- const filmHeader=headers.concat(mfields);
+ // Both film arms solve the same unseen transfer problem, before feedback.
+ // No candidate is marked correct until both configurations have been locked.
+ const taskFields=['practice','pass_ms','decoy_ms','practice_ok','practice_reason','practice_s','practice_moves','explain_s'];
+ const practiceReasons=[
+   '两次都读出两个峰，为什么仍可能只有一组达标？',
+   '每个峰都要与不同目标在容差内配对',
+   '两个峰只要过了门限就能同时命中',
+   '峰数相同就表示峰的位置也相同'
+ ];
+ let example17;
+ function transferModel17(){
+   // 8 ms at 12 kHz, A at 500 m, B at 506 m, an unchanged noiseless trace.
+   return example17||(example17=studySignal(96,6,1,0,3.5))
+ }
+ function practiceCase(ms){
+   const model=transferModel17();
+   return studyRanked(model.test.candidates,model.truth,12*ms,1)
+ }
+ function grade17(a,b){
+   const x=practiceCase(a),y=practiceCase(b);
+   return +(x.hit===2&&x.fp===0&&y.peaks.length===2&&y.fp>0)
+ }
+ function record17(){
+   const t=movie15.practice;
+   if(!t||t.status!=='done')return [t?.status==='skip'?'skip':'pending',...taskFields.slice(1).map(()=>'')];
+   return ['done',...t.pair,grade17(...t.pair),t.reason,t.seconds,t.moves,t.explain]
+ }
+ function read17(o,valid){
+   const state=o.practice;
+   if(state==='pending'||state==='skip'){
+     if(taskFields.slice(1).some(k=>o[k]!==''))throw Error('实操尚未提交');
+     return {state}
+   }
+   if(state!=='done'||![o.pass_ms,o.decoy_ms].every(x=>valid(x)&&+x>=2&&+x<=11&&Number.isInteger(4*x))||
+      !/^[012]$/.test(o.practice_reason)||!valid(o.practice_s)||!valid(o.explain_s)||!/^\d+$/.test(o.practice_moves)||
+      !Number.isSafeInteger(+o.practice_moves)||o.practice_ok!==String(grade17(+o.pass_ms,+o.decoy_ms)))throw Error('独立实操');
+   return {state,ok:+o.practice_ok,reason:+(o.practice_reason==='0'),seconds:+o.practice_s}
+ }
+ function independent17(){
+   const t=movie15.practice ??= {start:performance.now(),ms:3.5,pair:[null,null],moves:0};
+   const dlg=$('dlg'),locked=t.locked;
+   modal('<h2>课堂测评　独立实操</h2><div id="pilotForm"><section id="independent17">'+
+     '<p>固定目标 500 m 和 506 m。脉宽 8 ms，门限 0.12，零噪声，容差 ±1 m。</p>'+
+     (locked?'<p>两组设置已锁定。选出判断依据后再核对结果。</p>':
+     '<p>改变筛峰间隔，找出两组都只留两个峰的设置。一组双中，另一组有误报。提交前可以反复比较。</p>'+
+     '<label for="search17">筛峰间隔<input type="range" id="search17" min="2" max="11" step=".25" value="'+t.ms+'"><output id="read17"></output></label>'+
+     '<svg role="img" viewBox="0 0 700 164" id="view17" aria-label="相关曲线和保留峰"></svg><p id="find17" role="status"></p>')+
+     '<div id="pair17">'+['双中且无误报','有误报'].map((desc,i)=>'<div><b>'+desc+'</b><output id="slot17'+i+'"></output>'+(locked?'':'<button type="button" aria-label="记作'+desc+'" data-store17="'+i+'">记下当前设置</button>')+'</div>').join('')+'</div>'+
+     (locked?'<form id="why17">'+option16(practiceReasons,'why')+'<div class="labtrail"><button type="submit">提交依据并查看结果</button></div></form>':
+     '<div class="labtrail"><button id="lock17" disabled>锁定两组设置</button><button id="skip17">跳过实操</button></div>')+
+     '<div class="labtrail backup17"><button id="savePilot">暂存已完成的测评</button><button id="events15">操作记录 CSV</button></div></section></div>');
+   dlg.scrollTop=0;
+   $('savePilot').onclick=writePair;$('events15').onclick=writeMovie15;
+   function slots(){
+     for(let i=0;i<2;i++){
+       const ms=t.pair[i];
+       $('slot17'+i).textContent=ms===null?'待记录':ms.toFixed(2)+' ms · '+practiceCase(ms).peaks.join(' / ')+' m'
+     }
+     if(!locked)$('lock17').disabled=t.pair.includes(null)
+   }
+   function finish(status){
+     t.status=status;log15('practice_'+status);dlg.close();pilot()
+   }
+   slots();
+   if(locked){
+     $('why17').onsubmit=e=>{
+       e.preventDefault();if(t.status)return;
+       t.reason=+new FormData(e.target).get('why');
+       t.explain=((performance.now()-t.locked)/1000).toFixed(3);
+       log15('explain',t.reason);finish('done')
+     };return
+   }
+   const input=$('search17'),chart=$('view17');
+   const x=i=>32+636*(i-7904)/288,y=v=>72-110*v;
+   const {score}=transferModel17();
+   const trace=Array.from(score.slice(7904,8193),(v,i)=>(i?'L':'M')+x(i+7904).toFixed(2)+' '+y(v).toFixed(2)).join('');
+   chart.innerHTML='<path d="M32 72H668" stroke="#456575"/><path d="'+trace+'" stroke="#86ded7" stroke-width="2" fill="none"/>'+
+     [494,500,506,512].map(d=>'<text x="'+x(d*16)+'" y="155" text-anchor="middle" fill="#cde0e8" font-size="21">'+d+'</text>').join('')+
+     '<g id="dots17" fill="#ffd18c"></g>';
+   function draw(){
+     const r=practiceCase(t.ms);
+     $('read17').textContent=t.ms.toFixed(2)+' ms';
+     $('dots17').innerHTML=r.groups.map(i=>'<circle cx="'+x(i)+'" cy="'+y(score[i])+'" r="5"/>').join('');
+     $('find17').textContent='保留峰 / m　'+r.peaks.join('　')
+   }
+   draw();
+   input.oninput=()=>{t.ms=+input.value;draw()};
+   input.onchange=()=>{t.moves++;log15('adjust_ms',+input.value)};
+   for(const btn of $('pair17').querySelectorAll('button'))btn.onclick=()=>{
+     const i=+btn.dataset.store17;t.pair[i]=t.ms;slots();log15('save_'+i,t.ms)
+   };
+   $('lock17').onclick=()=>{
+     if(t.pair.includes(null)||t.locked)return;
+     t.locked=performance.now();t.seconds=((t.locked-t.start)/1000).toFixed(3);
+     log15('lock_ms',Math.round(t.locked-t.start));dlg.close();independent17()
+   };
+   $('skip17').onclick=()=>{if(confirm('确定跳过本次独立实操并查看讲评吗？'))finish('skip')}
+ }
+ function result17(){
+   const t=movie15.practice;
+   if(!t||t.status!=='done')return '<p>独立实操已跳过，单列为未作答。</p>';
+   return '<article class="feedback"><b>独立实操　'+(grade17(...t.pair)?'复现成功':'未复现')+'　·　依据'+(t.reason===0?'正确':'需复习')+'　·　'+t.seconds+' s</b>'+
+     t.pair.map((ms,i)=>{const r=practiceCase(ms);return '<p>'+['第一组','第二组'][i]+'　'+ms.toFixed(2)+' ms　'+r.peaks.join(' / ')+' m　命中 '+r.hit+'　误报 '+r.fp+'</p>'}).join('')+
+     '<p>例如 5 ms 留下 500、506 m，9.5 ms 留下 500、507.5 m。后者偏差 1.5 m，超出 ±1 m 容差。</p></article>'
+ }
+ function practiceSummary(blocks){
+   const csv=['分组,条件,后测配对,已交实操,跳过,未提交,旧版未设任务,首次成功,成功率,Wilson95下限,Wilson95上限,依据正确,实操与依据均正确,中位用时秒'];
+   let html='';
+   for(const g of blocks.filter(g=>isMovie(g.arm)&&g.order==='合计'&&g.full.length)){
+     const all=g.full.map(r=>r[1].task),done=all.filter(r=>r?.state==='done'),n=done.length;
+     if(!all.some(Boolean))continue;
+     const count=k=>all.filter(r=>r?.state===k).length;
+     const hits=total(done.map(r=>r.ok)),why=total(done.map(r=>r.reason)),both=total(done.map(r=>r.ok*r.reason));
+     const times=done.map(r=>r.seconds).sort((a,b)=>a-b);
+     let metrics=['','',''],median='';
+     html+='<p>'+g.label+' · '+g.name+'　独立实操 '+n+' / '+all.length+'　跳过 '+count('skip')+'　未提交 '+count('pending')+'　旧版 '+count(undefined);
+     if(n){
+       const z=1.95996398454,p=hits/n,base=1+z*z/n,mid=(p+z*z/(2*n))/base,delta=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n)/base;
+       metrics=[p,Math.max(0,mid-delta),Math.min(1,mid+delta)];
+       median=((times[(n-1)>>1]+times[n>>1])/2).toFixed(3);
+       const pct=v=>(100*v).toFixed(1)+'%';
+       html+='。首次成功 '+hits+' / '+n+'，'+pct(p)+'（95% Wilson 区间 '+pct(metrics[1])+' 至 '+pct(metrics[2])+'）。依据正确 '+why+' 人，两项均正确 '+both+' 人，中位用时 '+median+' s'
+     }
+     html+='。</p>';
+     csv.push([g.label,g.name,all.length,n,count('skip'),count('pending'),count(undefined),hits,...metrics.map(x=>x===''?x:x.toFixed(6)),why,both,median].join(','))
+   }
+   if(html)html+='<div class="labtrail"><button id="handsCSV17">独立实操汇总 CSV</button></div>';
+   return {html,csv}
+ }
+ const legacyHeader=headers.concat(mfields),filmHeader=legacyHeader.concat(taskFields);
  let arm,assignment,session,learning,elapsed=0;
  function writePair(){
    // Pretest-only files always keep identical pre rows. Repeated submissions
@@ -468,9 +597,9 @@
      return r[2]==='pause'&&next?.[2]===arm&&next[1]===r[1]?[(next[0]-r[0])/1000]:[]
    });
    const extra=post&&record?[...movie15.choices,movie15.score,count(arm==='take'?'set':'replay'),new Set(events.filter(r=>r[2]==='return').map(r=>r[1])).size,(total(sec)/Math.max(sec.length,1)).toFixed(3),count('retry'),...movie15.clock,
-      (total(events.filter(r=>r[2]==='seen_ms').map(r=>r[3]))/1000).toFixed(3),...movie15.forecasts.flat()]:[];
+      (total(events.filter(r=>r[2]==='seen_ms').map(r=>r[3]))/1000).toFixed(3),...movie15.forecasts.flat(),...record17()]:[];
    save('课堂测评-'+session+(post?'':'-仅前测')+'.csv',[format.join(','),...[first,post].filter(Boolean).map((a,i)=>
-    [i?'post':'pre',a.id,...a.choice,...a.hit,a.sum,a.seconds,a.rate,arm,session,i?elapsed:'',assignment,...(record?i?extra:mfields.map(()=>''):[])].join(','))].join('\r\n'))
+    [i?'post':'pre',a.id,...a.choice,...a.hit,a.sum,a.seconds,a.rate,arm,session,i?elapsed:'',assignment,...(record?i?extra:mfields.concat(taskFields).map(()=>''):[])].join(','))].join('\r\n'))
  }
  const cohortButton='<button type="button" id="cohort14">班级汇总</button>';
  function resultStats(rows){
@@ -481,7 +610,7 @@
  }
  function parseFile(raw){
    const lines=raw.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
-   const head=lines.shift(),video=head===filmHeader.join(','),format=video?filmHeader:headers;
+   const head=lines.shift(),v17=head===filmHeader.join(','),video=v17||head===legacyHeader.join(','),format=v17?filmHeader:video?legacyHeader:headers;
    if(head!==format.join(',')||!lines.length||lines.length>2)throw Error('表头或行数');
    return lines.map((row,k)=>{
      const arr=row.split(',');
@@ -497,7 +626,7 @@
      });
      if(String(total(hit))!==o.total)throw Error('总分');
      if(video){
-       if(!k&&mfields.some(f=>o[f]!==''))throw Error('前测多余记录');
+       if(!k&&(v17?[...mfields,...taskFields]:mfields).some(f=>o[f]!==''))throw Error('前测多余记录');
        if(k){
          const options=[o.u1,o.u2,o.u3];
          if(options.some(x=>!/^[012]$/.test(x))||String(options.filter(x=>x==='0').length)!==o.transfer||
@@ -505,7 +634,9 @@
          if(![o.transfer_s,o.clarity_s,o.observed_s].every(valid)||+o.observed_s<22.5||mfields.slice(11).some(f=>!/^[012]$/.test(o[f])))throw Error('分段用时或预测');
        }
      }
-     return {id,video,extra:video&&k?mfields.slice(3).map(f=>+o[f]):null,arm:o.condition,assignment:o.assignment,session:o.session,hit,sum:total(hit),seconds:+o.seconds,rating:+o.clarity,study:+o.learning_s,row}
+     const task=v17&&k?read17(o,valid):null;
+     const mainRow=arr.slice(0,legacyHeader.length).join(',');
+     return {id,video,task,mainRow,extra:video&&k?mfields.slice(3).map(f=>+o[f]):null,arm:o.condition,assignment:o.assignment,session:o.session,hit,sum:total(hit),seconds:+o.seconds,rating:+o.clarity,study:+o.learning_s,row}
    })
  }
  function aggregate(files){
@@ -517,6 +648,13 @@
      const [a,b]=data,old=pairs.get(a.session);
      if(b&&(a.session!==b.session||a.id===b.id||a.arm!==b.arm||a.assignment!==b.assignment)){invalid++;continue}
      if(old){
+       // A pending backup may be followed by an otherwise identical completed
+       // post-test. Never merge conflicting answers or two different locks.
+       if(b&&old[1]&&b.task&&old[1].task&&old[0].row===a.row&&old[1].mainRow===b.mainRow&&
+          (b.task.state==='pending')!==(old[1].task.state==='pending')){
+         if(old[1].task.state==='pending')pairs.set(a.session,data);
+         repeated++;continue
+       }
        if(old[0].row!==a.row||b&&old[1]&&old[1].row!==b.row){bad.add(a.session);continue}
        if(old[1]||!b){repeated++;continue}
      }
@@ -657,8 +795,10 @@
        html+='</p>'
      }
      if(stats15.length>1)html+='<div class="labtrail"><button id="saveStats15">片段迁移与用时 CSV</button></div>';
-     if(n)html+='<p>汇总只描述本次导入记录。请另查学生是否独立、学习时长是否一致、两组原有差异和未提交人数。当前结果不能单独证明教学因果。</p><div class="labtrail"><button id="cohortCSV14">分组与卷序 CSV</button><button id="topicCSV14">逐题变化 CSV</button></div>';
-     dest.innerHTML=html+(extra16?.html||'');
+     if(n)html+='<p>汇总只描述本次导入记录。请另查学生是否独立、学习时长是否一致、两组原有差异和未提交人数。请把随机分组和教师指定的结果分开解释。</p><div class="labtrail"><button id="cohortCSV14">分组与卷序 CSV</button><button id="topicCSV14">逐题变化 CSV</button></div>';
+     const pract=practiceSummary(blocks);
+     dest.innerHTML=html+pract.html+(extra16?.html||'');
+     if($('handsCSV17'))$('handsCSV17').onclick=()=>save('独立实操汇总.csv',pract.csv.join('\r\n'));
      if($('saveFollow16'))$('saveFollow16').onclick=()=>save('复测配对汇总.csv',extra16.csv.join('\r\n'));
      if($('saveStats15'))$('saveStats15').onclick=()=>save('片段迁移与用时.csv',stats15.join('\r\n'));
      if(n){$('cohortCSV14').onclick=()=>save('班级分组汇总.csv',details.join('\r\n'));$('topicCSV14').onclick=()=>save('逐题变化.csv',skills.join('\r\n'))}
@@ -697,6 +837,7 @@
 
  const pilot=()=>{
    const dlg=$('dlg');
+   if(post&&isMovie(arm)&&!movie15.practice?.status){independent17();return}
    if(first&&!post&&isMovie(arm)&&movie15.chapter<3){
      modal('<h2>回到片段学习</h2><div id="pilotForm"></div>');movieStudy15();return
    }
@@ -720,7 +861,7 @@
     '<div class="scores14">'+sets.map((ind,i)=>'<span>'+names[i]+'　<b>'+points(first,ind)+' → '+points(post,ind)+'</b> / '+ind.length+'</span>').join('')+'</div>'+
     '<p>'+(isMovie(arm)?'九题作答 ':'本次作答 ')+first.seconds+' → '+post.seconds+' s　学习间隔 '+elapsed+' s　实验预测 '+(isMovie(arm)?movie15.forecasts.length:predictions.length)+' 次。个人变化仅供自查。</p><div class="labtrail"><button id="savePilot">导出本次 CSV</button>'+(predictions.length?'<button id="saveTrials">预测记录 CSV</button>':'')+cohortButton+'<button id="clearPilot">清空并重测</button></div>'+
     reasoning.map((why,i)=>'<div class="feedback"><b>'+topics[i]+'　'+(first.hit[i]?'正确':'答错')+' → '+(post.hit[i]?'正确':'答错')+'</b><p>'+why+'</p></div>').join('')+transferForm():
-    '<p>自愿参加。两次各 9 题，顺序随机采用 A、B 两套卷。片段组在讲评前另答 3 题。只在本页暂存匿名分组、作答、用时和学习操作。刷新会清空，导出的文件由你保管。</p><form id="pilotQuiz">'+(first?
+    '<p>自愿参加。两次各 9 题，顺序随机采用 A、B 两套卷。片段组在讲评前另答 3 题并独立操作一次。只在本页暂存匿名分组、作答、用时和学习操作。刷新会清空，导出的文件由你保管。</p><form id="pilotQuiz">'+(first?
        '<div class="labtrail"><b>'+groups[arm]+'</b><button type="button" id="review14">返回学习</button><button type="button" id="savePre14">保存前测 CSV</button></div>':groupSelect)+items+filmTask+
     (first?'<fieldset><legend>材料是否清晰？　1 很难理解　5 很清晰</legend>'+[1,2,3,4,5].map(n=>'<label><input type="radio" name="rating" value="'+n+'" required>'+n+'</label>').join('')+'</fieldset>':'')+
     '<div class="labtrail"><button type="submit">'+(first?'查看结果':'提交前测')+'</button>'+(first?'<button type="button" id="clearPilot">清空并重测</button>':'')+'</div></form>')+'</div>');
@@ -740,6 +881,7 @@
      if(isMovie(arm)){
        $('savePilot').insertAdjacentHTML('afterend','<button id="events15">操作记录 CSV</button>');
        $('events15').onclick=writeMovie15;
+       $('pilotForm').querySelector('.scores14').insertAdjacentHTML('afterend',result17());
        const feedback=['保留峰 701、705.5 m 分别命中两个目标，704 m 是误报。','反转 B 后交叉项变号，10 − 2 = 8。','完整长度为 64 + 193 − 1 = 256，越界两点的幅度决定波形是否改变。'];
        $('pilotForm').querySelector('.scores14').insertAdjacentHTML('afterend','<p>讲评前迁移 '+movie15.score+' / 3　迁移题 '+movie15.clock[0]+' s　清晰度 '+movie15.clock[1]+' s。</p><details><summary>复查三题依据</summary>'+feedback.map((text,i)=>'<p>'+(movie15.choices[i]===0?'正确　':'再想想　')+text+'</p>').join('')+'</details>')
      }
@@ -757,7 +899,7 @@
        box.disabled=box.hidden=set!==stage16;
      }
      form.querySelector('h3').hidden=stage16!==1;
-     form.querySelector('button[type=submit]').textContent=['提交九题，进入迁移题','提交迁移题，评价清晰度','提交并查看结果'][stage16];
+     form.querySelector('button[type=submit]').textContent=['提交九题，进入迁移题','提交迁移题，评价清晰度','提交并独立实操'][stage16];
      $('info').querySelector('h2').textContent='课堂测评　'+['实验后','陌生条件','清晰度'][stage16];
      dlg.scrollTop=0;tick16=performance.now()
    }

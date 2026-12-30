@@ -1,28 +1,272 @@
-深海回响 V16.0  实验与教学验收
+深海回响 V17.0　实验与教学验收
 
-本机 Chrome 断网运行，打开随包的离线演示 HTML 和五分钟正式影片。
-离线演示 SHA-256  ad24004b4e7721f7375ccc3bfa81049c72259a3995acb2cc9d4aa900374d779f
-以上为增加 GitHub 下载名兼容前的测试版本。最终版在测评视频加载失败时重试同目录下的下载文件名。两种文件名的最终核验见《离线验收.txt》。
-最终版主网页 SHA-256　e586c2dda3d8c3df9b55523d5bd53217d74d3d88e40677a9db22fdae816cf595
-全部测评作答由测试脚本临时生成，用于检查界面、计时、计分和文件处理。实际学生样本待课堂采集。
+下列为自动化操作与断言。模拟作答只检验程序，未计入课堂结果。学习增量、迁移表现和一周后复测待实际采集。
+接手耗时从页面预载就绪后按 E 计至读数状态可用，单独报告预载时间。
 
-实验与数据
-class-test.cjs   时延定位、时频联动及脉宽 12 ms 与 4 ms 的双目标对照通过。
-experiments-test.cjs   三项核心实验、参数复测、控制变量、导出和视口切换通过。
-workspace-test.cjs   在 1920、1366、390、320 像素宽下通过留出数据和课堂操作测试。
-lab15-test.cjs   固定检测峰重新计分、波形差与越界位置对照通过。
-lab16-test.cjs   701 档间隔、游标 n = 82、58 组共同命中、初相 45° 及 16384 点回查通过。
-网页导出 42 张独立表。将 DeepShip.csv 的录音、起点放在前两列，另生成 1 张检测明细对照表。
-43 份文件与交付记录逐字节一致，独立数据共 147,623 行。各表核对记录见《初相与三实验复算.txt》。
+【experiments-test.cjs】
+Prediction and reveal spacing 12 / 24
+Prediction and reveal energy 1.245564
+Prediction and reveal endpoint 近端误报 0 m
+相位干涉.csv 266930 bytes
+脉宽与筛峰.csv 3937 bytes
+卷积定理.csv 6418875 bytes
+峰距采样边界对照.csv 4478 bytes
+能量比分母对照.csv 39858 bytes
+零时延端点对照.csv 46700 bytes
+分辨力容差对照.csv 15851 bytes
+固定斜距相位对照.csv 75237 bytes
+移距与反相.csv 513 bytes
+包络与权重.csv 687 bytes
+交叉项逐点累计.csv 72486 bytes
+四组筛峰对照.csv 46433 bytes
+锁定候选峰.csv 20793 bytes
+筛峰间隔迁移.csv 425261 bytes
+近邻船噪迁移.csv 27664 bytes
+双路与船噪开关.csv 5580 bytes
+补零长度对照.csv 1509453 bytes
+近邻船噪门限对照.csv 4884 bytes
+同相反相分辨力对照.csv 13868 bytes
+补零与测距对照.csv 5310 bytes
+弱目标幅比对照.csv 1253 bytes
+无目标船噪对照.csv 8521 bytes
+连续相位判决对照.csv 85668 bytes
+折回误报对照.csv 16837 bytes
+峰距与初相联合扫描.csv 98455 bytes
+逐角配对复核.csv 20327 bytes
+容差区间与严格峰距.csv 350 bytes
+容差边界复核.csv 4580 bytes
+近端假峰逐点定位.csv 9231 bytes
+逐点补零复核.csv 5238 bytes
+截尾与折回.csv 431 bytes
+补零与双门限.csv 13316 bytes
+Offline theory labs, parameters, CSV downloads, resize checks passed
 
-影片暂停测评
-movie-test.cjs   两组分别完成三个片段。预测和依据在播放前锁定，重试保留第一次选择。
-两组均按 107.5、158.7、221 秒暂停并回到原帧，校验误差小于半帧。
-每组共三段九档，每档前台观察至少 2500 毫秒，确认完成六次参数切换与三次返回。
-筛峰间隔依次为 6.57、9.84、3.28 ms，依次保留 3、1、5 峰。
-第二路先反相，再同相，最后恢复反相，能量比依次为 0.7544、1.2456、0.7544。
-变换长度为 8266、8302、8304 点时，越界位置依次为 38、2、0。
-分段测试、首次迁移作答、匿名导出、延迟复测、复测配对与重复排除通过。
+【workspace-test.cjs】
+PASS 1920
+PASS 1366
+PASS 390
+PASS 320
 
-图示测评
-teaching-test.cjs   静态读图与交互两组通过。检查前后测各九题、只交前测、匿名配对、重复文件、错误分数和冲突记录。
+【lab15-test.cjs】
+补零波形与位置核验.csv 113
+船噪计分容差对照.csv 72
+PASS · playback state, gate controls, scoring and waveform residuals
+
+【lab16-test.cjs】
+challenge16 1366 [ 0, 0 ]
+challenge16 1280 [ 0, 0 ]
+challenge16 1024 [ 0, 0 ]
+challenge16 390 [ 0, 40 ]
+challenge16 320 [ 0, 198 ]
+challenge16 1440 [ 0, 0 ]
+cursor16 1366 [ 0, 0 ]
+cursor16 1280 [ 0, 0 ]
+cursor16 1024 [ 0, 0 ]
+cursor16 390 [ 0, 56 ]
+cursor16 320 [ 0, 284 ]
+cursor16 1440 [ 0, 0 ]
+pad16 1366 [ 0, 0 ]
+pad16 1280 [ 0, 0 ]
+pad16 1024 [ 0, 0 ]
+pad16 390 [ 0, 149 ]
+pad16 320 [ 0, 296 ]
+pad16 1440 [ 0, 0 ]
+补零初相反例.csv 10
+precision16 1366 [ 0, 0 ]
+precision16 1280 [ 0, 0 ]
+precision16 1024 [ 0, 0 ]
+precision16 390 [ 0, 0 ]
+precision16 320 [ 0, 100 ]
+precision16 1440 [ 0, 0 ]
+PASS · 701 spacings, shorter pulse, normalized sample 82, 58 paired cells, 8301–8304, 45°, 16384 and matched alerts
+
+【lab17-test.cjs】
+PASS · P, 701, 3.99→4.00 ms, n=82/143/207, 45°, 8304 and responsive layout
+PASS · independent lock before explanation, deferred feedback, regrading, opt-out compatible files, pending backups, exclusions, Wilson CI and legacy data. Software tests only.
+
+【handoff17-test.cjs】
+PASS 6450 准备含定位 2024 ms，按 E 至页面读数就绪 14 ms
+PASS 9522 准备含定位 1428 ms，按 E 至页面读数就绪 4 ms
+PASS 13260 准备含定位 1607 ms，按 E 至页面读数就绪 8 ms
+PASS 6450 准备含定位 1338 ms，按 E 至页面读数就绪 14 ms
+PASS 9522 准备含定位 1323 ms，按 E 至页面读数就绪 4 ms
+PASS 13260 准备含定位 1565 ms，按 E 至页面读数就绪 7 ms
+PASS 6450 准备含定位 1381 ms，按 E 至页面读数就绪 6 ms
+PASS 9522 准备含定位 1512 ms，按 E 至页面读数就绪 4 ms
+PASS 13260 准备含定位 1837 ms，按 E 至页面读数就绪 6 ms
+1366 × 768，Chrome 断网，预载后 E 至读数状态更新，中位 6 ms，范围 4 14
+PASS 7260 #challenge16 true
+PASS 7560 #gateWidth 12
+PASS 7590 #gateWidth 4
+PASS 7872 #gateLimit 3.28
+PASS 13406 #phase16 false
+PASS 13407 #phase16 true
+PASS 13488 #phase16 true
+PASS Cargo41 120.25 m，NOAA 第 8、9 次发射，零外部请求
+
+【frame-test.cjs】
+PASS 1680 mappings
+PASS side trips keep primary progress after X Q D
+PASS 8302/16384 display
+PASS 8266 → 8304 → continue 8304 → E 8266, fullscreen + play
+PASS 100 9.84
+PASS 101.32 9.84
+PASS 104.9 8.44
+PASS 107.5 6.57
+PASS 110.8 3.28
+PASS 111.7 3.28
+PASS 215 8192
+PASS 217 8216
+PASS 219 8233
+PASS 221 8266
+PASS 222.55 8302
+PASS 223 8302
+PASS 223.45 8302
+PASS 225 8304
+PASS 141 4.125
+PASS 145 4.25
+PASS 9522 n=82 -0.016467700175325225
+PASS 158.7 载波相位差
+180°
+全程交叉项 / (E₁ + E₂)
+-0.2456
+叠加能量 / 两路能量之和
+0.7544
+PASS 233 12 ms 基准　自动 → 固定　命中 5 → 45　误报峰 0 → 25　空白峰 0 → 25。选中行的报警中，
+PASS 237 12 ms 基准　自动 → 固定　命中 5 → 45　误报峰 0 → 25　空白峰 0 → 25。选中行的报警中，
+PASS 244 关闭
+船噪误报峰位
+同一段录音，撤掉两路目标再算一次
+返回门限对照
+自动门限
+固定门限
+峰位配对 CSV
+Pas
+PASS width + guard 126 12 9.84
+PASS width + guard 126.5 4 9.84
+PASS width + guard 127 4 9.84
+PASS width + guard 131 4 9.84
+PASS width + guard 131.2 4 3.28
+PASS width + guard 132 4 3.28
+PASS width + guard 290 12 9.84
+PASS width + guard 293.2 4 9.84
+PASS width + guard 295.6 4 3.28
+PASS tail 206 0
+PASS tail 208 1
+PASS tail 210 2
+PASS tail 212 3
+PASS pause shortcut 6450
+PASS pause shortcut 9522
+PASS pause shortcut 13260
+PASS 110 q
+PASS 110 x
+PASS 110 d
+PASS 155 q
+PASS 155 x
+PASS 155 d
+PASS 221 q
+PASS 221 x
+PASS 221 d
+PASS local, same window, keyboard, no offsite loads
+
+【player-test.cjs】
+Playback metadata [
+    300, 300, 2560,
+   1440,  22,   60,
+  18000
+]
+22 chapter seeks, frame stepping, playback rate, loop, chapter hold, fullscreen and layout OK
+Campus dock, original frame 0 and button return OK
+Route pair12 1920 目标	往返 ms	斜距 m	误差 m
+单峰	669.33	502
+Route conv 3420 关闭
+实验目录
+卷积演示
+投影
+目标 A　350.0 m
+目标
+Route delay 4140 ● A	466.67	350.00	0.00
+Route return 4620 ● B	960.00	720.00	0.00
+Route gates 5280 关闭
+脉宽与筛峰
+退出投影
+只缩短脉冲，能分开两个峰吗？
+500
+Route quad 5940 9.84 ms
+Route pair4 16500 目标	往返 ms	斜距 m	误差 m
+● A	666.67	50
+Route phase 8160 关闭
+相位干涉
+退出投影
+两路回波相加，能量怎样变化？
+A 在
+Route polarity 9060 关闭
+相位干涉
+退出投影
+固定两个目标，只反转 B 的极性
+50
+Route phaseGrid 9900 关闭
+实验目录
+距离分辨力
+投影
+返回单项实验
+导出
+相位反
+Route dual 10620 关闭
+实验目录
+卷积定理
+投影
+对照实验　·　补零不足
+导出
+Route padding 11520 关闭
+实验目录
+卷积定理
+投影
+返回单项实验
+导出
+线性卷积
+Route aliasing 11940 关闭
+实验目录
+卷积定理
+投影
+返回单项实验
+导出
+折回误报
+Route seam 12780 8192
+Route holdout 13620 关闭
+同一批船噪
+能量与门限分开比较
+返回留出验证
+导出交叉复
+Route noaa 14880 实测数据验证
+关闭　×
+NOAA　实测回波 DeepShip　船
+Route scatter 15660 强峰变化
+D / R transfer 7020 OK
+D / R cross 9300 OK
+D / R split 12420 OK
+D / R transfer 6360 OK
+D / R split 13260 OK
+PASS GitHub name, resume at 9522, play, missing file fallback
+18 routes, predictions, 5 comparison jumps, timeline recovery and offline mode passed
+
+【movie-test.cjs】
+take 0 [
+  '3 峰　命中 0 / 2　误报 3　｜　497、502、507 m',
+  '1 峰　命中 0 / 2　误报 1　｜　502 m',
+  '5 峰　命中 2 / 2　误报 3　｜　497、499.5、502、504.5、507 m'
+]
+take 1 [
+  '交叉项 × 10³　-0.25639　能量比 0.7544　两路能量之和保持不变',
+  '交叉项 × 10³　0.25639　能量比 1.2456　两路能量之和保持不变',
+  '交叉项 × 10³　-0.25639　能量比 0.7544　两路能量之和保持不变'
+]
+take 2 [
+  '读数 500 / 510 m　越界 38 点　最大波形差 0.23190',
+  '读数 500 / 510 m　越界 2 点　最大波形差 ＜10⁻¹⁰',
+  '读数 500 / 510 m　越界 0 点　最大波形差 ＜10⁻¹⁰'
+]
+PASS · paired film clips, task values and timestamps, first-attempt transfer, anonymous logs and local aggregation. Interface checks only.
+
+【teaching-test.cjs】
+PASS · 12/4/12 ms, 9 paired questions, 2 arms, anonymous export, dropout, deduplication, bad score and inconsistent rows. Automated interface checks only.

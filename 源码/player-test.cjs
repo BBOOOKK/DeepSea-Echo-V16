@@ -174,6 +174,33 @@ const entry=url.pathToFileURL(file).href;
  await p.goto(entry+'#at-1234');await p.reload();await settled(1234);
  await click('#desk');await p.waitForSelector('#station',{state:'attached'});
  assert.equal(await p.locator('#resumeLecture').count(),0);assert.deepEqual(err,[]);
+ // Work in an isolated temporary directory. The user's film is never renamed.
+ if(!preview){
+   const tmp=fs.mkdtempSync(path.join(output,'release-name-'));
+   const local=path.join(tmp,path.basename(file)),other=path.join(tmp,'-V16.0-.-2K60.mp4');
+   try{
+     fs.copyFileSync(file,local);
+     const alt=path.join(target,path.basename(other));
+     const full=path.join(target,'深海回响-V16.0-五分钟宣传片-2K60.mp4');
+     fs.linkSync(fs.existsSync(full)?full:alt,other);
+     const testPage=await ctx.newPage();
+     await testPage.goto(url.pathToFileURL(local).href+'#at-9522');
+     await testPage.waitForFunction(()=>v.duration===300&&v.paused&&!v.seeking&&frameNo()===9522);
+     assert(await testPage.locator('#missing').isHidden());
+     await testPage.keyboard.press('Space');
+     await testPage.waitForFunction(()=>!v.paused&&v.currentTime>158.8);
+     await testPage.goto('about:blank');
+     fs.unlinkSync(other);
+     await testPage.goto(url.pathToFileURL(local).href+'#show');
+     await testPage.waitForSelector('#missing',{state:'visible'});
+     await testPage.close();
+     console.log('PASS GitHub name, resume at 9522, play, missing file fallback')
+   }finally{
+     for(const tmpFile of [other,local])if(fs.existsSync(tmpFile))fs.unlinkSync(tmpFile);
+     fs.rmdirSync(tmp)
+   }
+ }
+ assert.deepEqual(err,[]);
  console.log('18 routes, predictions, 5 comparison jumps, timeline recovery and offline mode passed')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

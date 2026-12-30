@@ -6,6 +6,7 @@ os.chdir(Path(__file__).parent)
 seconds=300
 Path('qa').mkdir(exist_ok=True)
 p=Path('../深海回响-V16.0-五分钟宣传片-2K60.mp4')
+if not p.exists():p=Path('../-V16.0-.-2K60.mp4')
 c=av.open(str(p)); st=c.streams.video[0]
 assert len(c.streams.audio)==1 and st.cctx.width==2560 and st.cctx.height==1440
 assert st.average_rate==60 and st.frames==seconds*60

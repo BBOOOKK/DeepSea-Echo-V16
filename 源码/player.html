@@ -105,7 +105,7 @@ header b{font-size:21px;letter-spacing:.09em}
 <div id="stage">
  <video id="film" playsinline preload="metadata" poster="PLACEHOLDER_POSTER" src="./深海回响-V16.0-五分钟宣传片-2K60.mp4"></video>
  <button id="cover" aria-label="播放深海回响"><small>从 304303 到东方红3</small><strong>深海回响</strong><span><i><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></i>放映全片　05:00</span></button>
- <p id="missing" role="alert" hidden>无法打开影片。请先完整解压交接包，将五分钟宣传片 MP4 与本页放在同一文件夹中。<br><a href="PLACEHOLDER_DESK">打开离线实验台 ↗</a></p>
+ <p id="missing" role="alert" hidden>找不到可播放的影片。请将 v16.0 的 MP4 放在本页所在目录并刷新。支持原中文名或 GitHub 下载名 -V16.0-.-2K60.mp4。<br><a href="PLACEHOLDER_DESK">打开离线实验台 ↗</a></p>
  
  </div><div id="atPause" hidden role="group" aria-label="暂停实验">
   <small id="reading"></small>
@@ -247,7 +247,7 @@ function state(){
 function start(){
  if(waiting)return jump(selected+1,true);
  if(v.ended||v.currentTime>=len-.001)v.currentTime=0;
- started=true;state();v.play().catch(e=>{if(e.name==='NotAllowedError'){started=false;state()}else if(e.name!=='AbortError')$('missing').hidden=true})
+ started=true;state();v.play().catch(e=>{if(e.name==='NotAllowedError'){started=false;state()}else if(v.error&&triedRelease)$('missing').hidden=false})
 }
 function toggle(){if(v.paused)start();else v.pause()}
 function sync(){
@@ -338,8 +338,20 @@ v.onplay=()=>{started=true;state();sync()};
 v.onpause=()=>{state();$('practice').href=url(shots[find(v.currentTime)].route)};
 v.onended=()=>{if($('behavior').value==='loop')jump(selected,true);else state()};
 v.onseeked=()=>{mark(find(v.currentTime));if(v.paused)sync()};
-v.onerror=()=>{$('missing').hidden=false};
-if(v.error)$('missing').hidden=false;
+// GitHub normalizes non-ASCII characters in release asset names.
+// Only try the local alternate before any metadata has loaded.
+let triedRelease=false,opened=false;
+v.addEventListener('loadedmetadata',()=>{opened=true;$('missing').hidden=true});
+function retryLocalRelease(){
+ if(!v.error)return;
+ if(triedRelease||opened){$('missing').hidden=false;return}
+ triedRelease=true;
+ const playAfterLoad=started&&!location.hash.startsWith('#at-');
+ v.src='./-V16.0-.-2K60.mp4';
+ if(playAfterLoad)v.addEventListener('loadedmetadata',()=>{if(started&&v.paused)start()},{once:true});
+}
+v.onerror=retryLocalRelease;
+if(v.error)retryLocalRelease();
 document.addEventListener('pointermove',wake);document.addEventListener('fullscreenchange',wake);
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.target.matches('select')||e.target===$('seek')&&e.code.startsWith('Arrow'))return;

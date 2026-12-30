@@ -1,0 +1,222 @@
+[
+  {
+    "file": "深海回响-V16.0-2K离线演示.html",
+    "sha256": "e586c2dda3d8c3df9b55523d5bd53217d74d3d88e40677a9db22fdae816cf595"
+  },
+  {
+    "file": "深海回响-V16.0-课堂播放.html",
+    "sha256": "a12866b7f5d84de084cafa647d4a60d406a1778e49a86beedef911aaccda348f"
+  },
+  {
+    "file": "深海回响-V16.0-中文字幕.srt",
+    "sha256": "ac0d1708779050f249e39b5d79940677393ad9d5435c02dc50a4ea71af6c4dca"
+  },
+  {
+    "file": "成果展板.pdf",
+    "sha256": "573b0da0dfcace78b7ae3bde16369c688f1192c076cfe26b075d8290e6f96c12"
+  },
+  {
+    "file": "实验记录/DeepShip.csv",
+    "sha256": "955a78e50b3a8ce8837a0c9bca5710fc36c2fdd550b5f93ae3dce17a37309e6a"
+  },
+  {
+    "file": "实验记录/SH2106.csv",
+    "sha256": "4cde3647310be82b7506fe07ce74f521b6d4363c33f4d78f77c63c3428556109"
+  },
+  {
+    "file": "实验记录/交叉项逐点累计.csv",
+    "sha256": "7ab83b667c2d92853565a8ea5c14d943754bb7127677eee2e41ca3afa07256a0"
+  },
+  {
+    "file": "实验记录/分辨力容差对照.csv",
+    "sha256": "2e2c6da0cfd62f63605daa810f2dc3da4098cb02f64875e2e51b06c76e56da5a"
+  },
+  {
+    "file": "实验记录/包络与权重.csv",
+    "sha256": "e29756586c2d4fe0e389443507476146d7f8ed10e482a4eb41fa4d6b6e743c5f"
+  },
+  {
+    "file": "实验记录/卷积定理.csv",
+    "sha256": "574bf20b906eb96cf411e5ab62dc69ddaab21af9e4ca7edbf47f5e41f6bea4c8"
+  },
+  {
+    "file": "实验记录/双路与船噪开关.csv",
+    "sha256": "6f3391f1b8f81e7ca36f40dde6e0bec892f4d1ad1e31beb52904ef14e7cad7a3"
+  },
+  {
+    "file": "实验记录/同相反相分辨力对照.csv",
+    "sha256": "6fd2d7dbfa46eac64f4a82fc2ec4e679bd73097c0a48a033acf6203a8d6376cb"
+  },
+  {
+    "file": "实验记录/四组筛峰对照.csv",
+    "sha256": "9b5f8c205930a37cd787c19bb7737ff0b31c64cf428ff2144e95e12e9279ced4"
+  },
+  {
+    "file": "实验记录/固定斜距相位对照.csv",
+    "sha256": "1d7a7b51e3da974b80236c4977358a1762dcb94b48b2b0f42df2f2f4741a6d33"
+  },
+  {
+    "file": "实验记录/容差区间与严格峰距.csv",
+    "sha256": "652a4de8200388af96d79c126693423e682230ec5786f81d5f2ff54c5a234b90"
+  },
+  {
+    "file": "实验记录/容差边界复核.csv",
+    "sha256": "92575c471f3f8ffedcfaf41976ded20b50f347cd28ec6c1dceac0a34e96d26fe"
+  },
+  {
+    "file": "实验记录/峰距与初相联合扫描.csv",
+    "sha256": "a1b41b218a36c249783cfe08c83109b03ac1e5c1f36f6ac940abd6ea690dea8d"
+  },
+  {
+    "file": "实验记录/峰距采样边界对照.csv",
+    "sha256": "ebb52e79f7feefd3c33b9aa1b8c89382ca166b9384919dd70e2f0f66e3b60153"
+  },
+  {
+    "file": "实验记录/弱目标幅比对照.csv",
+    "sha256": "d59717a9949f1137ba269957306b3f44e622c6749466c83a767ff31d4ddc2ec7"
+  },
+  {
+    "file": "实验记录/录音分组能量与门限.csv",
+    "sha256": "7d5a0c66a2a96554b733940b0ea5a306b3a5a3cf638261ad89c4dbe46ae5a684"
+  },
+  {
+    "file": "实验记录/截尾与折回.csv",
+    "sha256": "8be6873e90d949c97074928434050af6d02a0005729c76b7936aed3e4984eb9c"
+  },
+  {
+    "file": "实验记录/折回误报对照.csv",
+    "sha256": "221d9d9ddaceb6fb9a8d652ec75578156e076633ed25b6160facd11de796aa1a"
+  },
+  {
+    "file": "实验记录/无目标船噪对照.csv",
+    "sha256": "d4d44199adf46db3ac4e7a789a4795cf5ad565d53d0c177bdae1150c95de33f9"
+  },
+  {
+    "file": "实验记录/检测明细.csv",
+    "sha256": "166c237e7f85d4a2a9568d74351e6421cbdcd6ce712ad2078620dff35732e560"
+  },
+  {
+    "file": "实验记录/留出测线.csv",
+    "sha256": "3bd1e51455411301420f4c113d098aadb13c956a070a3ee2963e2b65cba55026"
+  },
+  {
+    "file": "实验记录/留出船噪.csv",
+    "sha256": "da320c3a050c58c3f8fe842f570f8573b1b5c82fb1c34eb95ebf49bd1334935b"
+  },
+  {
+    "file": "实验记录/相位干涉.csv",
+    "sha256": "0fbc35d78062477ac3dead1fed140a95a789b5c6ece5eaf0c9be8c08e148ba66"
+  },
+  {
+    "file": "实验记录/移距与反相.csv",
+    "sha256": "fe27825cbe668bbef6aab0842e27ef321679e37daca3078832dd571ab865bc70"
+  },
+  {
+    "file": "实验记录/筛峰间隔迁移.csv",
+    "sha256": "a15bbc40364271bf1f13c0b6a710617133743245625b692ba6df79970544555e"
+  },
+  {
+    "file": "实验记录/能量比分母对照.csv",
+    "sha256": "23ed39b8ac3adba41670efffb67096e3013081d6a696a58f0687b3b97be1d9f0"
+  },
+  {
+    "file": "实验记录/脉宽与筛峰.csv",
+    "sha256": "128fc9fe15a87f88f2b2bdf2e54f76a0205a64ff49e58d3dc4ef39f34de5e722"
+  },
+  {
+    "file": "实验记录/船噪计分容差对照.csv",
+    "sha256": "d5ace3833d1866be92a269eed60e3c7792486210e473bc75347c13aeccefc62c"
+  },
+  {
+    "file": "实验记录/船噪误报峰位配对.csv",
+    "sha256": "233ea947e90acaa610fe5351234d8d5cd24ad24c753581cb1023e3f4880fce21"
+  },
+  {
+    "file": "实验记录/补零与双门限.csv",
+    "sha256": "f951c202644b1f26990a37e8431b6e787ffe03aaaa8fcbb8ad80d7f73b58ecae"
+  },
+  {
+    "file": "实验记录/补零与测距对照.csv",
+    "sha256": "fc1dba8a58d4e278abf78ae66820b4bb265f8ce42ecc4285680b013ef4758ad2"
+  },
+  {
+    "file": "实验记录/补零初相反例.csv",
+    "sha256": "18c8bb3690d40a873b7825bfb2e7383c32682a7ba856b534436916b41d2d5445"
+  },
+  {
+    "file": "实验记录/补零波形与位置核验.csv",
+    "sha256": "b85ab4d2ab0825f7a52de91fbc82bd930e7a67cd6cc66f2357219844f657c4d5"
+  },
+  {
+    "file": "实验记录/补零长度对照.csv",
+    "sha256": "b65a9b3df7276671b897acd9e26b89a32d9161edb912e94432e27da61ebccee3"
+  },
+  {
+    "file": "实验记录/距离分辨力.csv",
+    "sha256": "86b047ae261f923daa0bb832a0322d5f7462bf3287689ac1fa45b8144ba1c3b8"
+  },
+  {
+    "file": "实验记录/近端假峰逐点定位.csv",
+    "sha256": "ff0bfce81a0c7bdd0191736734f59a142720c17cfde5dbb4ac01d23ec3de8244"
+  },
+  {
+    "file": "实验记录/近邻船噪迁移.csv",
+    "sha256": "62dc3c04fec65567da72d52d136a5597cf50b1a6b3dbb4f433db7c466296e908"
+  },
+  {
+    "file": "实验记录/近邻船噪门限对照.csv",
+    "sha256": "edf0abd083c65d06073b5c501f05501d5a82ebf266323648bc28ba5b4573f726"
+  },
+  {
+    "file": "实验记录/连续相位判决对照.csv",
+    "sha256": "8978a7a78d8b75357a9adfc2e88e8f23d80cdb25aa46e36cba332418e070033c"
+  },
+  {
+    "file": "实验记录/逐点补零复核.csv",
+    "sha256": "0cf88abf6dbfe35a901ff3291badca1cd147c554fa9253e347c47e9a9769543f"
+  },
+  {
+    "file": "实验记录/逐角配对复核.csv",
+    "sha256": "14ac212f7fc98fa4547c935dd674357b0eba193b284b7c6eb154ed1f289cc5d6"
+  },
+  {
+    "file": "实验记录/锁定候选峰.csv",
+    "sha256": "c46a8c564aff3dc11232529f9801268566547e19e0805e77774d3016449550f3"
+  },
+  {
+    "file": "实验记录/零时延端点对照.csv",
+    "sha256": "50a5144dbce6f7a98cccfbfe5b0f46764df0e8e8726207e0a99eb9dccdafe899"
+  },
+  {
+    "file": "深海回响-公开数据/Cargo41.wav",
+    "sha256": "d191464656e6d5f3440c3c8f201d52becdc878c7e67bfbd193a0437b9eb39033"
+  },
+  {
+    "file": "深海回响-公开数据/Passengership16.wav",
+    "sha256": "29fdd0decc8264a601885c260d7e55d675c6485c8094c808bd6240f31bff476e"
+  },
+  {
+    "file": "深海回响-公开数据/Tanker19.wav",
+    "sha256": "a23c11d34e226d5788a240527ed0472c09cb785b5fd7c8844b40b3ada6d67161"
+  },
+  {
+    "file": "深海回响-公开数据/Tug49.wav",
+    "sha256": "b0b061e0f264fcaf261d063f48f169a58ad4f646ad9719c79e2cacffe3476a31"
+  },
+  {
+    "file": "深海回响-公开数据/passenger30.wav",
+    "sha256": "3dc5b6f27a3e015e157538dc1f497e9fa01c168392e5ce6d6680195fb7eef336"
+  },
+  {
+    "file": "深海回响-公开数据/tanker50.wav",
+    "sha256": "24e00e1e46c690e9db6270015bad504006c0cdd006dd66361ca3492702f9c0f2"
+  },
+  {
+    "file": "源码/active.part",
+    "sha256": "575da0fbe24e246a14322b79b02e99dc2c703da963c234d9ec64c7822e0e0821"
+  },
+  {
+    "file": "源码/extended.part",
+    "sha256": "caef7f6b9355eed2d78bba2ec91dfe76b82ef1e28edceb7694a29f5dcc079cef"
+  }
+]

@@ -13093,7 +13093,16 @@ function mountFigures(){
        log15('prediction',codes[0]);log15('reason',codes[1]);unlock()
      }
    }else unlock();
-   v.onerror=fail;if(v.error)fail();
+   // GitHub's release filename is different. Keep the prediction locked
+   // and the same video element so a pending seek still receives metadata.
+   let alternate=false;
+   v.onerror=()=>{
+     if(!valid()||!v.error)return;
+     if(alternate||v.readyState||v.played.length)return fail();
+     alternate=true;
+     v.src=src.slice(0,src.lastIndexOf('/')+1)+'-V16.0-.-2K60.mp4'
+   };
+   if(v.error)v.onerror();
    dlg.addEventListener('close',()=>{if(!dlg.open&&v.isConnected)v.pause()},{once:true});
    function awaitStop(t,done){
      const to=Math.round(t*60);

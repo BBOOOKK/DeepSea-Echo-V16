@@ -1,0 +1,118 @@
+深海回响 V16.0　离线交付验收
+
+放映文件
+播放器 SHA-256　a12866b7f5d84de084cafa647d4a60d406a1778e49a86beedef911aaccda348f
+主网页 SHA-256　e586c2dda3d8c3df9b55523d5bd53217d74d3d88e40677a9db22fdae816cf595
+MP4 SHA-256　cbf7899c2915442833362d79ec8766f726c1c4795455bb9dd28788e0194873dd
+GitHub Release v16.0 的文件名为 -V16.0-.-2K60.mp4。其大小与摘要和本机中文名影片一致。
+两种文件名分开测试，均通过首页播放、章节回跳、两组课堂测评和匿名结果汇总。移除测试副本的影片后，播放器给出缺片提示并保留实验入口。
+
+成片实测
+H.264　2560 × 1440　300.000 s　60 FPS　18000 帧
+AAC　48 kHz 双声道　14400000 个解码采样时刻　环境音效，无配音
+中文楷体，英文与数字 Times New Roman。由同一帧表生成片内字幕和 SRT，逐条核对 45 条。
+顺序解码全部画面，时间戳最大偏差 0.0 s。亮度网格未变化的相邻帧 0 组，片中过暗 0 帧。
+输出 365 张核验帧，人工抽看穿窗、旗阵、回望、过水线、折半、峰值标注、频域重建、两段实操和片尾。
+ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)　WebCodecs prefer-hardware
+LibTV 3D-BOX 提供 19 组相机读数。Blender 提供船模、校区和摄影机轨迹。影片在本机合成，未新增上传或付费生成。
+
+接镜检查
+每隔 9 行、9 列抽样解码亮度，计算相邻帧的平均绝对差。单位为 8 位亮度码值，用于定位复看时刻。
+时刻 s    切点亮度差    前后 0.6 s 最大帧间亮度差
+   6.7        8.888           9.932
+  13.1       13.127          14.628
+  18.1        3.027           5.866
+    32        4.094           5.427
+    41        6.276          11.343
+    49        4.079           4.079
+  83.5        1.275           1.502
+    99        0.320           1.214
+ 110.5        0.433           0.764
+   113        0.293           1.330
+   126        0.809           4.859
+ 158.7        0.717           1.152
+   169        3.940           4.663
+   192        1.107           1.175
+   213        0.238           1.801
+222.55        2.525           2.525
+   227        0.250           1.940
+ 240.4        0.346           0.574
+   248        0.455           0.546
+   275        1.738           1.738
+ 286.3        0.960           3.099
+ 293.4        4.466           4.964
+
+播放与实验跳转
+Chrome 断网测试。播放页逐章跳转和逐帧操作通过。两段实操共 1680 帧，逐帧核对输入映射，再按下列时刻实际操作。
+22 chapter seeks, frame stepping, playback rate, loop, chapter hold, fullscreen and layout OK
+Campus dock, original frame 0 and button return OK
+D / R transfer 7020 OK
+D / R cross 9300 OK
+D / R split 12420 OK
+D / R transfer 6360 OK
+D / R split 13260 OK
+PASS GitHub name, resume at 9522, play, missing file fallback
+18 routes, predictions, 5 comparison jumps, timeline recovery and offline mode passed
+PASS 1680 mappings
+PASS side trips keep primary progress after X Q D
+PASS 8302/16384 display
+PASS 8266 → 8304 → continue 8304 → E 8266, fullscreen + play
+PASS 100 9.84
+PASS 101.32 9.84
+PASS 104.9 8.44
+PASS 107.5 6.57
+PASS 110.8 3.28
+PASS 111.7 3.28
+PASS 215 8192
+PASS 217 8216
+PASS 219 8233
+PASS 221 8266
+PASS 222.55 8302
+PASS 223 8302
+PASS 225 8304
+PASS 141 4.125
+PASS 145 4.25
+PASS 9522 n=82 -0.016467700175325225
+PASS 158.7 载波相位差
+PASS 233 12 ms 基准　自动 → 固定　命中 5 → 45　误报峰 0 → 25　空白峰 0 → 25。选中行的报警中，
+PASS 237 12 ms 基准　自动 → 固定　命中 5 → 45　误报峰 0 → 25　空白峰 0 → 25。选中行的报警中，
+PASS 244 关闭
+PASS width + guard 126 12 3.28
+PASS width + guard 127 4 9.84
+PASS width + guard 131 4 9.84
+PASS width + guard 132 4 3.28
+PASS tail 206 0
+PASS tail 208 1
+PASS tail 210 2
+PASS tail 212 3
+PASS pause shortcut 6450
+PASS pause shortcut 9522
+PASS pause shortcut 13260
+PASS 110 q
+PASS 110 x
+PASS 110 d
+PASS 155 q
+PASS 155 x
+PASS 155 d
+PASS 221 q
+PASS 221 x
+PASS 221 d
+PASS local, same window, keyboard, no offsite loads
+
+网页与教学测评
+两种文件名均在 1920、1366、1024、768、390、320 像素宽度通过首页检查。教学测评的手动组和观察组都完成三段任务，锁定预测、返回、导出、冲突处理及延迟复测通过。
+详细记录见《网页核验.txt》和《实验与教学验收.txt》。教学流程以脚本模拟作答检查，尚无学生样本。
+
+网页实时性能
+Apple M4，断网 Chrome，视口 2560 × 1440。各工况预热 1.9 秒，采样约 5 秒，以下依次为首轮和复测。网络、后台程序、设备及画质会影响实际结果。
+全船 · 2K　2560 × 1440　55.1 / 60 FPS　帧间隔 P95 为 21.8 / 18.9 ms
+水下 · 2K　2560 × 1440　60 / 60 FPS　帧间隔 P95 为 17.5 / 17.5 ms
+全船 · 电影级　2560 × 1440　46.2 / 48 FPS　帧间隔 P95 为 24.6 / 23.8 ms
+全船 · 轻量　1600 × 900　60 / 60 FPS　帧间隔 P95 为 18.1 / 17.8 ms
+东门 · 2K　2560 × 1440　60 / 60 FPS　帧间隔 P95 为 19.3 / 19.4 ms
+以上为实时网页数据。影片编码固定 60 FPS。若投影卡顿，可将三维画质调为轻量。
+在多路三维与渲染任务同时运行时，曾发生浏览器等待超时。分批复测通过。放映时建议结束后台渲染。
+
+实验数据
+独立复算和网页导出均通过。42 张独立表共 147,623 行，另 1 张检测明细由 DeepShip.csv 换列得到。43 个 CSV 与导出及对照文件逐字节核对。
+关键反例和复算依据见《独立复算.txt》《反例复算.txt》《计分与波形复算.txt》《初相与三实验复算.txt》。

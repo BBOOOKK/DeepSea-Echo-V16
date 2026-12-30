@@ -1,0 +1,11 @@
+# Preserve recorded byte streams on both Windows and macOS.
+*.csv -text
+*.js -text
+*.cjs -text
+*.json -text
+*.html -text
+*.srt -text
+*.svg -text
+*.py -text
+*.part binary
+*.blend binary

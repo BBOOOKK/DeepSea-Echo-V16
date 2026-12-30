@@ -31,7 +31,13 @@ const {chromium}=require('playwright-core'),assert=require('assert'),path=requir
   if(['scope','lab','about','help'].includes(id))await click('#more');await click('#'+id);
   await p.waitForSelector('dialog[open]');await p.keyboard.press('Escape');await p.waitForTimeout(150)
  }
- for(let i=1;i<=4;i++){await click('#more');await click('#experiments button:nth-child('+i+')');await p.waitForSelector('dialog[open]');await p.keyboard.press('Escape')}
+ for(let i=1;i<=4;i++){
+  await click('#guide');await click('#nav16');
+  const tab='#ctabs button:nth-child('+i+')';
+  await click(tab);await p.waitForSelector('#catalog16',{state:'hidden'});
+  assert.strictEqual(await p.locator('#subject16').textContent(),await p.locator(tab).textContent());
+  await p.keyboard.press('Escape');await p.waitForSelector('#dlg',{state:'hidden'})
+ }
  await click('#seaTab');for(let i of [2,3,4]){await click('#pickView');await click('.modes button:nth-child('+i+')')}
  await click('#focus');await p.waitForTimeout(3400);assert(await p.evaluate(()=>document.body.classList.contains('still')));await snap('immersive');
  await p.keyboard.press('Escape');assert(await p.evaluate(()=>!document.body.classList.contains('focus')));

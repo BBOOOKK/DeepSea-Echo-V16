@@ -87,6 +87,11 @@ fs.mkdirSync(out,{recursive:true});
    await p.waitForFunction(()=>fixedGate&&frame.hits.length===1);
    await snap('replay');
    await p.waitForFunction(()=>!fixedGate&&frame.hits.length===2);
+   // Verify natural completion and manual stop independently. On a busy
+   // projector the third slot can finish while a screenshot is saved.
+   await p.waitForFunction(()=>$('endSequence').hidden&&paused&&frame.hits.length===2);
+   await click('#more');await click('#bookLog');await click('#sequencePlay');
+   await p.waitForFunction(()=>!$('endSequence').hidden&&config().widthMs===12);
    await click('#endSequence');
    assert(await p.evaluate(()=>$('endSequence').hidden&&paused));
    await click('#sampleInfo');await p.waitForSelector('#quadPanel');await snap('step4');await p.keyboard.press('Escape');

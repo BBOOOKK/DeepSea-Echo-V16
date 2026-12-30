@@ -19,7 +19,7 @@ for(const s of shots){
 }
 if(!preview)for(const film of ['五分钟宣传片']){
  const filename='深海回响-V16.0-'+film+'-2K60.mp4';
- if(!fs.existsSync(path.join(dir,filename)))throw Error('缺少课堂视频 '+filename)
+ if(![filename,"-V16.0-.-2K60.mp4"].some(n=>fs.existsSync(path.join(dir,n))))throw Error('缺少课堂视频 '+filename)
 }
 if(frames!==total)throw Error('主片时长与章节总长度不一致');
 // Store values, never CSS pixel coordinates. The display takes the most recent
@@ -36,7 +36,7 @@ const takes=inputs.map(({sel,t,state})=>{
  if(!preview&&(!Number.isFinite(value)||!shots.some(s=>s.route===live&&s.start<=frame&&frame<s.start+s.len)))throw Error('实操读数或章节错位 '+t+' '+sel);
  return [frame,view,value,wall]
 });
-if(!preview&&![3.28,9.84,8216,8233,8266,8304].every(n=>takes.some(a=>a[2]===n)))throw Error('缺少实操读数');
+if(!preview&&![3.28,9.84,8216,8233,8266,8302,8304].every(n=>takes.some(a=>a[2]===n)))throw Error('缺少实操读数');
 const page=fs.readFileSync(path.join(__dirname,'player.html'),'utf8')
  .replaceAll('PLACEHOLDER_DESK',desk)
  .replace('PLACEHOLDER_POSTER','data:image/jpeg;base64,'+poster)

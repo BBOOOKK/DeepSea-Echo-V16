@@ -49,7 +49,7 @@ try{
     await p.waitForTimeout(400);
     if(await film.locator('#cover').isVisible())await film.locator('#cover').click();
     await p.frames().find(f=>f.url().endsWith('#show')).waitForFunction(()=>v.currentTime>.2,null,{timeout:45000});
-    const meta=await film.locator('#film').evaluate(v=>[v.videoWidth,v.videoHeight,!v.muted,v.volume>0,decodeURI(v.src).endsWith('深海回响-V16.0-五分钟宣传片-2K60.mp4'),v.duration]);
+    const meta=await film.locator('#film').evaluate(v=>[v.videoWidth,v.videoHeight,!v.muted,v.volume>0,['深海回响-V16.0-五分钟宣传片-2K60.mp4','-V16.0-.-2K60.mp4'].some(name=>decodeURI(v.src).endsWith('/'+name)),v.duration]);
     assert.deepEqual(meta,[2560,1440,true,true,true,300]);console.log('Media',meta);
     await p.mouse.move(0,0);await p.waitForTimeout(2050);await shot('movie');
     await film.locator('#film').click();await film.locator('#backTrip').click();await p.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector('#launch iframe').parentElement.offsetWidth)

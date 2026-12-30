@@ -256,6 +256,15 @@ function westCoastCampus(T,world){
        env=mix(env,vec3(.064,.105,.077),clamp(canopy,0.,.64));
        float shade=.83+.17*smoothstep(.07,.22,vMapUv.y);
        outgoingLight=mix(outgoingLight,env,.246+.437*rim)*(.781+.219*rebate-.263*shadeBand)*shade;
+       // Glazing faces the street. The horizon stays fixed in world space
+       // as the camera travels from the stone inscription to the ocean.
+       float bay=floor(vMapUv.x*10.);
+       float light=.5+.5*sin(15.817*bay);
+       float obstruction=smoothstep(.012,.027,abs(reflected.y-.028*light));
+       float caustic=pow(.5+.5*cos(77.*reflected.x+13.*reflected.y),4.);
+       float shade18=1.-smoothstep(.27,.41,abs(vMapUv.y-.27));
+       outgoingLight+=vec3(.077,.127,.156)*(1.-obstruction)*(.62+.38*caustic)*rebate;
+       outgoingLight*=1.-.15*shade18*(.42+.52*light);
        float strip=abs(fract(vMapUv.x*10.)-.5);
        outgoingLight+=vec3(.24,.176,.119)*(.042+.053*sin(floor(vMapUv.x*10.)*31.))*(1.-smoothstep(.28,.39,strip))*(1.-smoothstep(.02,.047,abs(vMapUv.y-.702)));
        #include <opaque_fragment>
@@ -485,6 +494,12 @@ function westCoastCampus(T,world){
        vec3 viewDir=normalize(vViewPosition);
        vec3 warp=dFdx(vViewPosition)*dFdy(vMapUv.y)-dFdy(vViewPosition)*dFdx(vMapUv.y);
        warp/=max(.0000001,length(warp));
+       // Fold ridges with the warp in the light cast a soft penumbra
+       // across the adjacent panel, without changing the flag artwork.
+       vec3 warpSlope=normalize(warp+vec3(.00001));
+       float shadow18=clamp(dot(warpSlope,normal)*2.,-.33,.33);
+       float furrow18=1.-smoothstep(.0,.69,abs(dot(viewDir,normal)));
+       outgoingLight*=1.-(.15*furrow18+.12*abs(shadow18))*(1.-.48*transmitted)*(1.-.41*fold);
        float nap=pow(max(0.,1.-abs(dot(warp,viewDir))),5.);
        outgoingLight+=vec3(.033,.029,.023)*(transmitted*rim*rim+.43*nap*rim)*(1.-fold);
        outgoingLight*=1.-.069*curvature*(1.-abs(dot(warp,viewDir)))*(.43+.57*rim);
@@ -679,6 +694,14 @@ function westCoastCampus(T,world){
        #include <color_fragment>
        vec2 street=(vMapUv/vec2(130.,2.)-.5)*vec2(1440.,19.);
        float across=abs(street.y);
+       // Drain water pools against the kerb. Vary breaks over tens of
+       // metres so the two edges do not repeat the aggregate texture.
+       float side18=sign(street.y);
+       float drain18=sin(.517*street.x+1.72*side18)+.36*sin(2.1*street.x-1.823*across);
+       float kerb18=smoothstep(8.87,9.48,across-.096*drain18);
+       float grime18=smoothstep(.14,.81,.54+drain18*.33);
+       diffuseColor.rgb*=1.-kerb18*(.31+.24*grime18);
+       diffuseColor.rgb+=vec3(.011,.015,.017)*kerb18*(1.-grime18);
        float runoff=smoothstep(7.73,9.41,across);
        float path=abs(mod(across-.75,4.375)-2.1875);
        float rubber=exp(-7.85*pow(abs(path-.786),2.));
@@ -693,6 +716,18 @@ function westCoastCampus(T,world){
  // Break up the long straight kerb line with joint covers and stone seams.
  for(let i=-33;i<=33;i++){
     const ax=2.633*i;
+    for(const edge of [15.45,34.55]){
+      const sign=edge<25?1:-1;
+      // Coping blocks have recessed joints and bevels catching the sky.
+      const shade=Math.abs(Math.sin(9.544*ax+edge));
+      box(ax+1.31,.266,edge,2.59,.011,.142,shade<.52?0xadaba6:shade<.71?0xb8b6af:0xc5c2bd);
+      box(ax+1.31,.241,edge+sign*.072,2.59,.022,.015,0xd5d0c4);
+      if(i%4===0){
+        const z=edge+sign*.268;
+        box(ax,.101,z,.794,.013,.361,0x292f31);
+        for(let j=-5;j<=5;j++)box(ax+j*.067,.112,z,.027,.012,.332,0x656864);
+      }
+    }
     for(const zz of [15.45,34.55]){
        box(ax,.261,zz,.031,.006,.141,0x616668);
        if(streetSeed()<.17)box(ax-.219,.266,zz,.282,.006,.122,0xafa79c)
@@ -928,12 +963,22 @@ function westCoastCampus(T,world){
  }
  const botany=rng(304);
  function tree(x,z,k){
+   // Shorter ornamentals frame the planting-bed entrance on both sides.
+   if(Math.abs(x)<11&&z>-33)k*=.605;
+   if(Math.abs(x)<11&&z<=-33&&z>-40)k*=.87;
    pole(x,k*.247,z,k*.016,k*.494,0x564739);
    const floor=Math.abs(x)>18&&Math.abs(x)<56&&z<-17&&z>-80?.282:.192;
    stamp(shade,x,floor,z,k*1.42,1,k*1.46,0xffffff);
    if(Math.abs(x)>55||z< -74)stamp(shade,x-.36*k,floor,z-.35*k,k*1.44,1,k*1.84,0xffffff,.78);
    for(let j of [-1,1])stamp(cyl,x+j*.058*k,.402*k,z,.009*k,.287*k,.011*k,0x564739,0,-j*.49)
 
+   // A broken canopy shadow comes from the crown rather than a single disc.
+   // A second contact lobe stays at the trunk when the wind moves the leaves.
+   if(Math.abs(x)<90&&z>-73){
+      const q=.195*Math.sin(x*2.33+z);
+      stamp(shade,x-.18*k,floor+.0008,z-k*(.31+q),k*.99,1,k*1.28,0xffffff,.48+q);
+      stamp(shade,x-.32*k,floor+.0016,z-k*.19,k*.84,1,k*.76,0xffffff,.9-q)
+   }
    const near=Math.abs(x)<108&&z>-104,count=near?3:2;
    const conifer=(Math.abs(x)===10?Math.abs(z+30)%14===0:random()<.24);
    const angle=random()*.66+.19;

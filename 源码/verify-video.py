@@ -5,8 +5,8 @@ from fractions import Fraction
 os.chdir(Path(__file__).parent)
 seconds=300
 Path('qa').mkdir(exist_ok=True)
-p=Path('../深海回响-V17.0-五分钟宣传片-2K60.mp4')
-if not p.exists():p=Path('../-V17.0-.-2K60.mp4')
+p=Path('../深海回响-V18.0-五分钟宣传片-2K60.mp4')
+if not p.exists():p=Path('../-V18.0-.-2K60.mp4')
 c=av.open(str(p)); st=c.streams.video[0]
 assert len(c.streams.audio)==1 and st.cctx.width==2560 and st.cctx.height==1440
 assert st.average_rate==60 and st.frames==seconds*60
@@ -26,6 +26,7 @@ sample_times.extend([4.9,13.65,15.8,31.98,32.02,36.95,37.5,40.98,41.08,43.1,44.9
 sample_times.extend([25.7,26.55,40.88,41.18,41.35,98.5,98.9,99,99.5,110.49,110.54,110.83,111.7,112.7,113,113.05,113.52,158.7,212.52,212.92,213,213.46,224.2,226.41,226.98,227,227.04,227.55,285,287.2,288,289,291,296])
 sample_times.extend([40.74,41.18,61.37,64,70.5,74.4,80.4,81.1,82,83.25,83.5,83.8,84,85.5,101.32,115.6,122.9,124.42,158.7,161.48,168.5,169,169.4,170,171.5,173.1,173.7,184.39,187.87,194.1,215.22,221.19,222.65,223.23,224.85,237.5,241.0,253.02,272,286.55,292.22,294.68,296.3,298.44])
 sample_times.extend([123.98,124,125.95,126.48,126.50,126.6,131.18,131.2,171.8,175.8,223.44,223.45,224.7,224.8,235.9,270,272,275,278,281,283.5,285.1,286,286.5,287,287.45,288,289.5,290.7,293.18,293.20,295.58,295.6,297.4])
+sample_times.extend([52.1,53.9,54.7,56.53,57.8,58.99,59.7,97.98,98,98.07,113.94,114,118.98,119,119.6,121.49,121.50,122.46,159.85,166,172.7,174.1,190.7,210.98,211,211.13,213.3,215.5,218,221.25,222.9,224.88,224.9,226.28,226.3,227.97,228,228.3,235.5,240,240.5,242,245.5,256.9,260,262,266,268,286.98,287.02])
 sample_times=list(dict.fromkeys(round(x*60)/60 for x in sample_times))
 samples={round(t*60):i for i,t in enumerate(sample_times)}
 assert len(samples)==len(sample_times)
@@ -56,7 +57,7 @@ for i,f in enumerate(c.decode(video=0)):
 assert dur==seconds*60
 caps=[]
 if dur==18000:
-    caps=Path('../深海回响-V17.0-中文字幕.srt').read_text(encoding='utf-8-sig').strip().split('\n\n')
+    caps=Path('../深海回响-V18.0-中文字幕.srt').read_text(encoding='utf-8-sig').strip().split('\n\n')
     def stamp(s):
         h,m,r,ms=map(int,re.split('[:,]',s));return h*3600+m*60+r+ms/1000
     assert len(caps)==len(json.loads(subprocess.check_output(['node','-e','console.log(JSON.stringify(require("./timeline.cjs").cues))'])))

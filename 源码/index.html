@@ -1,8 +1,9 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>深海回响——基于信号时延与卷积的水下目标探测仿真系统 V17.0</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>深海回响——基于信号时延与卷积的水下目标探测仿真系统 V18.0</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#071321;color:#eff7ff;font:14px "Microsoft YaHei",sans-serif;--c:#58e8dd;--mut:#97adc3;--line:#24394f}main{width:min(1550px,96%);margin:auto;padding-bottom:20px}header,section,.bar,nav,label{display:flex;align-items:center}header{height:78px;gap:14px}h1{font-size:23px;letter-spacing:3px;margin:0}small,span,p{color:var(--mut)}small{font-size:12px}nav{margin-left:auto;gap:10px}button,select{color:#dbeafa;background:#14283d;border:1px solid #30485f;border-radius:8px;padding:9px 15px;font:inherit;cursor:pointer}button:hover,select:hover{border-color:var(--c)}.on,.go{color:#06212c;background:var(--c);border-color:transparent;font-weight:bold}article{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}section{background:#0d1d30;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:block;min-width:0}.bar{justify-content:space-between;padding:0 20px;height:54px;border-bottom:1px solid var(--line)}h2{font-size:16px;margin:0}h2:before{content:'';display:inline-block;width:4px;height:15px;background:var(--c);vertical-align:-2px;margin-right:10px;border-radius:3px}.bar button{padding:5px 10px;font-size:13px}.view{height:clamp(350px,44vh,560px);position:relative}canvas{display:block;width:100%;height:100%}#sea{touch-action:none}.hud{position:absolute;left:18px;bottom:15px;right:18px;display:flex;align-items:center;gap:12px;pointer-events:none}.hud button{pointer-events:auto;background:#081b2bd9}.hud b{margin-left:auto;font:14px Consolas;color:#bbf6ff}#settings{padding:12px 20px}label{justify-content:space-between;margin-top:11px}output,strong{color:var(--c);font:bold 16px Consolas}input{width:100%;margin:10px 0 5px;accent-color:var(--c);cursor:pointer;height:6px}#params{display:flex;align-items:stretch;flex-direction:column}#settings{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}select{width:100%;margin-bottom:5px}.actions{display:flex;gap:9px;padding:8px 20px 18px}.go{flex:1}#wave{height:clamp(210px,25vh,320px)}.read{padding:14px 20px}table{border-collapse:collapse;text-align:right;width:100%;font:14px Consolas}th,td{padding:9px 0;border-bottom:1px solid var(--line)}th{font:12px 'Microsoft YaHei';color:var(--mut)}td:first-child,th:first-child{text-align:left}p{line-height:1.75;margin:10px 0;font-size:13px}dialog{background:#102339;border:1px solid #395369;border-radius:16px;color:white;width:min(680px,95%);padding:26px}dialog::backdrop{background:#020812bc}dialog p{font-size:15px;color:#bfd2e4}dialog button{float:right}footer{margin:12px 2px;color:#819ab1;font-size:12px}#status{color:var(--c)}@media(max-width:940px){article{grid-template-columns:100%}header{flex-wrap:wrap;height:auto;padding:15px 0}header span,nav small,.bar small{display:none}nav{gap:5px}button{padding:8px}#settings{gap:7px}.bar{padding:0 12px}.view{height:345px}}
 </style><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="interface.css"><link rel="stylesheet" href="instrument.css"><link rel="stylesheet" href="compact.css"><link rel="stylesheet" href="finishing.css"><link rel="stylesheet" href="polish.css"><link rel="stylesheet" href="experiments.css"><link rel="stylesheet" href="desk.css"><link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="launch.css">
 <style>
+#dlg.course>button{position:relative;z-index:2}
 #coastViews{position:absolute;left:12px;top:10px;z-index:2;display:flex;gap:3px;padding:3px;background:#051827d9;border:1px solid #cbf0ee55;border-radius:4px;transition:opacity .25s}
 #coastViews button{font-size:clamp(15px,1.1vw,22px);padding:6px 10px;color:#b3f1ec;border:0;border-radius:2px;background:none;white-space:nowrap}
 #coastViews button:hover,#coastViews button[aria-pressed=true]{background:#b6efe3;color:#063945}
@@ -28,7 +29,7 @@ body.onCampus:not(.focus) #coastViews{top:auto;bottom:9px}
 <header>
  <div class="brand">
   <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M5 21a19.5 19.5 0 1 1 2.2 13M10 21a14.2 14.2 0 1 1 3.1 13M15 21a9.3 9.3 0 1 1 5.9 12"/><path d="M2 27h10l3-3 2 6 4-9 3 4"/></g><circle cx="25" cy="25" r="2.7" fill="currentColor"/></svg>
-  <div><h1>深海回响 <sup>V17.0</sup></h1><span>基于信号时延与卷积的水下目标探测仿真系统</span></div>
+  <div><h1>深海回响 <sup>V18.0</sup></h1><span>基于信号时延与卷积的水下目标探测仿真系统</span></div>
  </div>
 <div id="viewTabs" role="group" aria-label="主视图">
   <button id="seaTab" aria-pressed="true" data-icon="water">海域</button>
@@ -260,11 +261,29 @@ function useSection(){
  $('gpu').title='已启用二维剖面，测距、信号实验室和数据验证均可使用。恢复图形加速后刷新页面可重新尝试三维模式。';
  rev++
 }
-try{ocean=ocean3D()}catch(err){console.warn('已切换到二维剖面',err);useSection()}
+// In the player a modal obscures the ocean. Build the real scene only
+// when the modal closes, without occupying a GPU context during pre-roll.
+function loadOcean18(){
+ try{ocean=ocean3D()}catch(err){console.warn('已切换到二维剖面',err);useSection()}
+}
+if(parent!==window&&new URLSearchParams(location.search).has('lesson')&&
+   !['#campus','#intro','#delay','#return','#pair4','#pair12','#pulse'].includes(location.hash)){
+ // Persist quality and sea-state choices while the canvas is covered.
+ const deferred={quality(i){this.level=i},sea(i){this.state=i},resetCam(){},paint:ready18,pace(){}};
+ ocean=deferred;
+ function ready18(){
+   if(!deferred.booted||ocean!==deferred||document.querySelector('dialog[open]'))return;
+   document.removeEventListener('close',ready18,true);
+   loadOcean18();
+   if(ocean){ocean.quality(deferred.level);ocean.sea(deferred.state);rev++}
+ }
+ document.addEventListener('close',ready18,true);
+ window.addEventListener('DOMContentLoaded',()=>{deferred.booted=true;requestAnimationFrame(ready18)},{once:true})
+}else loadOcean18()
 $('gl').addEventListener('webglcontextlost',useSection);
 modes.forEach((b,j)=>b.onclick=()=>view(j));$('home').onclick=()=>{ocean?.resetCam();rev++};
 $('basin').onclick=()=>{ocean?.basin();rev++};
-function tick(now){if($('launch')?.open||$('dlg').open||$('snapshots').open||$('verify4')?.open||$('figures')?.open||document.hidden){then=now;requestAnimationFrame(tick);return}if(!paused)clock=(clock+Math.max(0,Math.min(100,now-then))*rate/1000)%1.5;if(!paused)anim+=Math.max(0,Math.min(100,now-then))/1000;then=now;
+function tick(now){if(document.readyState==='loading'||$('launch')?.open||$('dlg').open||$('snapshots').open||$('verify4')?.open||$('figures')?.open||document.hidden){then=now;requestAnimationFrame(tick);return}if(!paused)clock=(clock+Math.max(0,Math.min(100,now-then))*rate/1000)%1.5;if(!paused)anim+=Math.max(0,Math.min(100,now-then))/1000;then=now;
 if(film>=0)sequence(now);
 let key=[rev,cameraView,clock,anim,seaEl.clientWidth,seaEl.clientHeight].join('/');
 if(key===lastScene||$('dlg').open){requestAnimationFrame(tick);return}lastScene=key;

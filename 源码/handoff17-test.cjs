@@ -5,7 +5,7 @@ const path=require('path'),fs=require('fs'),assert=require('assert/strict');
 (async()=>{
  const root=path.resolve(process.argv[2]||'..'),dir=path.resolve(process.argv[3]||'qa/handoff17');
  fs.mkdirSync(dir,{recursive:true});
- const entry=pathToFileURL(path.join(root,'深海回响-V17.0-课堂播放.html')).href;
+ const entry=pathToFileURL(path.join(root,'深海回响-V18.0-课堂播放.html')).href;
  const b=await chromium.launch({channel:process.env.ECHO_BROWSER||(process.platform==='win32'?'msedge':'chrome'),headless:true});
  try{
   const ctx=await b.newContext({viewport:{width:1366,height:768},offline:true}),errors=[];
@@ -58,14 +58,14 @@ const path=require('path'),fs=require('fs'),assert=require('assert/strict');
     await back(f);console.log('PASS',f,'准备含定位',startup,'ms，按 E 至页面读数就绪',elapsed,'ms')
   }
   console.log('1366 × 768，Chrome 断网，预载后 E 至读数状态更新，中位',ms.sort((a,b)=>a-b)[4],'ms，范围',ms[0],ms[8]);
-  for(const [f,w,g] of [[7439,12,3.28],[7440,12,9.84],[7560,12,9.84],[7589,12,9.84],[7590,4,9.84],[7871,4,9.84],[7872,4,3.28],[17400,12,9.84],[17592,4,9.84],[17736,4,3.28]]){
+  for(const [f,w,g] of [[7439,12,4],[7440,12,9.84],[7560,12,9.84],[7589,12,9.84],[7590,4,9.84],[7871,4,9.84],[7872,4,3.28],[17400,12,9.84],[17592,4,9.84],[17736,4,3.28]]){
     const a=await p.evaluate(f=>take14(f),f);
-    assert.equal(a.text.startsWith(w+' ms · 间隔 '+g+' ms'),true,JSON.stringify([a,f]))
+    assert.equal(a.text.startsWith(w+' ms · 间隔 '+g.toFixed(2)+' ms'),true,JSON.stringify([a,f]))
   }
-  for(const [f,sel,val] of [[7260,'#challenge16','true'],[7560,'#gateWidth','12'],[7590,'#gateWidth','4'],[7872,'#gateLimit','3.28'],[13406,'#phase16','false'],[13407,'#phase16','true'],[13488,'#phase16','true']]){
+  for(const [f,sel,val] of [[7260,'#qSlider','3.99'],[7290,'#qSlider','4'],[7560,'#gateWidth','12'],[7590,'#gateWidth','4'],[7872,'#gateLimit','3.28'],[13373,'#phase16','false'],[13374,'#phase16','true'],[13494,'#rsPad','8303'],[13578,'#rsPad','8304']]){
     await seek(f,false);const {lab}=await enter(),target=lab.locator(sel);
     const value=sel==='#challenge16'?await target.getAttribute('aria-expanded'):sel==='#phase16'?await target.getAttribute('aria-pressed'):await target.inputValue();
-    assert.equal(value,val,'frame '+f);if(f===13407)await capture('初相接手17');
+    assert.equal(value,val,'frame '+f);if(f===13374)await capture('初相接手17');
     if(f===7560||f===7590||f===7872){assert.equal(await lab.locator('#gateLimit').inputValue(),f===7872?'3.28':'9.84');await capture('控制变量'+f)}
     await back(f);console.log('PASS',f,sel,val)
   }

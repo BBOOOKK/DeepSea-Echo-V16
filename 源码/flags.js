@@ -127,7 +127,10 @@ const OUCFlags=(()=>{
        // The gust arrives at the upwind pole first. A heavier stitched hem
        // shares neighbour tension but responds more slowly than a free yarn.
        const airLag=.19*side+.127*u+(ship?0:.065*u*u+.043*side*(1.-v)), hem=(i===N||j===0||j===M)?1:0;
-       const r=5*(a-airLag)-9.7*u+side*.62-.74*v;
+       // Phase delay of a short oblique ripple travelling to the fly.
+       // Keep the flagpole edge fixed and the vessel on its own airspeed.
+       const lag18=ship?0:.16*u*u*Math.sin(3*a-.47*v+.35*side)+.056*u*(1.-v);
+       const r=5*(a-airLag-lag18)-9.7*u+side*.62-.74*v;
        // Gravity, aerodynamic drag and a travelling cross-stream pressure.
        const q=Math.sin(r)+.55*Math.sin(7*a-16*u+v*3+side*.5)+.18*Math.sin(12*a-v*4-21*u)
               // A shorter ripple travels toward the lower free corner after

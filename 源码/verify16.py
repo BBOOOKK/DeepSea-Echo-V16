@@ -1,4 +1,4 @@
-"""V17.0. Check each new table and compare theoretical claims to observations."""
+"""V18.0. Check each new table and compare theoretical claims to observations."""
 from pathlib import Path
 import argparse
 import csv

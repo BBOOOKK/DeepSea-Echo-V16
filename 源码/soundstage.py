@@ -66,11 +66,12 @@ def sec(t):
     raise ValueError(t)
 for a in [48.09,55.5,65.2,81.3,90.7,100.4,113.45,129.5,134.7,141.2,148.45,158.12,168.17,179.81,187.11,195.42,205.42,213.5,220.4,227.64,283.8]:
     t={129.5:126.5,134.7:131.2}.get(a,sec(a))
-    ping(t,.75 if a<56 else .46,.004 if a in [129.5,134.7,283.8] else .012)
+    width=.004 if a in [129.5,134.7,283.8] else .012
+    ping(t,.75 if a<56 else .46,width)
     if a<56 or a in [100.4,113.45,129.5,134.7,283.8]:
-        ping(t+2*500/1500,.31,pan=-.42);ping(t+2*504/1500,.23,pan=.42)
+        ping(t+2*500/1500,.31,width,pan=-.42);ping(t+2*504/1500,.23,width,pan=.42)
     if a in [65.2,81.3,90.7]:
-        ping(t+2*350/1500,.31,pan=-.42);ping(t+.96,.23,pan=.42)
+        ping(t+2*350/1500,.31,width,pan=-.42);ping(t+.96,.23,width,pan=.42)
 # Reflected room noise recedes on exit. Four sets of peaks are separated by pan.
 bed(5.94,7.81,530,4200,.011,.69,1.14,move=.64)
 for k,at in enumerate([212.98,214.14,215.30,216.46]):
@@ -82,7 +83,7 @@ for j,a in enumerate([46,53.2,58.5,64,68.5,76.9,82.3,87.9,93.4,98.9,106.1,113,11
     bed(a-.19,a+1.87,36,115,.019,.17,1.87)
     bed(a-.66,a+.86,710,1900,.003,.67,.84,move=.68)
 # Optical handoffs. Approach the detector on one bearing and leave on the other.
-for j,m in enumerate([99,113,213,227]):
+for j,m in enumerate([98,114,211,228]):
     bed(m-.62,m+.54,231,1280,.008,.52,.55,move=.75*(-1)**j)
 bed(40.84,41.72,850,4100,.014,.18,.61,chop=7.2)
 bed(246,290.27,45,206,.012,2.85,3.91,chop=1.5)
@@ -107,13 +108,13 @@ bed(123.996,124.119,940,3260,.024,.005,.106,pan=.34)
 bed(282.3,288.4,255,1750,.009,2.2,1.48,move=-.38)
 bed(287.19,287.91,81,417,.019,.24,.43,move=.72)
 bed(287.4,289.65,1190,3790,.003,.42,1.27,chop=9)
-for a in [290.5,293.2,295.6]:
+for a in [.12,.55,290.5,293.2,295.6]:
     bed(a,a+.32,2540,5740,.006,.033,.14,move=.31,chop=37)
 mix*=.7/np.max(abs(mix))
 print('peak',abs(mix).max(),'rms',np.sqrt(np.mean(mix**2)),'seconds',len(mix)/fs)
 with wave.open("qa/环境声.wav","wb") as w:
     w.setparams((2,2,fs,0,'NONE',''));w.writeframes((mix*32767).astype('<i2').tobytes())
 if '--sound-only' not in sys.argv:
-    subprocess.run(['ffmpeg','-loglevel','error','-y','-i','qa/master.mp4','-i','qa/环境声.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','224k','-movflags','+faststart','../深海回响-V17.0-五分钟宣传片-2K60.mp4'],check=True)
+    subprocess.run(['ffmpeg','-loglevel','error','-y','-i','qa/master.mp4','-i','qa/环境声.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','224k','-movflags','+faststart','../深海回响-V18.0-五分钟宣传片-2K60.mp4'],check=True)
 
 

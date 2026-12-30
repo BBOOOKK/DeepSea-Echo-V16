@@ -105,7 +105,7 @@ bpy.ops.wm.save_as_mainfile(filepath=str(root/'从课堂到甲板.blend'),compre
 # final route (the baseline rail above supplies only the window crossing pose).
 import sys
 if '--sync' in sys.argv:
-    t=bpy.data.texts.new('V17_同步片头.py')
+    t=bpy.data.texts.new('V18_同步片头.py')
     t.from_string((root/'同步片头.py').read_text(encoding='utf8'))
     t.use_fake_user=True
     exec(compile(t.as_string(),t.name,'exec'),{})

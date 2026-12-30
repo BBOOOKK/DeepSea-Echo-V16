@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path'),{pathToFileURL}=require('url'),{chro
 (async()=>{
  const b=await chromium.launch({channel:process.env.ECHO_BROWSER||(process.platform==='win32'?'msedge':'chrome'),headless:true});
  try{
- const dir='qa/实操17',steps=[],problems=[];
+ const dir='qa/实操18',steps=[],problems=[];
  fs.mkdirSync(dir,{recursive:true});
  const p=await b.newPage({viewport:{width:1536,height:864},deviceScaleFactor:5/3,offline:true,reducedMotion:'reduce'});
  p.on('pageerror',e=>problems.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))problems.push(r.url())});p.setDefaultTimeout(48000);
@@ -41,7 +41,7 @@ const fs=require('fs'),path=require('path'),{pathToFileURL}=require('url'),{chro
     await p.screenshot({path:dir+'/'+name,quality:94,animations:'disabled'});
     console.log(name,t,sel,x,y,read.slice(0,120))
  }
- await at(99,'route quad');
+ await at(98,'route quad');
  // The gap moves at 60 Hz. Stay on the five peaks through the last subtitle.
  for(let i=0;i<=540;i++){
    const u=i<372?i/372:(i-372)/168,vel=.11;
@@ -51,14 +51,15 @@ const fs=require('fs'),path=require('path'),{pathToFileURL}=require('url'),{chro
  }
  assert(steps.filter(e=>e.action==='drag').length===541);
  await at(110.5,'[data-gap11="1"]');
- await at(213,'route seam');
- for(const [j,t] of [[0,215.5],[1,217.72],[2,219.7],[6,222.55]])await at(t,'[data-step10="'+j+'"]');
- await at(223.45,'#phase16');
- await at(224.8,'[data-step10="3"]');
+ await at(211,'route seam');
+ for(const [j,t] of [[0,213.3],[1,215.5],[2,218],[6,221.25]])await at(t,'[data-step10="'+j+'"]');
+ await at(222.9,'#phase16');
+ await at(224.9,'[data-step10="4"]');
+ await at(226.3,'[data-step10="3"]');
  const atTime=t=>steps.findLast(e=>e.t<=t+.00001);
  assert.equal(atTime(99).state.gap,'9.84');assert.equal(atTime(111.7).state.gap,'3.28');
- assert.equal(atTime(107.5).state.gap,'6.57');assert.equal(atTime(223).state.pad,'8302');assert.equal(atTime(221).state.pad,'8266');assert.equal(atTime(226).state.pad,'8304');
- assert.equal(atTime(223).state.phi,0);assert.equal(atTime(223.5).state.phi,45);assert.equal(atTime(226).state.phi,45);assert.deepEqual(problems,[]);
+ assert.equal(atTime(107.5).state.gap,'6.57');assert.equal(atTime(223).state.pad,'8302');assert.equal(atTime(221).state.pad,'8266');assert.equal(atTime(226).state.pad,'8303');assert.equal(atTime(227).state.pad,'8304');
+ assert.equal(atTime(222.8).state.phi,0);assert.equal(atTime(223.5).state.phi,45);assert.equal(atTime(226).state.phi,45);assert.equal(atTime(227).state.phi,45);assert.deepEqual(problems,[]);
  fs.writeFileSync(dir+'/inputs.json',JSON.stringify(steps,null,2));
  const report=await p.evaluate(()=>{const m=echoGates(),e=echoEvidence('phaseGrid'),q=studyPolicies().groups[5],w=studyWrap(510,[8192,8216,8233,8266,8304]);return [m.map(o=>[o.width,o.limit,o.hits.map(h=>[h.i,h.d,o.score[h.i]]),o.candidates[0]]),e.rows.map(v=>[v.double,v.pass,v.cells.find(a=>a.hits.length===2&&!a.ok)]),q.list.filter(a=>a.fpAt.length).map(z=>[z.fpAt,z.blankAt]),w.cases.map(a=>[a.test.peaks,a.wrap]),Object.keys(echoPolarity(-1)),echoEnergy(echoTheory(12,4.25))]});
  console.log(JSON.stringify(report))

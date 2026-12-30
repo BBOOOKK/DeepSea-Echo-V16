@@ -1,7 +1,7 @@
 // Local, offline checks for the linked layout and the course menus.
 const {chromium}=require('playwright-core');
 const fs=require('node:fs'),path=require('node:path'),url=require('node:url'),assert=require('node:assert/strict');
-const home=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V17.0-2K离线演示.html')).href;
+const home=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V18.0-2K离线演示.html')).href;
 const out=process.argv[3]||'qa/reading';fs.mkdirSync(out,{recursive:true});
 (async()=>{
  const b=await chromium.launch({channel:process.env.ECHO_BROWSER||(process.platform==='win32'?'msedge':'chrome'),headless:true});
@@ -40,7 +40,15 @@ const out=process.argv[3]||'qa/reading';fs.mkdirSync(out,{recursive:true});
  await tap('#range16');assert(await p.evaluate(()=>clock===.96&&paused));
  await tap('#params16');await p.waitForFunction(()=>window.scrollY>140);await snap('linkedSettings');
  await tap('#params16');await p.waitForFunction(()=>window.scrollY===0);
- await p.setViewportSize({width:1536,height:864});assert(!await p.isVisible('#joint16'));
+ await p.setViewportSize({width:1536,height:864});await p.waitForTimeout(220);
+ for(const [width,height] of [[1280,720],[1366,768],[1536,864]]){
+   await p.setViewportSize({width,height}); await snap('one'+width);
+   assert(await p.isVisible('#joint16')&&!await p.isVisible('#outcome'));
+   assert(await p.evaluate(()=>!$('params').clientWidth&&$('timePanel').getBoundingClientRect().bottom<=innerHeight+1&&$('timePanel').clientHeight>$('station').clientHeight));
+   await tap('#params16');assert(await p.isVisible('#outcome'));
+   await tap('#params16');assert(!await p.isVisible('#params'));
+ }
+ await tap('#freqTab');await snap('jointSpectrum18');await tap('#timeTab');
  await tap('#guide');await tap('#nav16');
  assert.equal(await p.locator('#catalog16 button').count(),14);
  await snap('catalog16');await p.keyboard.press('Escape');assert(await p.isVisible('#nav16'));assert(!await p.isVisible('#catalog16'));

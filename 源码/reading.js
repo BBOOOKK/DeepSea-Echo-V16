@@ -85,7 +85,7 @@
    return unresolvedTie()?frame.hits[0]:frame.truth[echoIndex]?.hit||frame.truth.find(t=>t.hit)?.hit
  }
  window.refreshJoint16=()=>{
-   if(!frame||!wide.matches||!desk.classList.contains('joined'))return;
+   if(!frame||!desk.classList.contains('joined'))return;
    v.value=w.value;
    const held=fixedGate?'，固定峰距 9.84 ms':'';
    label.textContent=w.value+' ms';
@@ -101,6 +101,17 @@
  const stamp=new MutationObserver(refreshJoint16);
  stamp.observe($('sampleInfo'),{childList:true});stamp.observe(desk,{attributes:true,attributeFilter:['class','data-panel']});
  const top=()=>window.scrollY>Math.min(140,window.innerHeight*.21);
- jump.onclick=()=>{window.scrollTo({top:top()?0:document.documentElement.scrollHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})};
- addEventListener('scroll',()=>{if(!wide.matches)return;const text=top()?'返回 ↑':'详情 ↓';if(jump.textContent!==text)jump.textContent=text},{passive:true});
+ function syncPane(){
+    const open=desk.classList.contains('details18')&&!wide.matches;
+    jump.setAttribute('aria-expanded',String(open||wide.matches&&top()));
+    jump.textContent=wide.matches?(top()?'返回 ↑':'详情 ↓'):open?'收起详情':'参数与结果';
+ }
+ wide.addEventListener('change',syncPane);syncPane();
+ jump.onclick=()=>{
+    if(!wide.matches){
+      desk.classList.toggle('details18');
+      syncPane();return
+    }
+    window.scrollTo({top:top()?0:document.documentElement.scrollHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})};
+ addEventListener('scroll',()=>{if(wide.matches)syncPane()},{passive:true});
 })();

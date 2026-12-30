@@ -52,8 +52,7 @@ function sternWake(T,renderer,U,enabled){
    float front=bell((y-edge-2.5)/5.1)*smoothstep(29.,71.,q.x)*(1.-smoothstep(91.,106.,q.x));
    float pulse=sin(.39*d-2.35*at+2.6*flow);
    velocity+=front*vec2(-1.39-.97*pulse,w*(2.44+.91*pulse));
-   vec2 previous=st-velocity*steps/vec2(672.,336.);
-   vec2 trail=texture2D(lastWake,previous).rg;
+
    float wave=bell((y-edge-1.+rip.x*2.)/3.2)*smoothstep(1.,15.,d)*(1.-smoothstep(44.,153.,d));
    // Allow holes between distinct wave packets. A residual trace is
    // advected aft instead of continuously repainting the whole waterline.
@@ -61,7 +60,10 @@ function sternWake(T,renderer,U,enabled){
    wave*=.34+.57*smoothstep(.14,.87,group);
    wave+=1.06*rise*(.32+.78*flow);
    float flank=bell((y-edge-2.85-.34*w)/3.3)*bell((q.x-6.)/62.);
+   // Backtrace after all velocity contributions (including flank shear).
    velocity+=flank*vec2(-2.81,.59*w*(group-.31));
+   vec2 previous=st-velocity*steps/vec2(672.,336.);
+   vec2 trail=texture2D(lastWake,previous).rg;
    wave+=.38*front*smoothstep(.11,.85,pulse)*smoothstep(.29,.68,flow);
    float screw=bell((y-7.7-3.1*rip.y)/5.8)*bell((stern-12.)/9.2);
    screw+=.29*vortex*smoothstep(.04,.77,helix);
@@ -80,7 +82,8 @@ function sternWake(T,renderer,U,enabled){
      trail*=exp(-steps*vec2(.33+.11*flow+shear,.126+.049*flow));
      // Fresh air disperses into a less reflective subsurface plume.
      trail.g+=.17*trail.r*steps*(.63+shear);
-     float collapse=flank*steps*(.35+.72*(1.-group))*trail.r;
+     // The aerated tongue lingers after the bright crest breaks.
+     float collapse=flank*steps*(.37+.75*(1.-group)+.31*abs(pulse))*trail.r;
      trail+=vec2(-collapse,.62*collapse);
      // A small share of fresh foam is drawn below the surface where
      // the two propeller lanes converge and shear is strongest.

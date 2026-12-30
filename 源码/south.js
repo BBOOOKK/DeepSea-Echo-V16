@@ -262,7 +262,7 @@ function southHall(T,root){
    c.fillStyle='#5c9262c2';c.fillRect(27,64,118,9)
  },.8);
  function stationery(x,h,z,r,k){
-   const focus=r===3&&k===7;
+   const focus=r===3&&k===7||r===2&&k===12;
    // Group occupied seats by desk instead of repeating a diagonal pattern.
    // Independent seed keeps the position of every prop stable on a seek.
    const personal=rng((r*14+k+76)*103987);
@@ -294,7 +294,7 @@ function southHall(T,root){
       for(let n=0;n<3;n++)piece(.09+n*.012,.04,-.154,.001,.001,.022,0x817b59)
    }
    if(!focus&&personal()<.36)return;
-   const ink=q%4===1?0xa33823:q%4===2?0x203a83:0x142e43;
+   const ink=focus?0xa23e21:q%4===1?0xa33823:q%4===2?0x203a83:0x142e43;
    piece(-.033,.008,.232,.158,.014,.014,ink,-.105);
    piece(.052,.008,.241,.017,.013,.012,0xcacdd1,-.105);
    piece(-.082,.016,.226,.041,.005,.006,0x98a6ad,-.105);
@@ -316,7 +316,7 @@ function southHall(T,root){
  const model16=echoTheory(12,4,9.84);
  const read16=x=>x.hits.map(v=>v.d).sort((a,b)=>a-b).join(' / ')+' m';
  const delay16=model16.lag,scale16=308/delay16;
- let clean14;
+ let clean14,opening18;
  const chalk=print(2048,600,(c,w,h)=>{
    const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#103431');g.addColorStop(.69,'#20514c');g.addColorStop(1,'#41685d');c.fillStyle=g;c.fillRect(0,0,w,h);
    for(let j=0;j<12500;j++){c.fillStyle='rgba(250,255,234,.033)';c.fillRect((j*2173.49)%w,(j*578.34)%h,7,1.15)}
@@ -349,6 +349,10 @@ function southHall(T,root){
       c.beginPath();c.moveTo(441+d*164,292);c.quadraticCurveTo(441+d*145,315,441+d*88,342);c.stroke()
    }
    c.fillStyle='#fffbe5';c.font='108px '+face;c.fillText(read16(model16)+' ?',278,458);
+   if(clean14){
+      opening18=document.createElement('canvas');opening18.width=w;opening18.height=h;
+      opening18.getContext('2d').drawImage(c.canvas,0,0)
+   }
    c.beginPath();c.ellipse(447,424,232,89,-.039,-.32,Math.PI*1.93);
    c.strokeStyle='#f9dda3';c.lineWidth=4.3;c.stroke();
    c.restore();
@@ -444,6 +448,25 @@ function southHall(T,root){
      if(u===last)return;last=u;
      ctx.drawImage(raw,0,0);
      const sat=x=>Math.min(1,Math.max(0,x));
+     if(u<0){
+       // This is a texture on the physical board. The camera moves
+       // independently and the chalk stroke stays on the same surface.
+       const p=sat(1.+u),travel=p*p*(3.-2.*p);
+       ctx.save();ctx.drawImage(opening18,198,310,510,228,198,310,510,228);ctx.rotate(-.017);
+       ctx.strokeStyle='#f9dda3';ctx.lineWidth=4.3;ctx.lineCap='round';
+       const end=-.32+(Math.PI*1.93+.32)*travel;
+       ctx.beginPath();ctx.ellipse(447,424,232,89,-.039,-.32,end);ctx.stroke();
+       ctx.translate(447,424);ctx.rotate(-.039);
+       const x=232*Math.cos(end),y=89*Math.sin(end);
+       const dust=rng(304302);
+       ctx.fillStyle='#ffe9b5';ctx.globalAlpha=Math.sin(Math.PI*p);
+       ctx.beginPath();ctx.arc(x,y,3.45,0,2*Math.PI);ctx.fill();
+       for(let i=0;i<13;i++){
+          ctx.globalAlpha=.61*Math.sin(Math.PI*p)*dust();
+          ctx.fillRect(x-5+10*dust(),y+24*dust(),1.71,.87)
+       }
+       ctx.restore()
+     }
      if(u>0){
        const j=+(u>=.32-1e-8)+ +(u>=.56-1e-8);
        const age=u-[0,.32,.56][j];
@@ -468,6 +491,10 @@ function southHall(T,root){
      }
      chalk.map.needsUpdate=true
    }
+   // A fresh offline render may instantiate this hall inside the first
+   // ocean.paint call, after the clock has already set the desired pose.
+   if(window.flightTime!=null && window.flightTime<.97)
+      window.answerBoard14(window.flightTime/.97-1);
  }
  const plaque=print(512,140,(c,w,h)=>{c.fillStyle='#134477';c.fillRect(0,0,w,h);c.fillStyle='white';c.font='82px "Times New Roman"';c.fillText('304303',124,97)});
  function clockFace(c,w,h,late=false){c.save();c.fillStyle='#ebe9dc';c.fillRect(0,0,w,h);c.translate(160,160);c.strokeStyle='#283844';c.lineWidth=9;c.beginPath();c.arc(0,0,143,0,Math.PI*2);c.stroke();for(let i=0;i<12;i++){c.rotate(Math.PI/6);c.fillStyle='#405463';c.fillRect(-4,110,8,21)}c.beginPath();c.moveTo(late?16:-69,late?73:34);c.lineTo(0,0);c.lineTo(late?78:0,late?55:-95);c.stroke();
@@ -689,12 +716,15 @@ function southHall(T,root){
      const fold=10*Math.PI*u+.41*v*Math.sin(wave)+.67*Math.sin(3*v+u*9)*v;
      const slack=v*(.5+.5*Math.sin(Math.PI*v));
      p.setXYZ(i,u*(.54+.063*v)+slack*(.079+.106*gust),-3.718*v+.014*v*Math.sin(fold)+.038*v*gust*gust,
-        (.071+.023*v)*Math.sin(fold)-slack*(.18+.147*gust))
+        (.071+.023*v)*Math.sin(fold)-slack*(.18+.147*gust+.15*Math.pow(.5+.5*Math.cos(a-.43),3)))
    })
  }
  const loose=sheet.clone();loose.onBeforeCompile=sheet.onBeforeCompile;
  textile('飞页',new T.PlaneGeometry(1,1,10,18),loose,[2.49,.92,-1.556],(p,i,u,v,a)=>{
-    const b=(.78+.47*Math.sin(2*a-1.57)+.18*Math.sin(5*a+u))*(.48+.45*u);
+    const air=.5+.5*Math.cos(a-.02);
+    const b=(.78+.47*Math.sin(2*a-1.57)+.18*Math.sin(5*a+u)+.83*air*air*air)*(.56+.34*u);
+    // Leading edge reacts to the same draught as the window curtain.
+    // Integrate the curl along its arc to prevent stretching.
     const angle=b*v*1.63;
     const r=.26/Math.max(.00001,Math.abs(b*1.63));
     p.setXYZ(i,.184*(u-.5)+.013*v,.002+r*(1-Math.cos(angle)),r*Math.sin(angle)-.13)
@@ -743,6 +773,21 @@ function southHall(T,root){
    clockDust.value=t;for(let fn of motion)fn(t)
  };
  root.userData.hallWind(0);
+ // Folded coats hang over a few seat backs. A single bent surface is
+ // instanced across each colour. The lower edge falls clear of the desk.
+ const coats=[0x355b6d,0x9f7860,0x435847].map((color,idx)=>{
+   const cloth=new T.PlaneGeometry(1,1,24,20),p=cloth.attributes.position;
+   for(let i=0;i<p.count;i++){
+     const u=p.getX(i),v=.5-p.getY(i),f=2*Math.PI*u;
+     const drape=Math.abs(v-.32);
+     const fold=.013*Math.cos(f*3+v*2.1+idx)+.007*Math.sin(6*f-2*v);
+     const x=.102*Math.tanh((.32-v)*9.)+fold*(.18+drape*1.7)-.013*v;
+     const y=.102-.694*Math.sqrt(drape*drape+.012)+.019*Math.cos(f+idx)*v;
+     p.setXYZ(i,x,y,u*(.506+.052*v)+.012*Math.sin(f+idx+3*v));
+   }
+   cloth.computeVertexNormals();
+   const mat=solid(cloth,color,.93);mat.side=T.DoubleSide;return mat
+ });
  // Each tier is a real riser. Two aisles break the 14 seats into three banks.
  put(0,.007,-6,14.4,.018,12,0xa79a8c);
  for(let row=0;row<10;row++){
@@ -782,6 +827,9 @@ function southHall(T,root){
          put(x+.259,H+.773,z-.245,.302,.002,.12,contact);
          put(x+.246,H+.797,z-.247,.201,.05,.068,bagCover[(row+k)%3],.12);
          put(x+.246,H+.822,z-.247,.168,.005,.011,zipper,.12)
+      }
+      if([[1,11],[1,4],[2,8],[2,13],[3,5],[4,7],[5,12],[6,6],[7,2],[8,7]].some(([r,i])=>r===row&&i===k)){
+         put(x-.431,H+1.008,z,1,1,1,coats[(k+row)%3],.043*Math.cos(k));
       }
       put(x+.405,H+.595,z,.028,.287,.67,0x987054);
       // Fold-up arm pivots with a shallow ventilation slot in each back.

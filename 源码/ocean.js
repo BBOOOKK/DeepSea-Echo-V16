@@ -229,6 +229,9 @@ for(const id of [0x263641,0x174451,0x233b4d]){
       float gain=${id===0x174451?'1.37':'1.'};
       float occlusion=exp(-.0048*range);
       outgoingLight*=1.+(.18+.067*focus)*occlusion;
+      float raking18=sin(.635*p.x-.71*p.y+timeArray*.69+.76*focus);
+      float line18=exp(-5.32*abs(raking18+.471*focus));
+      outgoingLight+=vec3(.027,.127,.144)*line18*occlusion*(.29+.71*edge);
       outgoingLight+=vec3(.011,.071,.084)*occlusion*(.107+.23*focus*focus+.5*edge+.21*seamLine+.49*unit*gain);
    }
    #include <opaque_fragment>
@@ -526,6 +529,13 @@ Object.entries(mats).forEach(([id,m])=>{
        float glow17=roll17*detail*(1.-seal)*(.24+.76*face);
        env+=vec3(.083,.142,.183)*glow17*(.44+.71*facet17);
        filmLight*=.92+.26*facet17;
+       // Short-range wedge through the demisted forward windshield.
+       // Lights on the overhead track and seats keep independent depth.
+       float clear18=smoothstep(.36,.85,face)*smoothstep(.018,.095,border)*swept;
+       float heater=exp(-210.*(v-.174)*(v-.174))*clear18;
+       diffuseColor.a-=.073*clear18*(1.-seal);
+       env*=1.-.17*clear18;
+       env+=vec3(.036,.046,.033)*heater*humid;
        float brow16=smoothstep(.69,.79,v);
        float lip16=exp(-abs(.725-v)*117.)*detail;
        env*=mix(vec3(1.),vec3(.72,.86,.91),.79*brow16*detail);
@@ -657,6 +667,13 @@ for(const id of [0xcb311d,0xd62c1d,0x737f84,0x548b84,0x718795,0x466072,0xc9d7de,
           float shoe17=exp(-4.72*length(vec2(zfoot17,endDist)));
           float sill17=exp(-2.4*length(max(vec2(0.),abs(vec2(workP.x-45.68,walkway-6.))-vec2(.23,1.12))));
           diffuseColor.rgb*=1.-.56*shoe17-.31*sill17*(1.-high);
+          // The lower gallery lies underneath the bridge wing. A thin strip
+          // of water stays behind each foot, leaving dry gaps at the sill.
+          vec2 reach18=vec2(.26+.62*rainField,.13+.09*seaSalt);
+          float streak18=exp(-dot(vec2(endDist,zfoot17)/reach18,vec2(endDist,zfoot17)/reach18));
+          float dark18=smoothstep(.37,.82,rainField+.36*grain)*streak18;
+          pool=clamp(pool+.78*dark18-.37*sill17,0.,1.);
+          diffuseColor.rgb*=1.-.24*dark18-.165*exp(-1.85*abs(endDist-.061));
        }
        float pitch=abs(fract((workP.x-46.66)/3.15+.5)-.5);
        float darken=1.-smoothstep(.02,.034,pitch);
@@ -745,7 +762,11 @@ for(const id of [0xcb311d,0xd62c1d,0x737f84,0x548b84,0x718795,0x466072,0xc9d7de,
        environment=mix(environment,sky*sky,top*(.47+.42*pool));
        float lobes=pow(max(0.,dot(rayEnv,steelLight)),184.);
        environment+=vec3(.954,.839,.683)*lobes;
-       outgoingLight+=environment*(.014+.168*sheen)*(.34+.86*pool);`:
+       // Grazing blue reflected by puddles is sharper than the rough
+       // anti-slip coating. Avoid a uniform mirrored coat over the deck.
+       float fresnel18=.021+.91*sheen;
+       outgoingLight+=environment*((.012+.114*sheen)*(.34+.76*pool)+
+          fresnel18*(.186+.11*grain)*pool*pool);`:
        stack?`outgoingLight*=.92+.12*seaSalt;
        outgoingLight+=environment*(.006+.05*sheen);`:
        `outgoingLight+=environment*(.016+.17*sheen)*(.73+.41*seaSalt);`}
@@ -759,6 +780,7 @@ mirrorScene.add(mirrorShip,reflectedSky);mirrorShip.scale.y=-1;const shoreMirror
 uniforms.resolution={value:new T.Vector2()};uniforms.reflected={value:mirror.texture};
 const immersion=crossingLayer(T,world,uniforms);
 const spray=makeBowSpray(T,world,uniforms,rng(760));
+const aeration=makeBubbleWake(T,world,uniforms,rng(304318));
 // A small school above the canyon, animated in world coordinates.
 const swimmer=new T.BufferGeometry(),coords=[];
 for(let tri of [[0,1,2],[0,2,3],[0,3,4],[0,4,1],[1,5,2],[2,5,3],[3,5,4],[4,5,1],[5,6,7]]){
@@ -918,6 +940,8 @@ function paint(c,w,h,time,below,close){
  // speed moving forward. Only free orbit uses a floating origin.
  const keel=below&&Number.isFinite(window.keelTime)&&window.keelTime>=0&&window.keelTime<9;
  uniforms.wetLens.value=keel?1:0;
+ aeration.visible=keel&&resolutionScale>=2;
+ aeration.geometry.setDrawRange(0,resolutionScale===3?7424:2536);
  const isReturn=film>=0&&Number.isFinite(window.returnElapsed);
  const sailed=isReturn?(11.35-6+window.returnElapsed)*12:(film-6)*12;
  let voyage=close||keel?1:0,shift=close?(film>=0?sailed:Math.sin(time*.096)*26):keel?(5.35+window.keelTime)*12:0;
@@ -985,7 +1009,9 @@ function paint(c,w,h,time,below,close){
  uniforms.viewAngle.value=angle;seaTime.value=time;
  uniforms.waveGain.value=[.36,1.06,1.72][seaState];
  fft.step(time,Math.min(2,resolutionScale));
- wake(time,close&&resolutionScale>=2);
+ // Share one advected field across both waterline passes. At equal time
+ // the second projection reads the same state without advancing it twice.
+ wake(time,(close||keel)&&resolutionScale>=2);
  // One world direction drives sky, water, material highlights, shadows and shafts.
  const lightDir=uniforms.sunWorld.value;
  const projected=lightDir.clone().transformDirection(cam.matrixWorldInverse);

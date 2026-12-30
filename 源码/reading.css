@@ -109,15 +109,16 @@ body.presenting #saveRead,body.focus #saveRead{display:none}
 }
 
 #joint16{display:none}
-@media(max-width:900px),(max-aspect-ratio:21/20){
- body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]){--dock16:52px;--share15:clamp(278px,42.5dvh,570px);--vis15:max(248px,calc(100dvh - var(--header15) - var(--dock16) - var(--share15)))}
- body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #joint16{display:flex;position:sticky;top:0;z-index:10;justify-content:space-between;align-items:center;gap:clamp(10px,3vw,30px);padding-inline:var(--pad15);height:var(--dock16);background:#0b2936;box-shadow:0 3px 16px #03101720;isolation:isolate;border-bottom:1px solid #375767;font:400 17px var(--face)}
  #joint16 label{display:flex;align-items:center;margin:0;gap:.78em;flex:1;max-width:37em;font:inherit;color:#d7ebea;white-space:nowrap}
  #joint16 #width16{height:4px;min-width:44px;flex:1;margin:0;background:linear-gradient(to right,#9bf0d8 var(--amt,0%),#48717c var(--amt,0%))}
  #joint16 #read16{font:inherit;font-variant-numeric:tabular-nums;color:#ffdc9f;min-width:3em}
  #joint16 button{font:inherit;border:0;padding:.5em .45em;color:#b7d1dc;white-space:nowrap;background:none}
  #joint16 #range16{font-size:1.1em;color:#9df0d7;border-left:1px solid #466575;padding-left:1em}
  #joint16 button:hover{color:white}
+
+@media(max-width:900px),(max-aspect-ratio:21/20){
+ body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]){--dock16:52px;--share15:clamp(278px,42.5dvh,570px);--vis15:max(248px,calc(100dvh - var(--header15) - var(--dock16) - var(--share15)))}
+ body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #joint16{display:flex;position:sticky;top:0;z-index:10;justify-content:space-between;align-items:center;gap:clamp(10px,3vw,30px);padding-inline:var(--pad15);height:var(--dock16);background:#0b2936;box-shadow:0 3px 16px #03101720;isolation:isolate;border-bottom:1px solid #375767;font:400 17px var(--face)}
  body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #settings>div:has(#widthMs){display:none}
  body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #settings>div:has(#noise){grid-column:1/-1}
  body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #tuner{max-height:min(55dvh,calc(var(--vis15) - 63px))}
@@ -138,4 +139,37 @@ body.presenting #saveRead,body.focus #saveRead{display:none}
 @media(max-width:430px){
   body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #timePanel #waveHint:not(:has(b)){display:none}
   body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #timePanel .bar{justify-content:flex-end}
+}
+
+/* In linked mode one time cursor and one result remain visible. */
+body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #timePanel,
+#researchDesk.joined #timePanel :is(.bar,.scopePlot){background:#082330;color:#d6edef;border-color:#23434d}
+#researchDesk.joined #timePanel #readoutBar{background:#0a2936;border-color:#234651}
+#researchDesk.joined #timePanel :is(#waveHint,#cursorValue,#drValue,.analysisTools button,#pinTime){color:#b9d6df}
+#researchDesk.joined #timePanel #waveHint b:first-child,#researchDesk.joined #timePanel #pinTime{color:#87e7d5}
+#researchDesk.joined #timePanel :is(#waveHint b:last-child,#pinTime[aria-pressed=true]){color:#ffd498!important}
+#researchDesk.joined #timePanel .analysisTools button:is(:hover,.highlight){background:#1b4250;color:white}
+#researchDesk.joined #syncLine{background:#d6f7ffb5}
+#researchDesk.joined #syncLine:before{border-top-color:#d6f7ff}
+@media(min-width:901px) and (aspect-ratio>21/20){
+ body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]){
+   --dock18:clamp(50px,7.2dvh,82px);
+   --share15:clamp(300px,49dvh,860px);
+ }
+ body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) article{
+   min-height:max(552px,calc(100dvh - var(--header15) - var(--dock18)))}
+ body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #joint16{
+   display:flex;gap:2.6vw;align-items:center;justify-content:space-between;padding:0 var(--pad15);height:var(--dock18);
+   font:400 clamp(17px,1.34vw,27px) var(--face);background:#0b2936;border-bottom:1px solid #2c4853}
+ body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #joint16 label{max-width:31em}
+ body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #range16{margin-left:auto}
+ body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #params16:after{content:'  ＋';color:#a5e9d9}
+ body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #params16[aria-expanded=true]:after{content:'  −'}
+ body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"],.details18) article{
+   grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"view"}
+ body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"],.details18) :is(#params,#outcome),
+ body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #settings>div:has(#widthMs){display:none}
+ body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #station .hud{bottom:6px}
+ body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #timePanel .bar{padding-block:.32em;min-height:2.5em}
+ body:not(.focus,.film) #researchDesk.joined:not([data-panel="0"]) #timePanel #readoutBar{padding-block:.36em}
 }

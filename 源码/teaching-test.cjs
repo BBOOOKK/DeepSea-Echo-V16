@@ -3,7 +3,7 @@
 const fs=require('fs'),{chromium}=require('playwright-core'),assert=require('assert/strict'),path=require('path'),url=require('url');
 (async()=>{
  const dir=path.resolve(process.argv[3]||'qa');fs.mkdirSync(dir,{recursive:true});
- const home=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V17.0-2K离线演示.html')).href;
+ const home=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V18.0-2K离线演示.html')).href;
  const b=await chromium.launch({headless:true,channel:process.env.ECHO_BROWSER||(process.platform==='win32'?'msedge':'chrome')});
  try{
   const p=await b.newPage({offline:true,viewport:{width:1366,height:768},reducedMotion:'reduce'}),problems=[];

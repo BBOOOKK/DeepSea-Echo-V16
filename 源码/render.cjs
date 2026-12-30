@@ -33,7 +33,7 @@ const mode=process.argv[2]||'review',segments=process.argv[3]||'';
  if(mode==='final'){
     if(reports.count!==timeline.total||reports.error||reports.overflow.length)throw Error(JSON.stringify(reports));
     console.log('已生成无声画面 qa/master.mp4，接着运行 python soundstage.py 合成环境声');
-    fs.writeFileSync('../深海回响-V17.0-中文字幕.srt','\uFEFF'+timeline.srt);
+    fs.writeFileSync('../深海回响-V18.0-中文字幕.srt','\uFEFF'+timeline.srt);
  }
  console.log('report',JSON.stringify(reports).slice(0,500));
 })().catch(e=>{console.error(e);process.exit(1)})

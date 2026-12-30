@@ -1,7 +1,7 @@
 // Interactive regression checks only. No simulated classroom submissions are saved.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),url=require('node:url'),path=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
- const file=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V17.0-2K离线演示.html')).href;
+ const file=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V18.0-2K离线演示.html')).href;
  const dir=path.resolve(process.argv[3]||'qa/lab17');
  fs.mkdirSync(dir,{recursive:true});
  const browser=await chromium.launch({headless:true,channel:process.env.ECHO_BROWSER||(process.platform==='win32'?'msedge':'chrome')});
@@ -65,6 +65,14 @@ const {chromium}=require('playwright-core'),fs=require('node:fs'),url=require('n
   await chooseNine();
   for(let i=0;i<3;i++)await p.locator('input[name=u'+i+']').first().check();
   await p.click('#pilotQuiz button[type=submit]');await p.locator('input[name=rating]').first().check();await p.click('#pilotQuiz button[type=submit]');
+  const forecast=async i=>{
+    await p.waitForSelector('#forecast18');assert.equal(await p.locator('#search17,.scores14,.feedback').count(),0);
+    await p.locator('#forecast18 input[name=prediction][value="'+i+'"]').check();
+    await p.click('#forecast18 button[type=submit]');assert.equal(await p.locator('#search17').count(),0);
+    await p.locator('#forecast18 input[name=basis][value="0"]').check();
+    await p.click('#forecast18 button[type=submit]');assert.equal(await p.locator('#forecast18,.feedback').count(),0)
+  };
+  await shot('forecast18');await forecast(0);
   await p.waitForSelector('#search17');assert.match(await p.innerText('#find17'),/500.*503.*506/);assert.equal(await p.locator('.feedback,.scores14,#why17').count(),0);
   assert(await p.isDisabled('#lock17'));const backup=await download('savePilot');
   assert.match(backup,/,pending,,,,,,,/);await fit('independent');await shot('independent17');
@@ -74,7 +82,19 @@ const {chromium}=require('playwright-core'),fs=require('node:fs'),url=require('n
   assert.match(await p.innerText('#slot170'),/500 \/ 506/);assert.match(await p.innerText('#slot171'),/500 \/ 507.5/);
   await p.click('#lock17');assert.equal(await p.locator('#search17').count(),0);assert.equal(await p.locator('.feedback').count(),0);
   await p.locator('#why17 input[value="0"]').check();await p.click('#why17 button[type=submit]');
+  const second=await download('savePilot');
+  for(const [j,values] of [['0','180'],['8271','8272']].entries()){
+    await forecast(j+1);assert(await p.isDisabled('#lock17'));
+    for(const [i,v] of values.entries()){
+      await p.locator('#search17').fill(v);await p.click('[data-store17="'+i+'"]');
+      assert.match(await p.innerText('#find17'),(j?[/越界 1/,/越界 0/]:[/1.159755/,/0.840245/])[i])
+    }
+    await fit('independent'+j);await shot(j?'fft18':'phase18');await p.click('#lock17')
+  }
   const pair=await download('savePilot'),events=await download('events15');
+  assert.match(events,/independent,phase_predict,1/);assert.match(events,/independent,fft_basis,0/);
+  assert(events.indexOf('phase_predict')<events.indexOf('phase_adjust'));
+  assert(events.indexOf('fft_basis')<events.indexOf('fft_adjust'));
   assert.match(events,/independent,lock_ms,/);assert.match(events,/independent,practice_done,/);
   const [head,,row]=pair.split('\r\n').map(s=>s.split(','));
   const values=Object.fromEntries(head.map((k,i)=>[k,row[i]]));
@@ -82,16 +102,26 @@ const {chromium}=require('playwright-core'),fs=require('node:fs'),url=require('n
   assert.match(await p.innerText('#pilotForm'),/复现成功/);await visit('cohort');
   const load=async texts=>p.setInputFiles('#pairFiles14',texts.map((s,i)=>({name:'qa-'+i+'.csv',mimeType:'text/csv',buffer:Buffer.from(s)})));
   const bad=pair.replace(',done,5,9.5,1,',',done,5,5,1,');
-  await load([backup,pair,pair,bad]);await p.waitForSelector('#handsCSV17');
+  assert.equal(values.gap_prediction,'0');assert.equal(values.phase_prediction,'1');assert.equal(values.fft_prediction,'2');
+  assert.equal(values.phase_ok,'1');assert.equal(values.fft_ok,'1');
+  await load([backup,pair,second,pair,bad]);await p.waitForSelector('#handsCSV17');
   const text=await p.innerText('#cohortResults14');
-  assert.match(text,/重复 2 份.*格式错误 1 份/);assert.match(text,/独立实操 1 \/ 1.*首次成功 1 \/ 1/);
+  assert.match(text,/重复 3 份.*格式错误 1 份/);assert.match(text,/独立实操 1 \/ 1.*探索后首次锁定成功 1 \/ 1/);
   assert.match(await download('handsCSV17'),/片段固定演示,1,1,0,0,0,1,1\.000000,0\.206549,1\.000000,1,1/);
+  const results=await download('stepsCSV18');
+  assert.match(results,/片段固定演示,干涉,1,1,0,0,1,0,1,0,1,1,0,1,0/);
+  assert.match(results,/片段固定演示,补零,1,1,0,0,1,0,1,0,1,1,0,1,0/);
+  const altered=(field,val)=>pair.split('\r\n').map((s,i)=>{if(i!==2)return s;const a=s.split(',');a[head.indexOf(field)]=val;return a.join(',')}).join('\r\n');
+  await load([altered('phase_a','90'),altered('fft_b','8271'),altered('gap_prediction','')]);
+  await p.waitForFunction(()=>$('cohortResults14').innerText.includes('格式错误 3 份'));
   const other=pair.replace(',done,5,9.5,1,',',done,5,5,0,');
   await load([pair,other]);await p.waitForFunction(()=>$('cohortResults14').innerText.includes('冲突排除 1 个'));
-  await load([other]);await p.waitForFunction(()=>$('cohortResults14').innerText.includes('首次成功 0 / 1'));
+  await load([other]);await p.waitForFunction(()=>$('cohortResults14').innerText.includes('探索后首次锁定成功 0 / 1'));
   const skipped=backup.replace(',pending,',',skip,');
-  await load([skipped]);await p.waitForFunction(()=>$('cohortResults14').innerText.includes('跳过 1')&&!$('cohortResults14').innerText.includes('首次成功'));
-  const legacy=pair.split('\r\n').map(line=>line.split(',').slice(0,-8).join(',')).join('\r\n');
+  await load([skipped]);await p.waitForFunction(()=>$('cohortResults14').innerText.includes('跳过 1')&&!$('cohortResults14').innerText.includes('探索后首次锁定成功'));
+  const old=k=>pair.split('\r\n').map(line=>line.split(',').slice(0,head.indexOf(k)).join(',')).join('\r\n');
+  await load([old('gap_prediction')]);await p.waitForFunction(()=>$('handsCSV17')&&!$('stepsCSV18'));
+  const legacy=old('practice');
   await load([legacy]);await p.waitForFunction(()=>$('cohortResults14').innerText.includes('格式错误 0 份')&&!$('handsCSV17')&&$('saveStats15'));
   assert.deepEqual(errors,[]);console.log('PASS · independent lock before explanation, deferred feedback, regrading, opt-out compatible files, pending backups, exclusions, Wilson CI and legacy data. Software tests only.')
  }finally{await browser.close()}

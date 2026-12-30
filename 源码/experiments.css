@@ -743,3 +743,21 @@
 #dlg.course #challenge16[aria-expanded=true]{color:#85ebd8;border-color:currentColor}
 #dlg.course #solve16:not([hidden]){background:#86f1d9;color:#071c26}
 @media(max-width:1200px){#dlg.course #ctrlBody.foldLive #rsSteps button{min-width:3em;padding-inline:.3em}}
+#parts18 #trace18{display:block;width:100%;height:clamp(220px,36vh,680px);touch-action:none;cursor:crosshair}
+#parts18 #along18,#parts18 #along18 label,#parts18 #add18{display:flex;align-items:center;justify-content:center;gap:.6em;flex-wrap:wrap}
+#parts18 #along18 label,#parts18 #along18 #quadCursor{flex:1;min-width:75px}
+#parts18 #along18 #quadLocation{width:6.2em;text-align:right;color:#edfaff}
+#parts18 #add18{font-size:1.45em;margin:.5em 0;font-variant-numeric:tabular-nums;line-height:1.15}
+#parts18 #add18 b{font-weight:500}
+#dlg.course #info .ctrl:has(#parts18:not([hidden])) .ctrl-row>button:not(#ctrlPredict),#dlg.course #info .ctrl:has(#parts18:not([hidden])) .ctrl-head :is(button,span){display:none}
+#dlg.course #info #sum18[aria-pressed=false]{color:#a9f1de}
+@media(max-width:720px){
+ #parts18 #along18 label{flex-basis:100%}#parts18 #add18{font-size:1.06em;gap:.22em}
+}
+#dlg.course #info #parts18 #along18 label,#dlg.course #info .foldLive .rs-tools label{font-size:inherit}
+#scan18:not([hidden]){display:block;width:100%;height:clamp(9px,1.52vh,22px);touch-action:none;cursor:crosshair}
+#dlg.course #info #ctrlBody:has(#scan18:not([hidden])) #qChart{height:32vh}
+#dlg.course.wall13 #info #ctrlBody:has(#scan18:not([hidden])) #qChart{height:37vh}
+#pRails11.blank18 .with11{display:none}
+#match11 #detail18{color:#bfebea;font-variant-numeric:tabular-nums}
+#dlg.course #info #labBody #parts18 #along18 label{font-size:.95em}

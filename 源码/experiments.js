@@ -243,6 +243,20 @@ function echoGates(){
    Object.assign(echoTheory(width,4,limit),{width,limit}))
 }
 
+// Correlation is linear in the received waveform. Use the same template
+// and normalization as the detector, including its Hann endpoints.
+function echoContributions18(q,reverse=false){
+ const e=q.tx.reduce((s,x)=>s+x*x,0);
+ const sample=a=>Float64Array.from({length:257},(_,j)=>{
+   let dot=0;
+   for(let i=0;i<q.tx.length;i++)dot+=q.tx[i]*a[7904+j+i];
+   return dot/e
+ });
+ const a=sample(q.a),b=sample(q.b);
+ if(reverse)for(let j=0;j<b.length;j++)b[j]*=-1;
+ return {a,b,total:a.map((x,j)=>x+b[j])}
+}
+
 function echoPolarity(sign=1){return echoPhasePair(sign,4)}
 function echoPhasePair(sign,gap){
  const r=echoTheory(12,gap),b=r.b.map(v=>sign*v),rx=r.a.map((v,i)=>v+b[i]);
@@ -474,6 +488,15 @@ function setupComparison(root,tab,extended,swap,study,select){
      for(const v of bottom-top<fs*1.2?[l.scale]:bottom-top<fs*2.3?[l.scale,-l.scale]:[l.scale,0,-l.scale])txt(String(v),left-6,Y(v)+fs*.33,muted,'right');
      line(c,left,Y(0),right,Y(0),'#496575');
      if(l.threshold){c.setLineDash([4,4]);line(c,left,Y(l.threshold),right,Y(l.threshold),'#819aa6');c.setLineDash([])}
+     if(l.products){
+       // Each signed bar represents one sample of 2 a[n] b[n] up to the cursor.
+       const {product,end}=l.products;
+       for(let i=0;i<=end;i++){
+         const z=product[i];
+         c.fillStyle=z>=0?mint+'8f':gold+'a0';
+         c.fillRect(X(i/(product.length-1)),Y(0),Math.max(1,span/product.length*.86),Y(z)-Y(0))
+       }
+     }
      for(const [a,col,dashed] of l.waves){
        c.strokeStyle=col;c.lineWidth=w>=680?2:1.55;
        c.beginPath();if(dashed)c.setLineDash([5,5]);
@@ -491,7 +514,17 @@ function setupComparison(root,tab,extended,swap,study,select){
          c.strokeStyle='#54111a';c.lineWidth=2;c.stroke()
        }
      }
-     if(cursor!==null){c.lineWidth=1.2;line(c,X(cursor),top,X(cursor),bottom,'#eaf5ff91')}
+     if(cursor!==null){
+       c.lineWidth=1.2;line(c,X(cursor),top,X(cursor),bottom,'#eaf5ff91');
+       if(el.id==='trace18'){
+         const x=X(cursor);
+         for(const [a,col] of l.waves){
+           const y=Y(a[Math.round(cursor*(a.length-1))]);
+           c.beginPath();c.arc(x,y,fs*(col===mint?.34:col===gold?.2:.27),0,Math.PI*2);c.fillStyle=col;c.fill();
+           c.strokeStyle='#002230';c.lineWidth=1;c.stroke()
+         }
+       }
+     }
    }
    el._plot={left,span}
  }
@@ -520,16 +553,55 @@ function setupComparison(root,tab,extended,swap,study,select){
    const batch=()=>scan||(scan=frozenTable(four[0]));
    // Keep the scrubber width stable while revealing the counterexample.
    $('qRead').insertAdjacentHTML('afterend','<div id="compare17"><button id="challenge16" aria-expanded="false">核验 701 档</button><button id="solve16" hidden>改为 4 ms</button><button id="edge17" title="只移动 0.01 ms，比较保留峰和命中数">比较 3.99 与 4.00 ms</button></div>');
-   let edge=false;
+   const sum=document.createElement('button');
+   sum.id='sum18';sum.textContent='拆开 502 m';sum.setAttribute('aria-pressed','false');lock.after(sum);
+   body.insertAdjacentHTML('beforeend','<section id="parts18" hidden><div class="rs-strip">'+
+     buttons(['12 ms 同相','4 ms 同相','12 ms 原位反相'],'echo18')+'</div>'+
+     canvas('trace18','两路归一化相关值及其和，拖动游标查询')+
+     '<div id="along18">'+buttons(['500 m','502 m','504 m'],'goto18')+'</div><output id="add18"></output></section>');
+   const parts=$('parts18'),trace=$('trace18'),waves=[],axis=slider.parentElement;
+   let edge=false,preset18=0;
+   function change18(active){
+     parts.hidden=!active;sum.setAttribute('aria-pressed',active);
+     $('ctrlCsv').textContent=active?'四组筛峰 CSV':'导出对照 CSV';
+     sum.textContent=active?'四组同步':'拆开 502 m';
+     if(active){
+       $('frozen11').hidden=$('quadPanel').hidden=true;
+       lock.textContent='锁定长脉冲';lock.setAttribute('aria-pressed','false');
+       lock.after(sum);$('along18').prepend(axis);slider.value=8032;preset18=0;
+     }else{
+       $('quadPanel').hidden=false;sum.after(axis)
+     }
+     feedback.hidden=true
+   }
+   sum.onclick=()=>{change18(parts.hidden);paint()};
+   for(const b of parts.querySelectorAll('[data-echo18]'))b.onclick=()=>{preset18=+b.dataset.echo18;paint()};
+   for(const b of parts.querySelectorAll('[data-goto18]'))b.onclick=()=>{slider.value=8000+32*b.dataset.goto18;paint()};
+   trace.onpointerdown=e=>{trace.setPointerCapture(e.pointerId);trace.onpointermove(e)};
+   trace.onpointermove=e=>{
+     if(!e.buttons)return;
+     slider.value=Math.round(7904+256*radiusFromPointer(trace,e));paint()
+   };
    $('edge17').onclick=()=>{
      edge=true;trial=0;
      range.value=+range.value===3.99?4:3.99;
      paint()
    };
+   const scan18=document.createElement('canvas');
+   scan18.id='scan18';scan18.hidden=true;scan18.setAttribute('aria-label','701 档筛峰间隔。青条表示命中两个目标，但仍有误报。点击任一位置查看。');
+   $('qChart').after(scan18);
+   const scanAt=e=>{
+     const u=Math.max(0,Math.min(1,e.offsetX/scan18.clientWidth));
+     range.value=(300+Math.round(700*u))/100;range.dispatchEvent(new Event('input',{bubbles:true}))
+   };
+   scan18.onpointerdown=e=>{scan18.setPointerCapture(e.pointerId);scanAt(e)};
+   scan18.onpointermove=e=>{if(e.buttons)scanAt(e)};
    $('challenge16').onclick=()=>{trial=trial?0:1;edge=false;paint()};
    $('solve16').onclick=()=>{trial=trial===1?2:1;paint()};
    lock.onclick=()=>{
+     if(!parts.hidden)change18(false);
      const active=$('frozen11').hidden;trial=0;edge=false;
+     if(active)$('compare17').append(sum);else lock.after(sum);
      if(active)slider.value=four[0].candidates.slice().sort((i,j)=>four[0].score[j]-four[0].score[i])[0];
      $('frozen11').hidden=!active;$('quadPanel').hidden=active;
      lock.textContent=active?'四组同步':'锁定长脉冲';lock.setAttribute('aria-pressed',active);
@@ -555,11 +627,28 @@ function setupComparison(root,tab,extended,swap,study,select){
    });
    paint=()=>{
      const k=+slider.value;
-     $('quadLocation').textContent=(k/16).toFixed(2)+' m';
+     $('quadLocation').textContent=(k/16).toFixed(4).replace(/0{1,2}$/,'')+' m';
+     if(!parts.hidden){
+       const j=k-7904,mode=preset18;
+       const r=waves[mode]??=echoContributions18(four[mode===1?1:0],mode===2);
+       for(const b of parts.querySelectorAll('[data-echo18]'))b.setAttribute('aria-pressed',+b.dataset.echo18===mode);
+       for(const b of parts.querySelectorAll('[data-goto18]'))b.setAttribute('aria-pressed',k===8000+32*b.dataset.goto18);
+       const pair=[r.a,r.b,r.total],inks=[mint,gold,white];
+       root.querySelector('.ctrl-head b').textContent='502 m 处没有目标，峰从哪里来？';
+       graph(trace,[{truth:true,scale:.8,label:'归一化相关值　·　白线为和',waves:pair.map((a,i)=>[a,inks[i],i<2])}],
+         [494,496,498,500,502,504,506,508,510],j/256,'m');
+       const out=$('add18');
+       out.innerHTML=pair.map((a,i)=>['',' + ',' = '][i]+'<b style="color:'+inks[i]+'">'+['A　','B　',''][i]+a[j].toFixed(6)+'</b>').join('');
+       Object.assign(out.dataset,{a:r.a[j],b:r.b[j],sum:r.total[j],sample:k});
+       note.classList.add('take11');
+       note.textContent=['502 m 处两路同向相加，高于 500 m 和 504 m 处的和。用方向键逐点比较。','脉宽缩短后，502 m 处的和低于 0.12。能否保留双峰还取决于筛峰间隔。','只改变 B 的极性。502 m 处两路几乎抵消，两目标的斜距不变。'][mode];
+       return
+     }
      note.classList.add('take11');
      root.querySelector('.ctrl-head b').textContent=$('frozen11').hidden?titles[sub]:'固定 23 个候选峰，只改筛峰间隔';
      if(!$('frozen11').hidden){
        const q=four[trial===2?1:0],guard=+range.value,r=frozenPeaks(q,guard),top=r.candidates[0]/16;
+       scan18.hidden=trial!==1;
        $('challenge16').setAttribute('aria-expanded',trial>0);
        $('challenge16').textContent=trial?'收起核验':'核验 701 档';
        $('solve16').hidden=!trial;$('solve16').textContent=trial===2?'恢复 12 ms':'改为 4 ms';
@@ -578,7 +667,17 @@ function setupComparison(root,tab,extended,swap,study,select){
        else if(!trial)note.textContent='最强峰 '+top+' m 超出两条容差带。只调间隔，能双中且零误报吗？';
        else if(trial===1){
          const rows=batch()[2],ok=rows.filter(z=>z[4]===2);
-         note.textContent='12 ms 的 '+rows.length+' 档中，双中 '+ok.length+' 档，双中且无误报 '+ok.filter(z=>!z[5]).length+' 档。共 '+new Set(rows.map(z=>z[3])).size+' 种峰位组合，均保留 502 m。'
+         const [c,w,h]=fit(scan18);
+         if(w&&h){
+           c.clearRect(0,0,w,h);
+           rows.forEach((row,i)=>{
+             c.fillStyle=row[4]===2?mint:'#274750';
+             c.fillRect(w*i/701,0,w/701+.35,h)
+           });
+           const x=w*(guard-3)/7;
+           c.fillStyle=gold;c.fillRect(Math.min(w-3,Math.max(0,x-1.5)),0,3,h)
+         }
+         note.textContent='12 ms 的 '+rows.length+' 档中，双中 '+ok.length+' 档，双中且无误报 '+ok.filter(z=>!z[5]).length+' 档。共 '+new Set(rows.map(z=>z[3])).size+' 种峰位组合，均保留 502 m。点青条查双中。'
        }else note.textContent=(r.hit===2&&!r.fp?'达成双中且零误报。':'试试 3.28 ms。')+'保持这个间隔，切回 12 ms 对照。';
        return
      }
@@ -647,9 +746,19 @@ function setupComparison(root,tab,extended,swap,study,select){
      $('den17').textContent=rolling?'回到全程分母':'看累计分母';
      $('tail17').hidden=!rolling;
      $('tail17').textContent=k===8143?'全程末端':'重叠末端';
+     const product=wave(q.a).map((a,i)=>2*a*q.b[i+8000]);
+     const sums=new Float64Array(count+1);
+     let running=0;
+     for(let i=0;i<count;i++){
+       running+=(q.a[8000+i]**2+q.b[8000+i]**2)/F;
+       sums[i]=running?q.cross[8000+i]/running:NaN
+     }
+     sums[count]=sums[count-1];
      graph(el,[
        {label:'分量　a 青　bₛ 橙　·　重叠 '+(144-q.lag)+' 点',overlap:[q.lag/count,143/count],scale:.6,waves:[[wave(q.a),mint],[wave(q.b),gold]]},
+       rolling?{label:'乘积 2abₛ　·　累加至游标',scale:.2,products:{product,end:k-8000},waves:[[product,ice]]}:
        {label:'接收信号　a + bₛ',scale:.6,waves:[[wave(q.rx),ice]]},
+       rolling?{label:'C[n] / D[n]　·　虚线为全程分母',scale:.5,waves:[[energy,ice,true],[sums,gold]]}:
        {label:'累计交叉项 / (E₁ + E₂)　·　全程分母',scale:.3,waves:[[energy,sign?gold:mint]]}
      ],[0,count/4,count/2,count*.75,count],(k-8000)/count,'点');
      const phasor='<svg viewBox="-52 -52 104 104" role="img" aria-label="两路单位载波相量"><circle r="44" fill="none" stroke="#416070"/><path d="M-47 0H47 M0 -47V47" stroke="#335363"/>'+
@@ -668,7 +777,7 @@ function setupComparison(root,tab,extended,swap,study,select){
      $('crossValue').title='累计交叉项 × 10³ 为 '+(q.cross[k]*1000).toFixed(5);
      note.classList.add('take11');
      note.textContent=['两路能量之和再加交叉项 2∫ a bₛ dt，得到叠加能量。','原位反相只改变交叉项的符号。时延差仍为 64 点，两个包络重叠 80 点。','时延差增至 68 个采样间隔。反相不变，包络重叠少了 4 点，能量比主要随重叠量改变。'][sign];
-     if(rolling)note.textContent=!partial?'两路累计能量之和为零，累计能量比未定义。':k<8143?'下方曲线用全程分母。右侧 D[n] 只累加到游标，试着拖到重叠末端。':'重叠结束后，交叉项 C[n] 保持不变。B 的尾段仍使 D[n] 增长，累计能量比向 1 靠近。';
+     if(rolling)note.textContent=!partial?'两路累计能量之和为零，累计能量比未定义。':k<8143?'橙线分母随游标累加，虚线用全程分母。把游标拖到重叠末端。':'重叠结束后，交叉项 C[n] 保持不变。B 的尾段仍使 D[n] 增长，累计能量比向 1 靠近。';
      $('ctrlCsv').textContent='原位 CSV'
    };
    $('ctrlCsv').onclick=()=>saveControl('固定斜距相位对照','B极性,样本,A,B,叠加,交叉项累计,总能量,能量比,相关值,保留峰',
@@ -1426,7 +1535,7 @@ function drawStudy(key,{opts,body,note,canvas,graph,mint,gold,ice,white,muted}){
      graph($('rsLocal'),[{label:n+' 点　·　近端相关值',threshold:.12,scale:.6,waves:[[q.score.slice(0,33),ice]],
        marks:marks(q.test,q.score,0,2)}],[0,8,16,24,32],null,'点');
      caption('读数　'+distance(q.test)+'　 近端误报 '+(q.ghost?'有':'无')+'　 命中 '+q.test.hit+' / 2　误报 '+q.test.fp);
-     const residual=q.maxError<1e-10?'＜10⁻¹⁰':q.maxError<.0001?q.maxError.toExponential(2):q.maxError.toFixed(5);
+     const residual=q.maxError<1e-10?'＜10⁻¹⁰':q.maxError<.001?q.maxError.toExponential(2):q.maxError.toFixed(5);
      const peak=q.earlyIndex?q.earlyValue.toFixed(6):'≈ 0';
      readouts(metric('线性卷积长度',width+' 点')+metric('尾部折回',q.fold+' 点',q.fold?gold:mint)+
        (live?metric('折回 |y| > 10⁻¹²',q.nonzero+' 点',q.nonzero?gold:mint)+metric('最大波形差',residual,q.maxError>1e-10?gold:mint):
@@ -1439,6 +1548,7 @@ function drawStudy(key,{opts,body,note,canvas,graph,mint,gold,ice,white,muted}){
        (q.ghost?'尾部折回，近端相关峰超过 0.12，报出 '+q.test.peaks.find(v=>v<9)+' m 的假目标。':
         q.test.hit<2?'近端假峰消失，第二个读数仍在 ±1 m 容差外。':
         !q.test.peaks.includes(510)?'两个读数都合格，第二个读数仍偏离 510 m。':
+        n===8303?'仅末点 8303 越界，Hann 窗端点为零。波形差小于 10⁻¹⁰，再补 1 点才能完整容纳。':
         n===8302?(phi?'仍有 2 个位置越界。初相 45° 时，倒数第二点为 '+q.linear[8302].toExponential(4)+'，折回后波形已改变。':'仍有 2 个位置越界。末点落在窗端，倒数第二点恰逢载波过零，波形差小于 10⁻¹⁰。'):
         q.fold&&!q.nonzero?'仍有 '+q.fold+' 个位置越界。末点因 Hann 窗为零，波形已在数值精度内吻合。':q.fold?'两个目标都读准了，仍有 '+q.fold+' 个位置折回。':'两个目标都读准了，变换长度可容纳完整的线性卷积。'):
        '上图固定 8192 点，下图逐点重算。选 510 m，追踪卷积尾部怎样折回到近端。'
@@ -1576,7 +1686,12 @@ function drawTail11(el,q){
    }
    c.restore()
  }
- label(w*.5,y+fs*.26,q.fold?'→':'',amber,'center')
+ label(w*.5,y+fs*.26,q.fold?'→':'',amber,'center');
+ // At the last three lengths, the two samples would be invisible at full scale.
+ if(q.nfft>=8301&&q.nfft<=8304&&w>=480){
+   const index=q.fold?q.nfft:8303,v=q.linear[index];
+   label(w*.99,fs*1.1,(q.fold?'折回 ':'保留 ')+index+'　'+(Math.abs(v)<1e-12?'≈ 0':v.toExponential(3)),q.fold?amber:tea,'right')
+ }
 }
 
 // An unfolded strip and a modulo strip share the same sample scale at the seam.

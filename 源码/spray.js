@@ -83,3 +83,57 @@ function makeBowSpray(T,world,uniforms,random) {
  }`});
  const x=new T.Points(geom,mat);x.frustumCulled=false;x.renderOrder=6;world.add(x);return x
 }
+// Entrained air below the same breaking shoulder as the surface foam.
+// Seeds live in vessel coordinates and use the green wake channel. Their
+// submergence, rise and dissolution are deterministic when time is sought.
+function makeBubbleWake(T,world,uniforms,random){
+ const count=7424,g=new T.BufferGeometry(),data=new Float32Array(count*4);
+ for(let i=0;i<data.length;i++)data[i]=random();
+ g.setAttribute('seed',new T.BufferAttribute(data,4));
+ g.setAttribute('position',new T.BufferAttribute(new Float32Array(3*count),3));
+ const m=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,
+   vertexShader:`
+   ${hullWaterline}
+   uniform sampler2D wakeHistory,fftField,swellD;
+   uniform float t,shipX,shipZ,wakeOn,fftOn,waveGain;
+   uniform vec2 resolution;
+   attribute vec4 seed;
+   varying float opacity,phase;
+   void main(){
+     float age=fract(.29*t+seed.z);
+     float signZ=seed.w<.5?-1.:1.;
+     float launch=77.-119.*seed.x;
+     float x=launch-12.34*age/.29;
+     float eddy=sin(1.61*t+.24*x+.93*signZ);
+     float gap=.64+seed.y*seed.y*8.84+1.32*eddy+age*(1.76+1.24*seed.x);
+     float z=signZ*(halfBreadth(x)+gap);
+     vec2 st=(vec2(x,z)+vec2(528.,168.))/vec2(672.,336.);
+     vec2 density=texture2D(wakeHistory,st).rg;
+     float air=mix(.29,clamp(.23+.71*density.g+.26*density.r,0.,1.),wakeOn);
+     float depth=(.35+8.79*seed.w*seed.w)*sin(3.14159265*age)+.89*seed.y;
+     x*=1.007963;
+     vec3 P=vec3(shipX+.936*x-.352*z,-depth,shipZ+.352*x+.936*z);
+     if(fftOn>.5){
+       float wave=texture2D(swellD,P.xz/1600.).x+.8*texture2D(fftField,P.xz/448.).x;
+       P.y+=wave*waveGain*exp(-.12*depth);
+     }
+     vec4 eye=modelViewMatrix*vec4(P,1.);
+     float dist=length(eye.xyz);
+     gl_Position=projectionMatrix*eye;
+     gl_PointSize=clamp(resolution.y*projectionMatrix[1][1]*(.031+.213*seed.x*seed.y)/max(2.,-eye.z),1.,16.);
+     opacity=air*smoothstep(.0,.11,age)*(1.-smoothstep(.53,.98,age))*
+        exp(-.006*dist)*smoothstep(.018,.79,depth)*(1.-smoothstep(12.,49.,-cameraPosition.y));
+     phase=eddy;
+   }`,fragmentShader:`
+   varying float opacity,phase;
+   void main(){
+      vec2 uv=gl_PointCoord-.5;
+      float r=length(uv*vec2(.96,1.04));
+      float edge=1.-smoothstep(.36,.49,r);
+      float rim=smoothstep(.14,.36,r)*(.65-.54*uv.y+.14*phase);
+      vec3 hue=mix(vec3(.073,.26,.32),vec3(.76,.96,1.),rim);
+      gl_FragColor=vec4(hue,min(.78,opacity*edge*(.46+1.21*rim)));
+   }`});
+ const plume=new T.Points(g,m);plume.frustumCulled=false;plume.renderOrder=6;
+ plume.visible=false;world.add(plume);return plume
+}

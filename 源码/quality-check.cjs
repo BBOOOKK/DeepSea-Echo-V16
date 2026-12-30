@@ -5,7 +5,7 @@ const {chromium}=require('playwright-core'),assert=require('assert'),path=requir
  let p=await b.newPage({viewport:{width:1366,height:768}}),errs=[];
  p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,300))});
  p.setDefaultTimeout(18000);
- const src=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V17.0-2K离线演示.html')).href;
+ const src=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V18.0-2K离线演示.html')).href;
  await p.context().setOffline(true);
  await p.emulateMedia({reducedMotion:'no-preference'});await p.goto(src);await p.click('#glIntro');
  for(const [time,view,name] of [[2,3,'sunrise'],[10,3,'bow'],[15,1,'dive'],[19,1,'underwater']]){

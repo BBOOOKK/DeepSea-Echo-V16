@@ -1,7 +1,7 @@
 // node lab16-test.cjs [entry] [output]
 const {chromium}=require('playwright-core'),fs=require('node:fs'),url=require('node:url'),path=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
- const file=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V17.0-2K离线演示.html')).href;
+ const file=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V18.0-2K离线演示.html')).href;
  const dir=path.resolve(process.argv[3]||'qa');
  fs.mkdirSync(dir,{recursive:true});
  const b=await chromium.launch({channel:process.env.ECHO_BROWSER||(process.platform==='win32'?'msedge':'chrome'),headless:true});
@@ -52,7 +52,8 @@ const {chromium}=require('playwright-core'),fs=require('node:fs'),url=require('n
     await p.click('[data-step10="'+id+'"]');
     assert.equal(await p.getAttribute('#rsPad','data-actual'),String(n));
     assert.equal(await p.getAttribute('#rsPad','data-fold'),String(fold));
-    if(n===8302||n===8303)assert((await p.innerText('#ctrlNote')).includes(fold+' 个位置越界'));
+    if(n===8302)assert((await p.innerText('#ctrlNote')).includes(fold+' 个位置越界'));
+    if(n===8303)assert.match(await p.innerText('#ctrlNote'),/末点 8303 越界.*再补 1 点/);
   }
   await shot('pad16-8302');await fit('pad16');
   await p.click('#phase16');assert.match(await p.innerText('#ctrlNote'),/1.6366e-4/);await shot('pad16-45');

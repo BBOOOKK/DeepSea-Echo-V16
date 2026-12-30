@@ -178,6 +178,11 @@ void main(){
      float column=exp(-.054*abs(cameraPosition.y)-.009*dist);
      c*=1.-.51*keelShade*(1.-.47*edge);
      c+=vec3(.082,.163,.161)*column*scatter17*bleed;
+     // Inside the boat shadow, retain the same subsurface wake density
+     // visible just before immersion. Attenuate as it drifts astern.
+     float entrained18=sat(.81*turbulence.g+.16*turbulence.r);
+     float drift18=n(vec2(.186*(waterline.x+12.34*t),.67*shellGap)+.73*fft.xy);
+     c+=vec3(.176,.365,.352)*entrained18*column*(.42+.58*drift18);
      float upBlend=smoothstep(-.11,.18,-eye.y+.046*(band-.5));
      c=mix(watercol(gl_FragCoord.y/resolution.y,gl_FragCoord.x/resolution.x),c,.28+.72*upBlend);
    }
@@ -521,6 +526,14 @@ void main(){
     foam=sat(foam+.73*crest17*(.42+.57*flecks));
     col+=vec3(.008,.091,.083)*(1.-shade)*(.48*recede17+.73*crest17);
     froth*=1.-vec3(.21,.13,.094)*recede17;
+    // Neighbouring streams have different lifetimes. Stretch crests
+    // with the vessel speed and preserve gaps in newly aerated streaks.
+    float slip18=n(vec2(.127*(waterline.x+12.34*t),.87*shellGap)+1.31*fft.xy);
+    float fingers18=smoothstep(.39,.83,.71*slip18+.29*lace);
+    float patch18=amid*travel*exp(-.071*sq(shellGap-3.71));
+    foam*=1.-patch18*(.19+.31*(1.-fingers18))*(1.-crown17*.57);
+    foam=sat(foam+.35*patch18*fingers18*turbulence.r);
+    col+=vec3(.006,.068,.084)*patch18*turbulence.g*(1.-foam);
     // Warm narrow rims catch low-angle light, leaving the troughs cool.
     froth+=sunlightColor()*(1.-shade)*crown17*rim*(.11+.27*flecks);
  }

@@ -6,7 +6,7 @@ const preview=process.argv[2]==='--preview';
 if(preview&&!process.argv[3])throw Error('请提供临时预览目录');
 const dir=preview?path.resolve(process.argv[3]):path.resolve(__dirname,'..');
 if(preview&&dir===path.resolve(__dirname,'..'))throw Error('临时预览请使用独立目录');
-const desk=preview?pathToFileURL(path.resolve(__dirname,'index.html')).href:'./深海回响-V17.0-2K离线演示.html';
+const desk=preview?pathToFileURL(path.resolve(__dirname,'index.html')).href:'./深海回响-V18.0-2K离线演示.html';
 // Independent previews never reuse a production poster from an older build.
 const previewPoster=path.join(dir,'poster.jpg');
 const cover=preview?(fs.existsSync(previewPoster)?previewPoster:path.resolve(__dirname,'封面/flight23.jpg')):path.resolve(__dirname,'封面/flight23.jpg');
@@ -18,8 +18,8 @@ for(const s of shots){
  frames+=s.len;seen.add(s.k)
 }
 if(!preview)for(const film of ['五分钟宣传片']){
- const filename='深海回响-V17.0-'+film+'-2K60.mp4';
- if(![filename,"-V17.0-.-2K60.mp4"].some(n=>fs.existsSync(path.join(dir,n))))throw Error('缺少课堂视频 '+filename)
+ const filename='深海回响-V18.0-'+film+'-2K60.mp4';
+ if(![filename,"-V18.0-.-2K60.mp4"].some(n=>fs.existsSync(path.join(dir,n))))throw Error('缺少课堂视频 '+filename)
 }
 if(frames!==total)throw Error('主片时长与章节总长度不一致');
 // Store values, never CSS pixel coordinates. The display takes the most recent
@@ -38,8 +38,8 @@ const takes=inputs.map(({sel,t,state})=>{
  if(![0,45].includes(phase))throw Error('实操初相无效 '+t);
  return [frame,view,value,wall,phase]
 });
-if(!preview&&![3.28,9.84,8216,8233,8266,8302,8304].every(n=>takes.some(a=>a[2]===n)))throw Error('缺少实操读数');
-if(!preview)for(const [frame,length,phase] of [[13406,8302,0],[13407,8302,45],[13488,8304,45]]){
+if(!preview&&![3.28,9.84,8216,8233,8266,8302,8303,8304].every(n=>takes.some(a=>a[2]===n)))throw Error('缺少实操读数');
+if(!preview)for(const [frame,length,phase] of [[13260,8266,0],[13275,8302,0],[13373,8302,0],[13374,8302,45],[13494,8303,45],[13578,8304,45],[13679,8304,45]]){
  const snap=takes.findLast(x=>x[0]<=frame);
  if(snap?.[2]!==length||snap?.[4]!==phase)throw Error('补零接手的点数或初相与录制事件不一致 '+frame)
 }
@@ -50,5 +50,5 @@ const page=fs.readFileSync(path.join(__dirname,'player.html'),'utf8')
  .replace('PLACEHOLDER_TIMELINE',JSON.stringify({shots,sections,fps,total,takes,motion,warp}));
 if(/PLACEHOLDER_/.test(page))throw Error('播放器模板中仍有未填项');
 fs.mkdirSync(dir,{recursive:true});
-fs.writeFileSync(path.join(dir,'深海回响-V17.0-课堂播放.html'),page);
+fs.writeFileSync(path.join(dir,'深海回响-V18.0-课堂播放.html'),page);
 console.log('课堂播放',shots.length,'段',total/fps,'秒',new Set(shots.map(s=>s.route)).size,'种实验入口');

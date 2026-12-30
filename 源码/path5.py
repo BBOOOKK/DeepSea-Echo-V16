@@ -1,4 +1,4 @@
-"""Build the 60 fps opening from the modelled window crossing and V17 camera controls."""
+"""Build the 60 fps opening from the modelled window crossing and V18 camera controls."""
 from pathlib import Path
 import numpy as np,json
 from scipy.interpolate import CubicSpline
@@ -57,12 +57,17 @@ keys=np.array(keys)
 initial=(keys[1,1:]-keys[0,1:])/2
 final=[.936*12.34,0,.352*12.34+4,0,0,0,0]
 e=CubicSpline(keys[:,0],keys[:,1:],bc_type=((1,initial),(1,final)))(t)
-# Above the avenue the lower flag view crosses the treetop near frame
-# 758. A local rise with zero endpoint speed and acceleration clears the
-# foliage. Compensate the tilt toward poles about 30 m from the eye.
-arch=np.clip(1.-((t-12.58)/1.36)**2,0.,1.)**3
-e[:,1]+=2.*1.22*arch
-e[:,4]-=np.arctan2(1.22*arch,31.)
+# Stay below the sight line from the school flags to the roof parapet.
+# Change height and pitch together, keeping the centre pole in frame. The
+# near terrace has shorter crowns in campus.js, checked against all frames.
+def smooth(x):
+    u=np.clip(x,0.,1.)
+    return u**3*(10+u*(-15+6*u))
+drop=1.84*smooth((t-9.6)/1.99)*smooth((14.66-t)/2.01)
+dist=np.maximum(10.,np.hypot(e[:,0]/2,(e[:,2]+290)/2+62))
+rise=np.maximum(0.,14.-(e[:,1]-8)/2.)
+e[:,1]-=2*drop
+e[:,4]+=np.arctan2(rise+drop,dist)-np.arctan2(rise,dist)
 # Remove the steering jerk once the camera releases the flags. Blend only
 # the yaw curvature, leaving the eye path, flag interval and gate pose intact.
 from scipy.ndimage import gaussian_filter1d
@@ -73,11 +78,25 @@ e[:,3]+=tap*(gaussian_filter1d(yaw,30)-yaw)
 # Dampen the second sweep over the campus road. This only changes gaze,
 # never the physical eye trajectory, lens or surveyed classroom crossing.
 # Preserve the direction on either side of the blend with a quintic ramp.
-def ease17(x):
- u=np.clip(x,0.,1.)
- return u**3*(10+u*(-15+6*u))
-tap=ease17(np.minimum((t-15.66)/1.84,(27.24-t)/2.4))
-e[:,3]+=tap*(gaussian_filter1d(e[:,3],33)-e[:,3])
+# Lengthen the focus pull from the window. Interpolate the field angle
+# rather than the lens ratio so magnification changes smoothly.
+hfov=2*np.arctan(.5/e[:,5])
+weight=smooth((t-6.7)/1.1)*smooth((13.33-t)/1.83)
+hfov+=weight*(gaussian_filter1d(hfov,46)-hfov)
+e[:,5]=.5/np.tan(hfov/2)
+# Keep the track through the window unchanged while the line of sight
+# catches up with the flags. Avoid simultaneous peak pan and peak zoom.
+entry=smooth((t-6.7)/1.14)*smooth((11.95-t)/1.91)
+e[:,3]+=entry*(gaussian_filter1d(e[:,3],39)-e[:,3])
+# Replace the whip above the road by a longer turn, starting at the side
+# of the gate. Anchor the moment the inscription is facing the viewer.
+tap=smooth(np.minimum((t-14.36)/4.34,(27.2-t)/3.20))
+e[:,3]+=tap*(gaussian_filter1d(e[:,3],64)-e[:,3])
+# Give both wings extra headroom during the longer yaw blend. Ease the
+# camera back above the water and continue a little further north. No
+# gate geometry or nominal lens angle is altered to fit the framing.
+e[:,2]+=2.*5.13*smooth((t-15.24)/2.28)*smooth((22.93-t)/3.53)
+e[:,0]+=2.*5.52*smooth((t-17.48)/1.87)*smooth((22.74-t)/3.27)
 # 3D-BOX rail referenced to its endpoint chord. Carry the lateral movement
 # and bank into the release from shore, vanishing before deck approach.
 rail=np.asarray(json.loads((base/'建模/LibTV下降轨迹.json').read_text())['samples'])
@@ -98,7 +117,7 @@ for field in [yaw,e[:,3]]:
  print('Gate pan, speed + accel',speed[780:960].min(),speed[780:960].max(),abs(acc[780:960]).max())
 # Check the horizontal field of view and its rate near the three flagstaffs.
 hfov=np.degrees(2*np.arctan(.5/e[:,5]))
-for lo,hi in [(10.5,14.31),(17.45,18.83)]:
+for lo,hi in [(6.7,11.31),(10.5,14.31),(17.45,18.83)]:
  a=hfov[round(lo*60):round(hi*60)+1]
  print(lo,hi,'HFOV',a.min(),a.max(),'max abs rate',abs(np.diff(a)).max()*60)
 assert np.allclose(d[426],e[402])

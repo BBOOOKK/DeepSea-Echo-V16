@@ -8,7 +8,7 @@
  landing.innerHTML=`
  <div class="harbour">
   <div class="seaStill">${scenes.map(([n,alt,key],i)=>'<img alt="'+alt+' · 三维示意" src="'+key+'" '+(i===2?'class="selected"':'')+'>').join('')}</div>
-  <div class="bearing"><span>${art.outerHTML}中国海洋大学<i></i>信号与系统</span><a id="lectureLink" title="查看影片章节" href="${path}深海回响-V17.0-课堂播放.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h17M3 12h9M3 19h9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 11l7 4.5-7 4.5z" fill="currentColor"/></svg>章节</a></div>
+  <div class="bearing"><span>${art.outerHTML}中国海洋大学<i></i>信号与系统</span><a id="lectureLink" title="查看影片章节" href="${path}深海回响-V18.0-课堂播放.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h17M3 12h9M3 19h9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 11l7 4.5-7 4.5z" fill="currentColor"/></svg>章节</a></div>
   <div class="voyage">
    <div class="coverText">
     <div class="lat"><span></span><span id="siteName">科考船　·　东方红3</span></div>

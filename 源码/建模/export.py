@@ -85,7 +85,7 @@ def export(dst):
         batches.append([int(ink),len(v),len(ind),base64.b64encode(data).decode('ascii'),prefix,medium])
         count+=len(ind)//3
     assert count>10000
-    payload={'name':'Dong Fang Hong 3','revision':'17.0','scaleX':ratio,'panes':panes,'midTriangles':sum(a[5] for a in batches)//3,'coarseTriangles':sum(a[4] for a in batches)//3,'triangles':count,'objectCount':len(names),'parts':batches}
+    payload={'name':'Dong Fang Hong 3','revision':'18.0','scaleX':ratio,'panes':panes,'midTriangles':sum(a[5] for a in batches)//3,'coarseTriangles':sum(a[4] for a in batches)//3,'triangles':count,'objectCount':len(names),'parts':batches}
     Path(dst).write_text('/* Blender asset. See 建模/export.py and vessel.js. */\nconst DFH3Mesh='+json.dumps(payload,separators=(',',':'))+';\n',encoding='utf8')
     print('Web asset:',len(names),'objects,',len(batches),'materials,',count,'triangles,',Path(dst).stat().st_size,'bytes')
 if __name__=='__main__':

@@ -1059,6 +1059,40 @@ for side in (-1,1):
     for z in (3.33*side,7.29*side,11.14*side):
         span('外走道支承 / Beam knee',(41.04,36.46,z),(43.297,37.592,z),.121,.236,STEEL,.01)['detail_rank']=1
         block('甲板梁 / Beam',42.906,37.531,z,3.839,.219,.184,WHITE)['detail_rank']=1
+section='05s · 驾驶台采光与防结露 / Bridge vents and lights'
+# Interior geometry, not silhouettes painted on the glass. Fixed framing
+# and a second depth plane let the deck lights slip past the tilted reveals.
+for side in (-1,1):
+    for x in [28.6,35.6,39.2]:
+        for z in (3.46*side,8.56*side):
+            block('内衬开口 / Recess',x,41.592,z,1.891,.092,.474,TRIM,.027)['detail_rank']=1
+            block('航行照明 / Lamp strip',x,41.531,z,1.752,.038,.329,LAMP,.015)['detail_rank']=1
+        block('顶棚压条 / Headliner',x+1.506,41.596,7.723*side,.158,.081,15.142,STEEL)['detail_rank']=1
+    # Top-mounted blackout tracks and narrow folded curtains stay clear
+    # of both the wing consoles and the seat pedestals.
+    tube('遮光轨 / Partition rail',(24.61,41.48,side*1.09),(24.61,41.48,side*14.92),.057,METAL,10)['detail_rank']=1
+    for k in range(8):
+        z=side*(13.23+k*.21)
+        y=39.991+.016*sin(2*k)
+        block('褶帘 / Blackout fold',24.63+.14*cos(2.14*k),y,z,.274,2.934,.237,SEAL if k%3 else TRIM,.064)['detail_rank']=1
+    # A second pair of verticals inboard of the bridge wings.
+    for x in [24.66,30.02]:
+        z=11.26*side
+        tube('围柱 / Lined post',(x,38.61,z),(x,41.661,z),.124,METAL,10)['detail_rank']=1
+        for y in [38.687,41.5]:
+            tube('柱座 / Socket',(x,y-.072,z),(x,y+.072,z),.189,STEEL,10)['detail_rank']=2
+    for zabs in [1.19,3.58,5.975,8.38,10.62]:
+        z=zabs*side
+        block('风挡送风 / Demister duct',44.539,38.859,z,.451,.314,2.116,STEEL,.06)['detail_rank']=1
+        block('导风口 / Grille',44.589,39.026,z,.247,.026,1.84,DARK)['detail_rank']=2
+        for k in (-1,0,1):
+            block('叶片 / Gills',44.581+.082*k,39.048,z,.032,.036,1.87,METAL)['detail_rank']=2
+        tube('导管 / Air line',(44.516,38.941,z),(43.485,38.945,z),.112,SEAL,8)['detail_rank']=2
+    # Electrical penetrations along the brow, fastened by hangers.
+    for z in [2.37*side,7.11*side,11.36*side]:
+        tube('天线馈线 / Cable duct',(43.51,41.435,z),(45.389,41.435,z),.074,STEEL,8)['detail_rank']=1
+        for x in [43.78,44.96]:
+            block('吊箍 / Saddle',x,41.525,z,.113,.219,.223,TRIM)['detail_rank']=2
 section='06 · 甲板属具与桅杆 / Fittings' 
 fittings=json.loads(subprocess.check_output([node,str(HERE/'hardware.cjs')],cwd=HERE))
 for key,g in fittings.items():

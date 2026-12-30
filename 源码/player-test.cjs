@@ -3,7 +3,7 @@ const {chromium}=require('playwright-core'),url=require('url'),path=require('pat
 const preview=process.argv[2]==='--preview';
 if(preview&&!process.argv[3])throw Error('请提供临时预览目录');
 const target=preview?path.resolve(process.argv[3]):path.resolve(__dirname,'..');
-const file=target.endsWith('.html')?target:path.join(target,'深海回响-V17.0-课堂播放.html');
+const file=target.endsWith('.html')?target:path.join(target,'深海回响-V18.0-课堂播放.html');
 const output=preview?path.dirname(file):path.resolve(__dirname,'qa');
 const {shots:timeline,total:frames,fps:rate}=require('./timeline.cjs');
 const point=(k,offset=0)=>timeline.find(s=>s.k===k).start/rate+offset;
@@ -65,6 +65,10 @@ const entry=url.pathToFileURL(file).href;
  for(const width of [1366,390,320]){
    await p.setViewportSize({width,height:width===1366?768:785});
    await click('#menu');await snap('player'+width);
+   assert(await p.evaluate(()=>[...$('fast15').children].every(b=>{
+     const r=b.getBoundingClientRect();
+     return r.left>=0&&r.right<=innerWidth+.5&&r.top>=$('drawer').querySelector('.bar').getBoundingClientRect().bottom-.5&&r.bottom<innerHeight
+   })),width+' 定位按钮被遮挡');
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&$('transport').scrollWidth<=innerWidth+1));await click('#hide')
  }
  await p.setViewportSize({width:1440,height:900});
@@ -135,7 +139,7 @@ const entry=url.pathToFileURL(file).href;
  });
  for(const key of routes){
    if(key==='campus')continue;
-   const frame=(key==='pair4'?timeline.findLast(s=>s.route===key):timeline.find(s=>s.route===key)).start;
+   const frame=(key==='quad'?timeline.find(s=>s.k===35):key==='pair4'?timeline.findLast(s=>s.route===key):timeline.find(s=>s.route===key)).start;
    await seekFrame(frame);
    assert((await p.getAttribute('#practice','href')).endsWith('#'+key));
    if(key==='conv')await p.locator('#seek').focus();
@@ -178,11 +182,11 @@ const entry=url.pathToFileURL(file).href;
  // Work in an isolated temporary directory. The user's film is never renamed.
  if(!preview){
    const tmp=fs.mkdtempSync(path.join(output,'release-name-'));
-   const local=path.join(tmp,path.basename(file)),other=path.join(tmp,'-V17.0-.-2K60.mp4');
+   const local=path.join(tmp,path.basename(file)),other=path.join(tmp,'-V18.0-.-2K60.mp4');
    try{
      fs.copyFileSync(file,local);
      const alt=path.join(target,path.basename(other));
-     const full=path.join(target,'深海回响-V17.0-五分钟宣传片-2K60.mp4');
+     const full=path.join(target,'深海回响-V18.0-五分钟宣传片-2K60.mp4');
      fs.linkSync(fs.existsSync(full)?full:alt,other);
      const testPage=await ctx.newPage();
      await testPage.goto(url.pathToFileURL(local).href+'#at-9522');

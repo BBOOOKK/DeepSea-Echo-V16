@@ -242,7 +242,7 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
  }
  report.flight={file:'从课堂到甲板.blend',frames:flight.length,window:402,deck:1920};
  function take(f){
-   const sec=realClock14<32 ? f/60 : realClock14-286.0;if(realClock14<32)window.answerBoard14?.(0);
+   const sec=realClock14<32 ? f/60 : realClock14-286.0;if(realClock14<32)window.answerBoard14?.(-Math.max(0,1-Math.min(1,f/60/.97)));
    window.cleanFeed=true;window.keelTime=null;window.flightTime=sec;
    window.departTime=sec-32;window.departFraction=0;window.diveSun=realClock14<32?1:0;window.outbound=sec;
    cameraView=3;film=-1;lightMode=realClock14<32?1:2;ocean.campus(0);
@@ -332,9 +332,18 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
    return x.slice(1).map((v,k)=>{
       const j=k+1;
       const m=n=>(a[n+1][j]-a[n-1][j])/(a[n+1][0]-a[n-1][0]);
-      return lerp(v,z[j],u*u*(3-2*u))+dt*u*(1-u)*((1-u)*m(i)-u*m(i+1))
+      const base=lerp(v,z[j],u*u*(3-2*u))+dt*u*(1-u)*((1-u)*m(i)-u*m(i+1));
+      if(z[0]!==287)return base;
+      // Across the last 42 frames match pose, velocity and acceleration of
+      // the reverse path. Use the four measured samples nearest the join.
+      const h=60*(sec-287),p0=flight[429][k],p1=flight[428][k],p2=flight[427][k],p3=flight[426][k];
+      const target=p0+h*(p1-p0)+h*(h-1)/2*(p2-2*p1+p0)+h*(h-1)*(h-2)/6*(p3-3*p2+3*p1-p0);
+      const w=clamp(u*1.28);
+      return lerp(base,target,w*w*w*(10-15*w+6*w*w))
    })
  }
+ const optic18=[286+58/60,286+59/60,287,287+1/60,287+2/60,287.45].map(t=>[t,...railPose(t)]);
+ report.camera.roomJoin=optic18;
  function lens(t,deck){
    window.opticalDive=false;window.departFraction=0;window.diveSun=0;
    window.flightTime=window.keelTime=window.returnElapsed=window.outbound=null;
@@ -366,6 +375,10 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
    };
    ocean.paint(...oceanArgs,realClock14,!deck,deck);c.drawImage($('gl'),0,0,W,H)
  }
+ const split18=echoContributions18(matrix[0]);
+ const mid18=[96,128,160].map(i=>[i/16+494,split18.a[i],split18.b[i],split18.total[i]]);
+ if(!split18.total.every((v,i)=>abs(v-matrix[0].score[7904+i])<1e-10)||abs(mid18[1][3]-.6930758161)>1e-8)throw Error('分路相关复核失败');
+ report.checks.sum18=mid18;
  const compare=studyPolicies().groups,swath=document.createElement('canvas');
  if(compare[5].hits!==45||compare[5].bg!==25||compare[5].fp!==25)throw Error('门限对照未通过');
  report.checks.threshold=compare.slice(3,6).map(a=>[a.hits,a.fp,a.bg]);
@@ -427,6 +440,15 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
  const fp=compare[5].list.flatMap((r,k)=>r.fpAt.map(d=>[k,d]));
  if(fp.length!==25||fp.some(([k,d])=>!compare[5].list[k].blankAt.includes(d))||mid[3].test.peaks.join()!=='500,510')throw Error('误报或补零对照异常');
  report.checks.falsePositions=fp;report.checks.paddedPeaks=mid.map(v=>v.test.peaks);report.checks.moved=echoEnergy(slices[4]);
+ // Signal beside the 120.25 m marker is the actual matched-filter
+ // response of Cargo41, not the raw audio waveform.
+ const cargo=fp[0][0], bg18=new Float64Array(N);
+ correlate(records[cargo],tx,bg18,energy(tx));
+ const shots18=compare.map(r=>bg18.map((x,i)=>r.sigma*x+quiet.score[i]));
+ const dry18=bg18.map(x=>x*.70),ship18=compare[5].list.slice(cargo,cargo+6);
+ const nHit18=ship18.reduce((a,b)=>a+b.hit,0),nFp18=ship18.reduce((a,b)=>a+b.fp,0);
+ report.checks.cargo18=[cargo,fp[0][1],shots18[5][1924],dry18[1924],nHit18,nFp18];
+ if(nHit18!==12||nFp18!==25||fp[0][1]!==120.25||dry18[1924]<.3553)throw Error('留出信号不符');
  function field(t,a){
    // Scatter in camera coordinates in a moving column of water. Three
    // depth ranges drift at different speeds; leave room around the signal.
@@ -506,7 +528,7 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
    return 17+2*b+2*E(b,0,8)
  }
  report.camera.reference=board;
- report.camera.libTV16={...previs,uses:['下降速度','横移与纵深','返航弧线与焦距','跟船横滚']};
+ report.camera.libTV16={...previs,uses:['下降速度','横移与纵深','返航弧线与焦距','跟船横滚','Cargo41 定位推近','NOAA 第八、九次发射追踪']};
  // Use a 27 mm horizontal reference in the return orbit. Blend out to
  // a longer lens as the deck fills the centre of the frame.
  const lens27=report.camera.libTV16.lensMM/36;
@@ -514,16 +536,16 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
  // Real cursor sample at each input event, held until the next event.
  // Continuous crop and a matched cursor wipe, never two pages superimposed.
  async function operate14(sec){
-   const second=sec>=213,st=second?213:99,dt=sec-st;
+   const second=sec>=211,st=second?211:98,dt=sec-st;
    await loadInput(sec);
    const j=Math.max(0,recorded.findLastIndex(d=>sec+1e-6>=d.t)),a=recorded[j],b=recorded[j+1]||a;
    const q=clamp(1-(b.t-sec)/Math.max(.04,Math.min(b.t-a.t,.98)));
    const u=b.action==='open'?0:a.action==='drag'&&b.action==='drag'?q:q*q*(3-2*q);
    const px=lerp(a.x,b.x,u),py=lerp(a.y,b.y,u)-.048*sin(PI*u)*Math.min(1,abs(a.y-b.y)*3);
    const push=second?E(dt,.16,2.5):E(dt,.3,3.1);
-   const easing=sin(PI*dt/14)**2;
+   const easing=sin(PI*dt/(second?17:16))**2;
    const zoom=1+easing*(second?.021:.019)*(.82+.18*push)*Math.min(1,Math.abs(sec-(second?221:107.5))**2);
-   const x=W*(1-zoom)*(second?.546:.51),y=H*(1-zoom)*(second?.42:.45)-(second?11:9)*push*easing;
+   const x=W*(1-zoom)*(second?.546:.51),y=H*(1-zoom)*(second?.42:.45);
    c.save();c.translate(x,y);c.scale(zoom,zoom);c.drawImage(a.frame,0,0,W,H);
    const xp=px*W,yp=py*H,age=sec-a.t;
    if(a.action==='click'&&age<.74)alpha((1-age/.74)**1.65,()=>point(xp,yp,13+84*age,mint,false));
@@ -535,7 +557,7 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
  }
  // Preserve a single wavefront while passing into the actual interactive chart.
  // The aperture opens around the quantity being measured. At no time are two
- // independent plots blended, including on frame 5940, 6780, 12780 or 13620.
+ // independent plots blended, including on frame 5880, 6840, 12660 or 13680.
  function iris15(p,centre,tilt){
    c.beginPath();
    for(let j=0;j<=1;j++)for(let k=0;k<=120;k++){
@@ -549,7 +571,7 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
  async function scene(f){
    const sec=f/fps;realClock14=sec;
    const i=warp.findIndex(k=>k[1]>=f/fps),[s0,t0]=warp[Math.max(0,i-1)],[s1,t1]=warp[Math.max(1,i)];
-   const f1=E(sec,98.04,99)*(1-E(sec,113,113.86)),f2=E(sec,212.16,213)*(1-E(sec,227,227.87)),mix=Math.max(f1,f2);
+   const f1=E(sec,98-1/fps,98.63)*(1-E(sec,113.46,114)),f2=E(sec,211-1/fps,211.62)*(1-E(sec,227.51,228)),mix=Math.max(f1,f2);
    const t=sec>=275?282+(sec-275)*.72:s0+(s1-s0)*(sec-t0)/(t1-t0),B=(a,b,d=1.16)=>E(t,a,a+d)*(1-E(t,b-d,b)),L=(a,b,fn,d)=>alpha(B(a,b,d),fn);
    const U=(a,b)=>E(t,a,b),soft=(a,b)=>E(t,a,b,'soft');
    const label=(a,x,y,v,s=48,col=white,align='center')=>spell(t,a,x,y,v,s,col,align);
@@ -573,6 +595,20 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
      const v=onboard14(sec);
      window.opticalDive=true;window.flightTime=null;window.departTime=v<26?lerp(sec-32,-35.25/12.34,E(v,18,24.2)):null;window.diveSun=1;window.departFraction=0;
      window.outbound=v<17.6?v:null;ocean.campus(window.outbound==null?null:1);background(v,0);wash(vignette);
+     // The crest breaks into rising bubbles as the eye dives. Keep the
+     // underwater glow alive while the lens adapts below the keel.
+     if(sec>40.7&&sec<44.1){
+       const u=E(sec,40.7,41.07)*(1-E(sec,41.19,43.74)),a=sec-41;
+       mist(1220-223*a,27,1540,'#79d5cf',.34*u);
+       alpha(E(sec,40.94,41.17)*(1-E(sec,42.55,44.1)),()=>{
+         const [x,y]=ocean.keelPoint(),align=E(sec,41.9,43.5);
+         for(let i=0;i<134;i++){
+           const depth=rand(i+78),q=frac(rand(18+i)-a*(.18+.38*depth));
+           const r=1+7*depth**3,px=lerp(1117+843*(rand(i+620)-.5)+318*(q-.5),clamp(x)*W,.49*align)+37*sin(i+2.5*a),py=q*1290-98;
+           alpha(4*q*(1-q),()=>{point(px,py,r,'#bbfbff62',false);point(px-r*.36,py-r*.32,.3*r,'#ffffffa4')})
+         }
+       })
+     }
      L(36.33,41.83,()=>{
        const x=135-27*U(34,42);
        [...'深海回响'].forEach((a,i)=>label(36.33+i*.11,x+i*(139+2.45*(t-34)),779,a,130,white,'left'));
@@ -595,8 +631,8 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
      const detail16=.74*Math.max(B(67,80,3),B(102,126,2.4),B(141,165,2),B(171,193,3),B(196,221,3),B(228,240,2));
      field(t,Math.max(.095*B(59,242,6),depth*(t<239?.51:.52),detail16*.925));wash(vignette);
      // Measure slant range. The two bearings differ. Never depict two targets 4 m apart.
-     L(54.2,61.66,()=>{
-       const p=U(55.88,58.24),fold=U(58.39,59.6);
+     L(54.2,59.56,()=>{
+       const p=U(55.88,58.24),fold=U(57.86,58.72);
        const lift=U(55.18,57.62),sy=oceanArgs[2]*.61/(500*oceanArgs[1]/1280);
        const src=[258+54*lift,554],ends=targets.slice(0,2).map(({d,a},j)=>{
          const [u,v]=ocean.projectWorld(d*cos(a),-d*sin(a)*sy,0);
@@ -616,17 +652,51 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
          stroke(135,v=>path(v*p),col,3.2);
          spark(...path(p),col);alpha(U(56.89,58.35),()=>{const [x,y]=path(1);callout(x,y-(j?lerp(-78,104,fold):56),delay+' m',54,col)});
        }
-       alpha(U(59.13,59.96),()=>{
+       alpha(U(58.57,58.89),()=>{
          rule(874,684,1089,684,white,2.6);for(let a of [874,1089])rule(a,668,a,700,white,2);
          callout(981,764,'5.33 ms',57,gold)
        })
      });
-     L(61.02,65.79,()=>{
-       const x=960+100*cos(.34*t),y=630+25*sin(.52*t),p=soft(61.1,63.22);
-       alpha(B(61.2,65.77,.8)*p,()=>acoustic16(matrix[0].score,7890,8174,x-1065*142/180,y,2130*142/180,343,t*.57,mint));
-       emit(matrix[0].score,7852,8212,x-1065,y,2130,343,mint,p);
-       label(61.86,x,274,'502 m',118,rose);alpha(U(62,63),()=>pulse(x,y-343*matrix[0].score[8032],rose,t*.32))
-     });
+     // Correlation is linear. Draw each term at its own measured height.
+     // Stack B on A, aligned by integer lag. The two coloured stems meet
+     // the white curve precisely at k=8032, without smoothing the peaks.
+     L(58.87,65.46,()=>{
+       const x=960+24*sin(sec*.68),join=E(sec,54.52,56.89),finish=E(sec,56.85,57.84);
+       const pitch=7.62+1.28*finish,base=523+42*join,amp=234+105*join;
+       const X=i=>x+(i-128)*pitch;
+       const shade=E(sec,53.2,54.26)*(1-E(sec,59.1,60));
+       alpha(.55*shade,()=>wash('#011627'));
+       const A=split18.a,B=split18.b,R=split18.total,lo=128;
+       const Y=base-198*(1-join),Z=base+186*(1-join);
+       const cursor=E(sec,53.38,54.35);
+       const lead=[E(sec,53.13,54.29),E(sec,53.38,54.56)];
+       rule(x,238,x,782,glass+'9a',2,[6,8]);
+       for(const [j,a,y,col] of [[0,A,Y,mint],[1,B,Z,gold]]){
+         const n=Math.floor(lead[j]*256);
+         rule(0,y,W,y,grid,1.8);
+         if(n)alpha(1-.88*finish,()=>draw(n,(_,i)=>[X(i),y-amp*(a[i]+(j?join*A[i]:0))],col,3));
+         const y1=y-(j?amp*join*A[128]:0),y2=y1-amp*a[128];
+         alpha(cursor,()=>{rule(x,y1,x,y2,col,8);spark(x,y2,col,7)});
+         alpha((1-join)*lead[j],()=>callout(180,y-105,j?'B    504 m':'A    500 m',42,col,'left'));
+       }
+       alpha(finish,()=>{
+          emit(R,0,256,X(0),base,pitch*256,amp,white,1,0,3.3);
+          for(const i of [96,128,160]){
+            const yy=base-amp*R[i],col=i===128?rose:glass;
+            if(i!==128)rule(X(i),yy+5,X(i),base+144,col+'9b',1.6,[6,5]);
+            spark(X(i),yy,col,6);callout(X(i),yy-47,R[i].toFixed(4),i===128?55:41,col);
+            callout(X(i),854,494+i/16+' m',i===128?67:45,col);
+          }
+          point(x,base-amp*R[128],23+9*sin(sec*3),rose,false)
+       });
+       const l=lerp(622,479,join),r=lerp(1298,922,join);
+       alpha(cursor,()=>{
+         callout(l,145,'0.347216',65,mint);callout(r,145,'0.345860',65,gold);
+         callout((l+r)/2,145,'+',54,white);
+         alpha(E(join,.77,1),()=>{callout(1142,145,'=',57);callout(1389,145,'0.693076',68,rose)});
+         alpha(1-E(join,.7,.97),()=>callout(x,871,'502 m     ·     k = 8032',50,white))
+       })
+     },.49);
      // A moving pair of acoustic paths turns into delayed copies and a scanned correlation.
      L(65.05,90.08,()=>{
        const split=U(67.4,72.5),join=U(74,79.72),seek=433/1624*U(81,83.7)+762/1624*U(84.23,87.5)+0,dx=42*sin(.31*t);
@@ -763,7 +833,7 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
        const zoom=lerp(4.12+1.58*U(100,106)-1.13*U(114,120)+2.27*U(128,138),6.10,match);
        const x=lerp(960+86*sin(.36*t)*(1-U(100,104)),1000,match),y=lerp(491+15*cos(t*.39),470,match),X=i=>x+zoom*(i-8032);
        // Absolute master time is shared by the return URL and the film.
-       const short=sec>=126.50,guard=sec>=131.20?3.28:sec>=124?9.84:Math.round(100*(9.84-6.56*U(113.6,119.65)))/100;
+       const short=sec>=126.50,guard=sec>=131.20?3.28:sec>=124?9.84:sec>=121.5?4:sec>=119?3.99:sec>=110.5?3.28:9.84;
        const m=matrix[short?1:0],r=frozenPeaks(m,guard),h0=r.candidates[0],w=12*guard*zoom;
        const amp=lerp(short?370:283,221,match);
        const near=i=>!r.fpAt.includes(i/16);
@@ -815,11 +885,21 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
          callout(px,238,'502 m',54,white)
        });
        alpha(check,()=>{
-          const sweep=E(sec,119.3,119.8)*(1-E(sec,123.53,124));
-          alpha(1-sweep,()=>callout(960,862,r.peaks.length+' 峰       命中 '+r.hit+'       误报 '+r.fp,48,white));
+          const sweep=E(sec,115.2,116.1)*(1-E(sec,118.46,119));
+          const edge=sec>=119&&sec<124;
+          if(edge){
+            for(const sign of [-1,1]){
+              const a=X(8032),b=X(8032+48*sign),col=sec<121.50?mint:rose;
+              rule(a,y+152,b,y+152,col,2.7);
+              for(const xp of [a,b])rule(xp,y+137,xp,y+166,col,3);
+              if(sec>=121.5){rule(b-9,y+141,b+9,y+162,rose,3);rule(b+9,y+141,b-9,y+162,rose,3)}
+            }
+            callout(960,858,'48 / 12000 s   =   4 ms     '+(sec<121.5?'>   3.99 ms':'=   4.00 ms')+'       命中  '+r.hit+' / 2',49,sec<121.5?mint:rose)
+          }
+          alpha(edge?0:1-sweep,()=>callout(960,862,r.peaks.length+' 峰       命中 '+r.hit+'       误报 '+r.fp,48,white));
           alpha(sweep,()=>{
-            const u=E(sec,119.6,123.14),n=Math.round(700*u);
-            for(let j=0;j<=n;j+=4){
+            const u=E(sec,115.7,117.65),n=Math.round(700*u);
+            for(let j=0;j<=n;j++){
                const x1=332+j*1.8,hit=odds16[j][4];
                rule(x1,808,x1,808-odds16[j][5]*10,hit?gold+'b5':rose+'ab',2.5)
             }
@@ -827,7 +907,7 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
             callout(960,879,'3 至 10 ms    ·    '+(n+1)+' 档     双中且无误报   '+nPure16,46,white)
           });
           callout(960,139,'容差   ±1 m',40,mint);
-          if(!short)alpha(B(122.14,127.40),()=>{
+          if(!short&&!edge&&sweep===0&&sec<115.3)alpha(B(122.14,127.40),()=>{
              const px=X(8032),py=y-amp*m.score[8032];
              point(px,py,16+6*cos(t*4),rose,false);
              for(const sign of [-1,1])arrow(px,687,px+sign*32*zoom,687,rose,2.3,12);
@@ -888,6 +968,12 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
           const reveal=U(159.45,161.15),k=8064+Math.floor(79*U(160.15,165.92));
           alpha(reveal,()=>{
              const val=polar[1],xx=X(k);
+             let den=0;for(let h=8000;h<=k;h++)den+=(val.a[h]**2+val.b[h]**2)/F;
+             for(let h=8064;h<k;h++){
+               const up=val.a[h]*val.b[h];
+               c.fillStyle=up<0?'#ff948622':'#68f4d11a';
+               c.fillRect(X(h),Y-69,X(h+1)-X(h),138)
+             }
              for(let i=8064;i<=k;i++){
                const v=2*val.a[i]*val.b[i];
                rule(X(i),Y,X(i),Y-480*v,v<0?rose:mint,4.35)
@@ -902,7 +988,12 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
               c.lineTo(xx,line);c.closePath();c.fillStyle='#fa92732a';c.fill();
               draw(Math.max(1,k-8064),(_,i)=>[X(8064+i),line+438*val.cross[8064+i]/(val.ea+val.eb)],rose,2.4)
              });
-             alpha(1-U(164.7,165.97),()=>callout(960,888,'累计至 n = '+(k-8000)+'      C[n] / (E₁ + E₂)    '+z.toFixed(4),47,'#ffc8ab'));
+             alpha(1-U(164.7,165.97),()=>{
+               callout(960,888,'n = '+(k-8000)+'       C[n] / D[207]   =   '+z.toFixed(4),47,'#ffc8ab');
+               const r=den/(val.ea+val.eb);
+               rule(190,677,526,677,grid,7);rule(190,677,190+336*r,677,mint,7);
+               callout(186,642,'D[n] / D[207]    '+r.toFixed(3),33,glass,'left')
+             });
              alpha(U(165.95,166.45),()=>{
               callout(609,871,'极性反转    1 − '+abs(z).toFixed(4)+' = '+energyRatio.toFixed(4),51,rose);
               callout(1456,871,'移远 0.25 m    '+echoEnergy(slices[4]).toFixed(4),51,gold)
@@ -912,67 +1003,48 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
      });
      // The wrong pair shrinks to its own cell; other widths unfold around it.
      L(167.78,180.73,()=>{
-       const zoom=U(171.22,173.21),measure=U(175.08,176.97);
+       const zoom=U(173.06,175.14),measure=U(176.31,177.32);
        const widths=[2,4,6,8,12,16,24,32,36],gaps=[1,2,3,4,5,6,8,10,12,16,20,25];
        const xx=1218+12*sin(.45*t),yy=502;
        const X=n=>xx+(n-5.5)*77,Y=n=>yy+(n-4)*61;
        const fail=invert.rows[1].cells.find(d=>d.width===12&&d.gap===4);
-       alpha(1-U(172.08,173.37),()=>{
+       alpha(1-U(174.52,175.22),()=>{
           c.save();c.translate(lerp(960,X(3),zoom),lerp(520,Y(4),zoom));c.scale(1-.945*zoom,1-.945*zoom);c.translate(-960,-520);
-          const val=polar[1].score;
+          const val=t>=169.55?polar[1].score:polar[0].score;
           const px=d=>960+(d-502)*97;
           emit(val,7904,8160,px(494),573,1552,435,mint,1);
           for(const d of [500,504]){rule(px(d),225,px(d),698,glass,1.7,[6,7]);callout(px(d),757,d+' m',42,glass)}
-          for(const d of fail.hits){const y=573-435*val[d*16];spark(px(d),y,d===497?rose:mint,7);callout(px(d),y-49,d+' m',57,d===497?rose:mint)}
-          alpha(U(168.54,169.37),()=>{arrow(px(500),639,px(497),639,rose,3.4,18);callout(px(498.5),700,'3 m',51,rose)});
-          callout(960,166,'12 ms    ·    反相    ·    ΔR = 4 m',44,white);c.restore();
+          for(const d of t>=169.55?fail.hits:[502]){const y=573-435*val[d*16];spark(px(d),y,d===497?rose:mint,7);callout(px(d),y-49,d+' m',57,d===497?rose:mint)}
+          alpha(U(169.83,170.48),()=>{arrow(px(500),639,px(497),639,rose,3.4,18);callout(px(498.5),700,'3 m',51,rose)});
+          callout(960,166,'12 ms    ·    '+(t>=169.55?'反相':'同相')+'    ·    ΔR = 4 m',44,white);c.restore();
        });
-       alpha(U(172.01,173.31),()=>{
+       alpha(U(174.11,175.18),()=>{
           const a=invert.rows[0],b=invert.rows[1];
-          // Stay in parameter coordinates as the isolated case becomes
-          // one cell. A difference in peak count must never move a case.
-          const turn=U(172.01,174.12);
-          alpha(turn,()=>{
-            gaps.forEach((d,i)=>callout(X(i),Y(0)-51,String(d),31,i===3?gold:glass));
-            widths.forEach((d,i)=>callout(X(0)-64,Y(i)+10,String(d),31,i===4?gold:glass));
-            callout(xx,141,'斜距差   /   m',36,glass);
-            callout(X(0)+36,859,'脉宽   /   ms',34,glass);
-            const cx=X(3),cy=Y(4);rule(cx,Y(0)-32,cx,Y(8)+23,gold+'63',1.7,[4,6]);
-            rule(X(0)-30,cy,X(11)+26,cy,gold+'63',1.7,[4,6]);
-          });
-          const okNew=b.cells.map((d,i)=>d.ok===a.cells[i].ok).every(Boolean);
-          if(!okNew)throw Error('两组正确位置发生了变化');
-          
-          b.cells.forEach((d,i)=>{
-            const isDouble=d.hits.length===2,added=isDouble&&a.cells[i].hits.length!==2;
-            const cx=X(gaps.indexOf(d.gap)),cy=Y(widths.indexOf(d.width));
-            const p=U(171.4+.0014*abs(cx-X(3)),172.67+.0014*abs(cx-X(3)));
-            const x=cx,y=cy;
-            const onset=E(t,172.2+abs(cx-X(3))*.002,173.56+abs(cx-X(3))*.002);
-            if(added)alpha(sin(PI*onset),()=>point(x,y,24,gold,false));
-            const col=added?gold:mint;
-            alpha(p*(isDouble?1:.24),()=>{
-              if(isDouble&&!d.ok){
-                alpha(1-measure,()=>point(x,y,added?10:7,col));
-                alpha(measure,()=>{rule(x-6,y-6,x+6,y+6,rose,3.1);rule(x-6,y+6,x+6,y-6,rose,3.1)})
-              }else point(x,y,isDouble?9:3,isDouble?mint:glass);
-              if(d===fail)point(x,y,23+sin(4*t)*2,white,false);
+          // Keep one counterexample attached to the same condition. Reveal
+          // the 108 outcomes as a single spreading arc, not a second table.
+          const selected=b.cells.indexOf(fail);
+          if(!b.cells.every((d,i)=>d.ok===a.cells[i].ok))throw Error('双中集合发生变化');
+          const z=U(176.38,177.61),angle=-PI/2;
+          for(let j=0;j<108;j++){
+            const i=(selected+j)%108,d=b.cells[i],isPair=d.hits.length===2;
+            const added=isPair&&a.cells[i].hits.length!==2;
+            const u=j/108,theta=angle+T*u,spin=U(173.98+u*.9,175.9+u*.9);
+            const x=960+791*sin(theta+PI/2),y=512+325*sin(theta);
+            const cx=lerp(X(3),x,spin),cy=lerp(Y(4),y,spin);
+            alpha(spin*(d.ok?1:lerp(isPair?1:.16,.16,z)),()=>{
+              const color=d.ok?mint:added?gold:glass;
+              point(cx,cy,d.ok?8:added?8:5,color);
+              if(!j)point(cx,cy,18+sin(t*5)*3,rose,false)
             })
-          });
-          const z=U(175.72,177.53);
-          alpha((1-E(z,0,.42))*U(172.65,173.47),()=>{
-             callout(378,402,'108 组条件    ·    双峰',43,white);
-             callout(378,551,a.double+'  →  '+b.double,111,white);
-             callout(378,657,'新增 '+invert.added+' 组',49,gold);
-          });
-          alpha(E(z,.44,.99),()=>{
-             callout(378,417,'容差 ±1 m    ·    双中',46,white);
-             callout(378,563,a.pass+'  →  '+b.pass,111,mint);
-             callout(378,674,'同一批条件',45,white)
-          });
-          alpha(measure,()=>callout(1460,858,'×   双峰未双中',38,rose))
+          }
+          const pair=b.double,hit=b.pass;
+          alpha(1-z,()=>{callout(960,464,'恰好两峰    /    108 组',48,glass);
+            callout(960,601,a.double+'   →   '+pair,115,gold)});
+          alpha(z,()=>{callout(960,464,'两峰都在容差内    /    108 组',47,glass);
+            callout(960,601,a.pass+'   →   '+hit,115,mint)})
        })
      });
+
      // Complex multiplication at a single bin, in the context of the full spectral sweep.
      L(179.32,195.96,()=>{
        const turn=U(180.17,182.88),back=U(188.14,192.8),flight=turn*(1-back);
@@ -991,7 +1063,16 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
             const scale=1-z*.14,span=width*scale;
             alpha((1-z)**2*u,()=>emit(synth16[j],0,290,x-span*.5,yy,span,228*scale,j===10?gold:mint,1,-11*z,3))
           }
-          alpha(U(188.5,189.34)*(1-U(190.8,191.4)),()=>callout(x,300,'共轭频点成对相加',46,glass));
+          alpha(U(188.26,189.11)*(1-U(190.8,191.4)),()=>{
+            const g=U(188.5,190.9),r=64-34*g,ax=348*(1-g);
+            for(const dir of [-1,1]){
+              const ang=dir*(t-188.3)*3.05;
+              const xx=x+dir*ax,yy=726-102*g;
+              point(xx,yy,r,glass+'83',false);arrow(xx,yy,xx+r*cos(ang),yy-r*sin(ang),dir>0?gold:mint,4,14);
+              alpha(1-g,()=>callout(xx,858,(dir<0?'−':'+')+'1497.8 Hz',41,dir>0?gold:mint));
+            }
+            callout(x,208,'共轭频点成对相加',46,glass);
+          });
           alpha(U(191.97,192.85),()=>emit(dual.time,7960,8250,start,y,width,225,mint,1,0,1.7))
        });
        alpha(flight*(1-U(188.35,190)),()=>{
@@ -1035,9 +1116,9 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
          spark(lerp(xx,X(idx),toBin),lerp(yy,py,toBin),white,7)
        });
        alpha(1-E(turn,0,.55),()=>label(179.5,x,188,'y  =  x ∗ h',78));
-       alpha(back,()=>{
+       alpha(back*U(190.5,191.3),()=>{
          callout(x,174,'IFFT (X · H)  =  x ∗ h',64);
-         alpha(U(189.64,190.42),()=>callout(x,267,'N ≥ Nₓ + Nₕ − 1',43,gold));
+         
          label(192.13,x,805,'16384 点     最大绝对差   '+dual.maxError.toExponential(2),42,glass)
        })
      });
@@ -1079,7 +1160,7 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
          spark(...z,rose,6);
          if(!far){
            label(199.55,960,840,'16 点折回     近端无误报',48,glass);
-           label(195.14,960,163,'Nₓ + Nₕ − 1   =   8208',48)
+           label(195.14,887,153,'Nₓ + Nₕ − 1   =   8208',45)
          }else{
            alpha(seek,()=>{
              const a=x1-35,b=10,yy=670;
@@ -1119,97 +1200,109 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
         if(j===1||j===3)callout(X(8160),y-215,'漏检',46,rose)
        })
      },.62);
-     L(220.32,240.08,()=>{
-       const i=t<224?2:t<227.64?4:5,r=compare[i],pull=U(233.79,237.55),off=U(231.14,233.93);
-       const x0=153+18*sin(.48*t),w=1605,X=d=>x0+d*w/1125;
-       const k=fp[0][0],d=fp[0][1],record=records[k];
-       const y=lerp(553,318+k*21.6,pull),scale=lerp(62,2.2,pull);
-       const lift16=E(sec,235.55,236.52)*(1-E(sec,238.82,239.8));
-       alpha(lift16,()=>{
-         callout(696,835,'命中    45 / 48    93.75%',46,mint);
-         callout(1398,835,'报警精确率    45 / 70    64.29%',46,gold)
-       });
-       label(220.32,x0,136,'DeepShip',60,white,'left');
-       label(220.48,x0+317,135,'4 份录音     24 段    容差 ±4.5 m',37,glass,'left');
-       alpha(1-U(231.14,232.5),()=>{
-          callout(1753,137,'命中   '+r.hits+' / 48',55,mint,'right');
-          callout(1753,221,'误报   '+r.fp,41,r.fp?rose:glass,'right')
-       });
-       alpha(1-pull,()=>{
-          callout(x0,230,'Cargo41    '+(1.5*(k%6)).toFixed(1)+' s      σ = '+r.sigma.toFixed(2)+'      '+(r.auto?'自动门限':'固定门限  0.3553'),39,glass,'left');
-          alpha(1-off,()=>{
-           for(const m of [350,720]){
-             rule(X(m),340,X(m),810,glass,1.8,[7,9]);callout(X(m),324,'设定 '+m+' m',35,glass)
-           }
-          });
-       });
-       for(let h=0;h<24;h++){
-          const active=h===k,Y=active?y:318+h*21.6;
-          alpha(active?1:pull,()=>{
-           const n=active?2250:465;
-           draw(n,u=>{
-              const j=Math.min(17999,Math.floor(u*18000));
-              return [x0+w*u,Y-(active?scale:2.2)*r.sigma*records[h][j]]
-           },active?ice:glass+'b5',active?1.96:1.62);
-           if(active)alpha((1-off)*(1-pull),()=>{
-             emit(quiet.rx,0,17999,x0,y,w,233,mint,1,0,2.65)
-           });
-           if(i===5)for(const m of r.list[h].fpAt){
-             const x=X(m);
-             alpha(U(227.64,229.06),()=>spark(x,Y,rose,active&&m===d?8:4.5));
-             if(active&&m===d)alpha(U(228.25,230),()=>{
-              point(x,Y,17+6*cos(3*t),rose,false);
-              alpha((1-pull)*(1-lift16),()=>{rule(x,Y+25,x,764,rose,2);callout(Math.min(1638,Math.max(278,x)),816,'误报    '+m+' m',44,rose)})
-             })
-           }
-          })
+     // Lock the camera on one observed false alarm. The graph has one
+     // ordinate throughout, even when the synthetic echoes are removed.
+     L(220.32,240.04,()=>{
+       const i=t<224?2:t<227.64?4:5,r=compare[i],off=t>=232.5;
+       const p18=E(sec,236.82,239.81);
+       const d=fp[0][1],pull=lerp(p18,drop14(p18),.48),wide=E(sec,242.65,245.52);
+       const mix=pull*(1-wide),w=1560+6600*mix;
+       const x0=lerp(177+22*sin(sec*.57),960-8160*d/1125,mix),X=m=>x0+m*w/1125;
+       const y=599-33*wide,amp=500+201*mix,trace=off?dry18:shots18[i];
+       rule(0,y,W,y,glass+'50',1.6);
+       const gate=y-r.gate*amp;
+       rule(0,gate,W,gate,gold+'ad',2,[9,9]);
+       const low=Math.max(0,Math.floor(-x0/w*18000)),high=Math.min(17999,Math.ceil((W-x0)/w*18000));
+       // Preserve extrema for every screen column on wide shots.
+       c.beginPath();
+       const dx=Math.max(1,Math.floor((high-low)/2050));
+       for(let k=low;k<=high;k+=dx){
+          let l=trace[k],h=l;
+          for(let j=1;j<dx&&k+j<=high;j++){l=Math.min(l,trace[k+j]);h=Math.max(h,trace[k+j])}
+          const x=X(k/16);c.lineTo(x,y-amp*l);c.lineTo(x,y-amp*h)
        }
-       alpha(U(232.5,233.42),()=>{
-         callout(1758,142,'仅船噪     '+r.bg+' 个误报',53,rose,'right');
-         alpha(pull,()=>callout(x0,226,'25 个误报逐个同位    ·    来自 Cargo41 的 5 个片段',39,glass,'left'))
+       c.lineWidth=1.73+mix*1.54;c.strokeStyle=ice;c.stroke();
+       for(let m=0;m<=1100;m+=100){
+         const x=X(m);if(x<92||x>1826||(m%200&&mix<.56))continue;
+         rule(x,798,x,816,glass,2);callout(x,863,m+' m',32,muted)
+       }
+       if(!off)for(const m of [350,720]){
+          const x=X(m);if(x<100||x>1820)continue;
+          rule(x,310,x,780,mint+'a1',1.8,[5,7]);callout(x,294,m+' m',40,mint)
+       }
+       const xx=X(d),yy=y-amp*trace[1924];
+       if(i===5){
+         for(const m of r.list[cargo].fpAt)if(m!==d&&X(m)>0&&X(m)<W)spark(X(m),y-amp*trace[m*16],rose,4);
+         rule(xx,yy,xx,741,rose,2);spark(xx,yy,rose,9);
+         point(xx,yy,21+7*sin(sec*4),rose,false);
+         callout(xx,784,'120.25 m',54,rose)
+       }
+       alpha(1-E(sec,236.54,237.74),()=>{
+         callout(145,139,'DeepShip',56,white,'left');
+         callout(480,138,'4 份录音    24 段',38,glass,'left');
+         callout(1774,143,'命中   '+r.hits+' / 48     误报   '+r.fp,47,r.fp?rose:mint,'right');
        });
-       for(let d=0;d<=1000;d+=200)callout(X(d),903,d+' m',30,muted)
-     });
-     L(240.11,254.05,()=>{
+       alpha(1-wide,()=>{
+         callout(149,222,'Cargo41     0 – 1.5 s       σ = '+r.sigma.toFixed(2),39,glass,'left');
+         callout(1769,221,(r.auto?'自动门限':'固定门限')+'   '+r.gate.toFixed(4),39,gold,'right');
+       });
+       alpha(E(sec,237.74,238.47)*(1-wide),()=>callout(960,130,off?'仅船噪':'船噪   +   两路仿真回波',56,off?rose:white));
+       alpha(wide,()=>{
+         callout(154,145,'Cargo41',64,white,'left');
+         callout(153,221,'撤去目标后，25 个误报峰逐一同位',39,glass,'left');
+         callout(1760,148,'加入目标时     命中 '+nHit18+' / 12',46,mint,'right');
+         callout(1760,228,'精确率    12 / 37    ≈    '+(100*nHit18/(nHit18+nFp18)).toFixed(2)+'%',48,gold,'right')
+       })
+     },.62);
+     L(240.0,254.05,()=>{
        const reveal=soft(239.74,247.46),pull=U(246.46,250.84),end=U(252,255.3);
-       const x0=158+32*sin(t*.31),w=1629-80*pull;
+       const m0=E(sec,256.15,260.8);
+       const magnify=lerp(m0,drop14(m0),.46)*(1-E(sec,261.72,265.82));
+       const w=1629-80*pull+6050*magnify,x0=lerp(158+32*sin(t*.31),960-.25*w,magnify);
        const X=i=>x0+w*(i+.5)/32,Y=d=>313+468*(d-30)/270+23*cos(t*.43),h=Y(300)-Y(30);
        const release=1-U(248.15,249.6);
-       alpha(release*(1-.82*pull),()=>{c.imageSmoothingEnabled=false;if(reveal)c.drawImage(swath,0,0,32*reveal,540,x0,Y(30),w*reveal,h)});
+       alpha(.22+.31*pull,()=>wash('#011225'));
+       alpha(release*(1-.68*pull)*(1-.42*magnify),()=>{c.imageSmoothingEnabled=false;if(reveal)c.drawImage(swath,0,0,32*reveal,540,x0,Y(30),w*reveal,h)});
        for(let j=0;j<32;j++){
          const x=X(j),y=Y(first[j].d);
          alpha(release*clamp((reveal*32-j-.5)*2),()=>{
            spark(x,y,white,4+3*pull);
            if(j)rule(X(j-1),Y(first[j-1].d),x,y,mint,1.4+2*pull);
            alpha(pull*(1-end),()=>rule(x,y,x,Y(300),glass+'46',1.2));
-           if(j%4===0)callout(x,Y(300)+53,j+1,29,glass)
+           if(j%4===0&&x>70&&x<W-70&&magnify<.22)callout(x,Y(300)+53,j+1,29,glass);
+           if(j===7||j===8)alpha(magnify,()=>{
+              point(x,y,22,gold,false);
+              rule(x,y+30,x,Y(300)-72,gold+'a5',2,[5,7]);
+              callout(x,Y(300)-19,'第 '+(j+1)+' 次',44,gold);
+              callout(x,Y(300)+48,first[j].d.toFixed(2)+' m',41,white);
+           })
          })
        }
        alpha(release,()=>{label(239.75,136,157,'NOAA',68,white,'left');label(240.58,374,155,'SH2106      38 kHz',41,glass,'left')});
-       alpha(1-pull,()=>{callout(x0+35,Y(30)-20,'30 m',31,glass);callout(x0+w-44,Y(300)+52,'300 m',31,glass)});
+       alpha((1-pull)*(1-magnify),()=>{callout(x0+35,Y(30)-20,'30 m',31,glass);callout(x0+w-44,Y(300)+52,'300 m',31,glass)});
        alpha(pull,()=>{
-        const rank=U(248.15,250.48),pick=U(250.14,251.26);
+        const rank=U(248.15,250.48),pick=U(249.78,250.42);
         const values=first.slice(1).map((p,i)=>({i,v:abs(p.d-first[i].d)})).sort((a,b)=>a.v-b.v);
         const med=values[15].v,maximum=values[30].v;
         if(abs(med-validation.delta)>.01)throw Error('NOAA 中位数与强峰序列不符');
         const a=values[15].i,b=a+1;
-        alpha(release,()=>{
+        alpha(Math.sqrt(release),()=>{
            const x=X(b)+15;
            for(const i of [a,b]){point(X(i),Y(first[i].d),18,gold,false);rule(X(i),Y(first[i].d),x+25,Y(first[i].d),gold,2)}
            rule(x+25,Y(first[a].d),x+25,Y(first[b].d),gold,3);
            callout(1730,149,'相邻两次强峰斜距差的绝对值',38,white,'right');
-           callout(1730,224,'| '+first[b].d.toFixed(2)+' − '+first[a].d.toFixed(2)+' | m',47,gold,'right')
+           callout(1730,224,'第 8、9 次     ΔR ≈ '+med.toFixed(2)+' m',47,gold,'right')
         });
-        alpha(rank,()=>{
+        alpha(Math.sqrt(rank),()=>{
           wash('#03142166');
           values.forEach(({i,v},j)=>{
            const ray=E(t,250.85,253.46);
            const drift=(j-15)*12*ray;
-           const x=lerp(X(i),224+j*49+drift,rank),y=lerp(Y(first[i].d),764-455*v/maximum,rank),col=j===15?gold:mint;
+           const x=lerp(X(i+.5),224+j*49+drift,rank),y=lerp(Y(first[i].d),764-455*v/maximum,rank),col=j===15?gold:mint;
            alpha(j===15?1:1-ray*.82,()=>{rule(x,766,x,y,col+'c1',j===15?5:2.3);point(x,y,j===15?10:5,col)});if(j===15)spark(x,y,gold,8+ray*6);
            if(j===15){rule(x,765,x,797,gold,2);callout(x,859,'第 16 个',42,gold)}
           });
-          alpha(U(249.6,250.3),()=>callout(947,149,'31 个相邻差值，从小到大排列',46,white));
+          alpha(U(249.6,250.3),()=>callout(947,149,'第 8、9 次    ·    31 个绝对差中的第 16 个',45,white));
           alpha(pick,()=>callout(944,260,'中位数    '+validation.delta.toFixed(2)+' m',79,gold))
         })
        })
@@ -1236,7 +1329,7 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
        alpha((f1>0?.44:.85)*E(mix,.06,.68),()=>wash('#061b28'));
        iris15(mix,f1>0?470:396,f1>0?39:116);
      }
-     await operate14(f1>0?Math.max(99,Math.min(112.999,sec)):Math.max(213,Math.min(226.999,sec)));
+     await operate14(sec);
      if(mix<1){
        const g=c.createLinearGradient(0,0,0,H),m=(f1>0?470:396)/H,r=.742*mix;
        for(const v of [0,.05,.1,.15,.2,.25,.3,.35,.4,.45,.5,.55,.6,.65,.7,.75,.8,.85,.9,.95,1]){

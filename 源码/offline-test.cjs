@@ -1,7 +1,7 @@
 const {chromium}=require('playwright-core'),url=require('url'),path=require('path'),assert=require('assert');
 (async()=>{
  const out=path.resolve(process.argv[3]||'qa');require('fs').mkdirSync(out,{recursive:true});
- let file=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V17.0-2K离线演示.html')).href;
+ let file=url.pathToFileURL(path.resolve(process.argv[2]||'../深海回响-V18.0-2K离线演示.html')).href;
  let b=await chromium.launch({channel:process.env.ECHO_BROWSER||(process.platform==='win32'?'msedge':'chrome'),headless:true});
  for(const fallback of [false,true]){
    let p=await b.newPage({viewport:{width:1366,height:768}}),errors=[];

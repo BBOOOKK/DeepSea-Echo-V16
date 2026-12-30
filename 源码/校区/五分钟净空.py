@@ -10,7 +10,7 @@ src=Path(__file__).resolve().parent.parent
 def file(name):return src/name
 route='route.json'
 assets=['校区/西海岸校区东门.blend','建模/东方红3.blend']
-reference=[route,*assets,'建模/从课堂到甲板.blend','建模/跟船入水.blend','建模/镜头轨迹.json','flags.js','spectrum.js','ocean.js','south.js','campus.js','ocean-shade.js','boat-mesh.js','path5.py','建模/LibTV下降轨迹.json','建模/track.py','建模/同步片头.py']
+reference=[route,*assets,'建模/从课堂到甲板.blend','建模/跟船入水.blend','建模/镜头轨迹.json','flags.js','spectrum.js','ocean.js','south.js','campus.js','ocean-shade.js','spray.js','foam.js','boat-mesh.js','path5.py','建模/LibTV下降轨迹.json','建模/track.py','建模/同步片头.py']
 frames=json.loads(file(route).read_text())
 dest=Path(sys.argv[sys.argv.index('--')+1]) if '--' in sys.argv else src.parent/'实验记录'/'穿窗与登船.json'
 assert len(frames)==1921 and all(len(p)==7 and all(map(math.isfinite,p)) for p in frames)
@@ -250,7 +250,7 @@ def lens_profile(lo,hi):
     angle=np.degrees(2*np.arctan(.5/x[:,5]))
     return {'取样时段_秒':[lo,hi],'帧数':len(x),'最小水平视场_度':clean(angle.min()),
             '最大水平视场_度':clean(angle.max()),'水平视场变化率绝对值上界_度每秒':clean(60*abs(np.diff(angle)).max())}
-report['视场复查']=[lens_profile(10.50,14.31),lens_profile(12.14,14.30),lens_profile(17.45,18.83),lens_profile(17.2,1154/60)]
+report['视场复查']=[lens_profile(6.70,11.31),lens_profile(10.50,14.31),lens_profile(12.14,14.30),lens_profile(17.45,18.83),lens_profile(17.2,1154/60)]
 xyz=np.array(frames)[:,:3]
 yaw_deg=np.degrees(np.array(frames)[:,3])
 edge_speed=np.linalg.norm(np.diff(xyz,axis=0),axis=1)*30

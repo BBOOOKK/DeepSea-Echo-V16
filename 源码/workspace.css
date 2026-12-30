@@ -170,3 +170,8 @@ body:not(.presenting,.film,.focus) #traceBadge{line-height:1.25;text-align:right
  #pilotForm #independent17 label[for=search17]{gap:.42em}
  #pilotForm #independent17 .labtrail{font-size:.89em}
 }
+#pilotForm #forecast18 label{display:flex;width:fit-content}
+#pilotForm #independent17 #skip17{margin-left:auto}
+#pilotForm #independent17 button:focus-visible{outline:2px solid #77e6d6;outline-offset:3px}
+#pilotForm #forecast18 fieldset{margin:.7em 0;padding:.2em 0}
+#pilotForm #forecast18 .labtrail button{margin-top:.35em}

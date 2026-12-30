@@ -40,6 +40,7 @@ function transmitSpan(){
  return zoomed?Math.ceil(duration*1.2/2)*2:Math.max(40,duration)
 }
 function plotTraces(c,w,h,start,pair){
+ const linked=$('researchDesk').classList.contains('joined');
  const {narrow,pad,txL,txR,txT,txB,sy,l,b,W,H}=traceLayout(w,h);
  const txSpan=transmitSpan(),fs=narrow?13:(w>1540?22:w>1160?18:w<700?15:16)+(isPresenting()?2:0);
  const scoreScale=Math.max(.001,...frame.score.map(Math.abs),frame.threshold,reference?.scoreScale||0);
@@ -47,10 +48,10 @@ function plotTraces(c,w,h,start,pair){
  const label=(text,x,y,col,align='left',size=fs,weight=500)=>{
   c.textAlign=align;c.fillStyle=col;c.font=weight+' '+size+'px "Times New Roman","KaiTi","STKaiti",serif';c.fillText(text,x,y)
  };
- const tx='#244e8c',rx='#006e68',score='#9a4510',tick='#39576a',grid='#ccdcdf';
+ const tx=(linked?'#93c2ff':'#244e8c'),rx=(linked?'#6de1cd':'#006e68'),score=(linked?'#ffbd79':'#9a4510'),tick=(linked?'#a1c9d3':'#39576a'),grid=(linked?'#284553':'#ccdcdf');
  const draw=(k,left,right,y,m,scale,col,offset)=>{
   const a=[frame.tx,frame.rx,frame.score][k],width=right-left;
-  line(c,left,y,right,y,'#819eaa');
+  line(c,left,y,right,y,(linked?'#476577':'#819eaa'));
   if(reference)drawReference(c,k,left,y,width,m,scale,offset);
   c.beginPath();c.strokeStyle=col;c.lineWidth=w>1500?2.1:1.5;
   if(!k||m<=width*6){
@@ -90,14 +91,14 @@ function plotTraces(c,w,h,start,pair){
  label(narrow?'相关':'相关输出',left,bot+4,score);
  draw(1,l,b,top,plotSpan*12,mag/rxScale,rx,start*12);
  draw(2,l,b,bot,plotSpan*12,mag/scoreScale,score,start*12);
- c.setLineDash([4,4]);line(c,l,bot-frame.threshold*mag/scoreScale,b,bot-frame.threshold*mag/scoreScale,'#bd653e99');c.setLineDash([]);
+ c.setLineDash([4,4]);line(c,l,bot-frame.threshold*mag/scoreScale,b,bot-frame.threshold*mag/scoreScale,(linked?'#ff9b7699':'#bd653e99'));c.setLineDash([]);
  const marks=frame.hits.filter(h=>h.i>=start*12&&h.i<=(start+plotSpan)*12).sort((a,b)=>a.i-b.i);
  const at=m=>l+(m.i-start*12)*W/(plotSpan*12);
  if(screenedPeak&&detail&&at(screenedPeak)>=l&&at(screenedPeak)<=b){
   const point=screenedPeak,x=at(point),y=bot-mag*frame.score[point.i]/scoreScale;
-  const rust='#a43721',right=x>b-115;
-  c.save();c.setLineDash([5,5]);line(c,x,sy+3,x,h-25,'#a4372188');c.setLineDash([]);
-  c.beginPath();c.arc(x,y,fs*.39,0,7);c.fillStyle='#f5fafb';c.fill();
+  const rust=(linked?'#ff927f':'#a43721'),right=x>b-115;
+  c.save();c.setLineDash([5,5]);line(c,x,sy+3,x,h-25,(linked?'#ff927f88':'#a4372188'));c.setLineDash([]);
+  c.beginPath();c.arc(x,y,fs*.39,0,7);c.fillStyle=(linked?'#082330':'#f5fafb');c.fill();
   c.strokeStyle=rust;c.lineWidth=2.6;c.stroke();
   const side=right?-1:1,xx=x+side*fs*1.15;
   c.lineWidth=1.5;line(c,x+side*fs*.4,y,xx,y,rust);
@@ -110,17 +111,17 @@ function plotTraces(c,w,h,start,pair){
   const dt=((good[1].i-good[0].i)/12).toFixed(2)+' ms';
   const span=Math.max(45,fs*4.3),room=x2-x;
   if(room>6){
-   line(c,x,y,x2,y,'#204951');
-   for(const xx of [x,x2])line(c,xx,y-4,xx,y+4,'#204951');
+   line(c,x,y,x2,y,(linked?'#96c6d4':'#204951'));
+   for(const xx of [x,x2])line(c,xx,y-4,xx,y+4,(linked?'#96c6d4':'#204951'));
    const pos=room>span+10?mid:x2+span+9<b?x2+span/2+5:x-span/2-5;
-   c.fillStyle='#f5fafb';c.fillRect(pos-span/2,y-fs*.63,span,fs*1.25);
-   label(dt,pos,y+fs*.34,'#132f42','center',fs-1,600)
+   c.fillStyle=(linked?'#082330':'#f5fafb');c.fillRect(pos-span/2,y-fs*.63,span,fs*1.25);
+   label(dt,pos,y+fs*.34,(linked?'#e0f3f6':'#132f42'),'center',fs-1,600)
   }
  }
  for(const [i,m] of marks.entries()){
-  const x=at(m),y=bot-mag*frame.score[m.i]/scoreScale,col=['#006b66','#ac4818','#5c3fa7'][m.id]||'#a22c20';
+  const x=at(m),y=bot-mag*frame.score[m.i]/scoreScale,col=[(linked?'#6de1cd':'#006b66'),(linked?'#ffbd79':'#ac4818'),(linked?'#d2b5ff':'#5c3fa7')][m.id]||(linked?'#ff9989':'#a22c20');
   c.setLineDash([3,4]);line(c,x,sy+3,x,h-25,col+'99');c.setLineDash([]);
-  c.fillStyle=col;c.strokeStyle='#f5fafb';c.lineWidth=1.3;c.beginPath();c.arc(x,y,w>1300?5:3.7,0,7);c.fill();c.stroke();c.lineWidth=1;
+  c.fillStyle=col;c.strokeStyle=(linked?'#082330':'#f5fafb');c.lineWidth=1.3;c.beginPath();c.arc(x,y,w>1300?5:3.7,0,7);c.fill();c.stroke();c.lineWidth=1;
   if(marks.length>5&&m.id===undefined)continue;
   const name=unresolvedTie()?'峰':'ABC'[m.id]||'?';
   const long=detail&&pair&&W>330&&marks.length<=2;
@@ -215,6 +216,7 @@ function computeSlice(sample,signal=frame.rx){
  return {a,from,mag,pk,hz:pk*F/4096,amp:mag[pk]*(pk?4:2)/767};
 }
 function plotFrequency(force,stamp=performance.now()){
+ const linked=$('researchDesk').classList.contains('joined');
  if(!frame||!frequencyMode)return;
  let sample=Math.round(clock*F);
  if(!force&&((!paused&&stamp-fftStamp<39)||fftCenter===sample))return;
@@ -223,49 +225,49 @@ function plotFrequency(force,stamp=performance.now()){
  const m=fftInfo=computeSlice(sample),{mag,a,from,pk,hz,amp}=m;
  const ref=reference?computeSlice(sample,reference.rx):null;
  const pad=w<540?13:w>1440?32:21,fs=w<540?12:w>1350?21:w>800?17:14,L=pad,R=w-pad,split=w*.414,t=36,bt=h-27,ht=bt-t;
- const label=(txt,x,y,col='#2d4960',align='left',s=fs)=>{c.fillStyle=col;c.font=s+'px "Times New Roman","KaiTi","STKaiti",serif';c.textAlign=align;c.fillText(txt,x,y)};
+ const label=(txt,x,y,col=(linked?'#c4dae4':'#2d4960'),align='left',s=fs)=>{c.fillStyle=col;c.font=s+'px "Times New Roman","KaiTi","STKaiti",serif';c.textAlign=align;c.fillText(txt,x,y)};
  c.clearRect(0,0,w,h);
  function ticks(x0,x1,count,f,mid){
    for(let i=0;i<=count;i++){
     let x=x0+(x1-x0)*i/count;
-    line(c,x,t,x,bt,'#bbced5');label(f(i),x,h-9,'#2c4d61',i===count?'right':i?'center':'left')
+    line(c,x,t,x,bt,(linked?'#284553':'#bbced5'));label(f(i),x,h-9,(linked?'#aacad4':'#2c4d61'),i===count?'right':i?'center':'left')
    }
-   for(let i=0;i<=4;i++)line(c,x0,t+i*ht/4,x1,t+i*ht/4,i===2&&mid?'#6b8999':'#bbced588')
+   for(let i=0;i<=4;i++)line(c,x0,t+i*ht/4,x1,t+i*ht/4,i===2&&mid?(linked?'#547685':'#6b8999'):(linked?'#305461aa':'#bbced588'))
  }
  const A=split-pad*.5,B=split+pad*1.48,na=w<580?1:w<950?2:4,nb=w<650?3:6;
  ticks(L,A,na,i=>((from/12)+64*i/na).toFixed(1)+(i===na?' ms':''),true);
  ticks(B,R,nb,i=>(6*i/nb)+(i===nb?' kHz':''),false);
- label(w<570?'回波 · 64 ms':'接收回波   ·   64 ms 分析窗',L,22,'#006e68');
- label(w<735?'幅度谱':'单边幅度谱   ·   Hann 窗',B,22,'#244e8c');
- label(amp<1e-7?'无信号':(w<540?'峰 ':'窗内谱峰  ')+hz.toFixed(w<540?0:1)+' Hz',R,22,'#9c450f','right',fs+1);
- line(c,split+pad*.45,t-18,split+pad*.45,h-11,'#92aeba');
+ label(w<570?'回波 · 64 ms':'接收回波   ·   64 ms 分析窗',L,22,(linked?'#6de1cd':'#006e68'));
+ label(w<735?'幅度谱':'单边幅度谱   ·   Hann 窗',B,22,(linked?'#93c2ff':'#244e8c'));
+ label(amp<1e-7?'无信号':(w<540?'峰 ':'窗内谱峰  ')+hz.toFixed(w<540?0:1)+' Hz',R,22,(linked?'#ffc389':'#9c450f'),'right',fs+1);
+ line(c,split+pad*.45,t-18,split+pad*.45,h-11,(linked?'#476577':'#92aeba'));
  c.lineJoin='round';
  function series(seq,xs,xe,ys,max,scale,col,fill){
    c.beginPath();for(let i=0;i<seq.length;i++){let x=xs+(xe-xs)*i/seq.length,y=ys-scale*seq[i]/max;i?c.lineTo(x,y):c.moveTo(x,y)}
    c.lineWidth=1.32;c.strokeStyle=col;c.stroke();
-   if(fill){c.lineTo(xe,ys);c.lineTo(xs,ys);c.closePath();const g=c.createLinearGradient(0,t,0,bt);g.addColorStop(0,'#426fac70');g.addColorStop(1,'#426fac0b');c.fillStyle=g;c.fill()}c.lineWidth=1
+   if(fill){c.lineTo(xe,ys);c.lineTo(xs,ys);c.closePath();const g=c.createLinearGradient(0,t,0,bt);g.addColorStop(0,(linked?'#72b3ff70':'#426fac70'));g.addColorStop(1,(linked?'#86c7ff08':'#426fac0b'));c.fillStyle=g;c.fill()}c.lineWidth=1
  }
  const rawScale=Math.max(.18,...a.map(Math.abs),...(ref?ref.a.map(Math.abs):[]));
  const spectrumScale=Math.max(3,mag[pk],ref?ref.mag[ref.pk]:0);
  if(ref){
   c.save();c.setLineDash([6,4]);c.globalAlpha=.85;
-  series(ref.a,L,A,(t+bt)*.5,rawScale,ht*.43,'#7d50a9',false);
-  series(ref.mag,B,R,bt,spectrumScale,ht*.86,'#7d50a9',false);
+  series(ref.a,L,A,(t+bt)*.5,rawScale,ht*.43,(linked?'#d7baff':'#7d50a9'),false);
+  series(ref.mag,B,R,bt,spectrumScale,ht*.86,(linked?'#d7baff':'#7d50a9'),false);
   c.restore()
  }
- series(a,L,A,(t+bt)*.5,rawScale,ht*.43,'#00746b',false);
- series(mag,B,R,bt,spectrumScale,ht*.86,'#244e8c',true);
+ series(a,L,A,(t+bt)*.5,rawScale,ht*.43,(linked?'#6de1cd':'#00746b'),false);
+ series(mag,B,R,bt,spectrumScale,ht*.86,(linked?'#93c2ff':'#244e8c'),true);
  if(lockedBin!==null){
   const x=B+(R-B)*lockedBin/2048;
-  line(c,x,t,x,bt,'#0d3642');c.fillStyle='#0d3642';c.beginPath();c.arc(x,bt-ht*.86*mag[lockedBin]/spectrumScale,4,0,7);c.fill()
+  line(c,x,t,x,bt,(linked?'#dcf5f8':'#0d3642'));c.fillStyle=(linked?'#dcf5f8':'#0d3642');c.beginPath();c.arc(x,bt-ht*.86*mag[lockedBin]/spectrumScale,4,0,7);c.fill()
  }
  const X=B+(R-B)*hz/6000,Y=bt-ht*.86*mag[pk]/spectrumScale;
  if(amp>1e-7){
-   c.setLineDash([3,3]);line(c,X,t,X,bt,'#b76408a0');c.setLineDash([]);
-   c.fillStyle='#b76408';c.beginPath();c.arc(X,Y,3.7,0,7);c.fill()
+   c.setLineDash([3,3]);line(c,X,t,X,bt,(linked?'#ffbd79a0':'#b76408a0'));c.setLineDash([]);
+   c.fillStyle=(linked?'#ffbd79':'#b76408');c.beginPath();c.arc(X,Y,3.7,0,7);c.fill()
  }
  let ux=L+(A-L)*(sample-from)/768;
- line(c,ux,t,ux,bt,'#12384eb0');
+ line(c,ux,t,ux,bt,(linked?'#daecefb0':'#12384eb0'));
  if(force||hoverSample!==null)updateReadout(true);
  $('waveHint').textContent='设定载频 '+$('freq').value+' Hz　·　窗起点 '+(from/12).toFixed(1)+' ms';
 }
@@ -466,7 +468,7 @@ function clearProbe(){
 }
 // Self-contained, printable HTML. Generate from saved inputs without changing the live desk.
 function exportSequence(records){
- let html='<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>深海回响 · 实验记录</title><style>body{max-width:960px;margin:3% auto;padding:0 22px;color:#132f43;font:15px/1.65 "Times New Roman","KaiTi","STKaiti",serif}h1{font-size:26px}h2{margin-top:24px;font-size:19px;font-weight:600}article{break-inside:avoid;border-top:1px solid #9fb3bd;margin:22px 0}p{margin:7px 0}small{color:#415f70}b{color:#00695c}svg{width:100%;height:auto;display:block}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:4px 8px;border-bottom:1px solid #cedde5;font-variant-numeric:tabular-nums}@media print{body{font-size:11pt}h2{margin-top:10px}}</style><body><h1>深海回响　信号时延与卷积实验</h1><p>仿真记录　·　V17.0　·　采样率 12 kHz　·　时长 1.5 s</p><p>斜距 R = cτ / 2。相关输出的局部极大值超过门限后，按强度从大到小保留候选峰，剔除与已保留峰间距不超过设定峰距的候选峰。下图以各次实验的最大绝对值归一化。</p>';
+ let html='<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>深海回响 · 实验记录</title><style>body{max-width:960px;margin:3% auto;padding:0 22px;color:#132f43;font:15px/1.65 "Times New Roman","KaiTi","STKaiti",serif}h1{font-size:26px}h2{margin-top:24px;font-size:19px;font-weight:600}article{break-inside:avoid;border-top:1px solid #9fb3bd;margin:22px 0}p{margin:7px 0}small{color:#415f70}b{color:#00695c}svg{width:100%;height:auto;display:block}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:4px 8px;border-bottom:1px solid #cedde5;font-variant-numeric:tabular-nums}@media print{body{font-size:11pt}h2{margin-top:10px}}</style><body><h1>深海回响　信号时延与卷积实验</h1><p>仿真记录　·　V18.0　·　采样率 12 kHz　·　时长 1.5 s</p><p>斜距 R = cτ / 2。相关输出的局部极大值超过门限后，按强度从大到小保留候选峰，剔除与已保留峰间距不超过设定峰距的候选峰。下图以各次实验的最大绝对值归一化。</p>';
  for(const {q,i} of records){
   const cfg=q.cfg,ratio=gateRatio(cfg,q.fixedGate===true),data=simulate(cfg,q.seed,q.targets,null,ratio,1);
   const {truth,hits,score,candidates,threshold}=data;

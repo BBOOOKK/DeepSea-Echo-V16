@@ -38,7 +38,7 @@ const {chromium}=require("playwright-core"),url=require('url'),path=require('pat
     let delta=samples.slice(1).map((v,i)=>v-samples[i]).sort((a,b)=>a-b);
     return {mode:m,w,h,frames:samples.length,seconds:(samples.at(-1)-start)/1000,gpuDone,maxPending,fps:Math.round(1e4*delta.length/(samples.at(-1)-samples[0]))/10,p95ms:+delta[Math.floor(delta.length*.95)].toFixed(2),label:$('fps')?.textContent,renderer:$('gpu').title,fft:ocean.spectrum,sunError:ocean.sunError,mesh:ocean.model.details.blenderAsset,err:gl.getError()}
   },[m,+seconds]);
-  if(!(obs.sunError<1e-6)||obs.mesh?.revision!=='17.0'||obs.mesh.triangles!==186155||obs.err||!obs.gpuDone||!obs.fps)throw Error(JSON.stringify(obs));
+  if(!(obs.sunError<1e-6)||obs.mesh?.revision!=='18.0'||obs.mesh.triangles!==197203||obs.err||!obs.gpuDone||!obs.fps)throw Error(JSON.stringify(obs));
   console.log(obs);results.push(obs);fs.writeFileSync('qa/'+prefix+'.json',JSON.stringify(results,null,2))
  }
  await b.close()

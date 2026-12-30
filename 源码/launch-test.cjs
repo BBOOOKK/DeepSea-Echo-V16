@@ -2,7 +2,7 @@ const fs=require('fs'),path=require('path'),url=require('url'),assert=require('a
 (async()=>{
 const b=await chromium.launch({channel:process.env.ECHO_BROWSER||(process.platform==='win32'?'msedge':'chrome'),headless:true});
 try{
- const [entry='../深海回响-V17.0-2K离线演示.html',out='qa',mode='full']=process.argv.slice(2);
+ const [entry='../深海回响-V18.0-2K离线演示.html',out='qa',mode='full']=process.argv.slice(2);
  const src=url.pathToFileURL(path.resolve(entry)).href;
  fs.mkdirSync(out,{recursive:true});
  for(const [width,height] of [[1920,1080],[390,844],[320,700],[1366,768],[1024,768],[768,1024]]){
@@ -28,7 +28,7 @@ try{
     await p.click('#backCover')
   }
   assert.deepEqual(await p.evaluate(()=>Array.from(document.querySelectorAll('.routes button')).map(b=>b.id)),['playJourney','labIndex','depart']);
-  assert(decodeURI(await p.getAttribute('#lectureLink','href')).endsWith('深海回响-V17.0-课堂播放.html'));
+  assert(decodeURI(await p.getAttribute('#lectureLink','href')).endsWith('深海回响-V18.0-课堂播放.html'));
   assert(await p.evaluate(()=>document.querySelector('#launch').scrollHeight<=innerHeight+1),'vertical overflow '+width);
   await p.click('.trip button:nth-child(1)');
   if(width===1920||width===390)await shot('classroom');
@@ -49,7 +49,7 @@ try{
     await p.waitForTimeout(400);
     if(await film.locator('#cover').isVisible())await film.locator('#cover').click();
     await p.frames().find(f=>f.url().endsWith('#show')).waitForFunction(()=>v.currentTime>.2,null,{timeout:45000});
-    const meta=await film.locator('#film').evaluate(v=>[v.videoWidth,v.videoHeight,!v.muted,v.volume>0,['深海回响-V17.0-五分钟宣传片-2K60.mp4','-V17.0-.-2K60.mp4'].some(name=>decodeURI(v.src).endsWith('/'+name)),v.duration]);
+    const meta=await film.locator('#film').evaluate(v=>[v.videoWidth,v.videoHeight,!v.muted,v.volume>0,['深海回响-V18.0-五分钟宣传片-2K60.mp4','-V18.0-.-2K60.mp4'].some(name=>decodeURI(v.src).endsWith('/'+name)),v.duration]);
     assert.deepEqual(meta,[2560,1440,true,true,true,300]);console.log('Media',meta);
     await p.mouse.move(0,0);await p.waitForTimeout(2050);await shot('movie');
     await film.locator('#film').click();await film.locator('#backTrip').click();await p.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector('#launch iframe').parentElement.offsetWidth)

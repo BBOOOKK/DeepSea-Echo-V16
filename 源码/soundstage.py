@@ -65,7 +65,7 @@ def sec(t):
         if a<=t<x and y>b:return b+(t-a)*(y-b)/(x-a)
     raise ValueError(t)
 for a in [48.09,55.5,65.2,81.3,90.7,100.4,113.45,129.5,134.7,141.2,148.45,158.12,168.17,179.81,187.11,195.42,205.42,213.5,220.4,227.64,283.8]:
-    t=sec(a)
+    t={129.5:126.5,134.7:131.2}.get(a,sec(a))
     ping(t,.75 if a<56 else .46,.004 if a in [129.5,134.7,283.8] else .012)
     if a<56 or a in [100.4,113.45,129.5,134.7,283.8]:
         ping(t+2*500/1500,.31,pan=-.42);ping(t+2*504/1500,.23,pan=.42)
@@ -102,11 +102,18 @@ bed(10.44,15.18,491,3988,.0065,.98,1.36,move=.84,chop=4.13)
 bed(289.13,300,71,822,.0077,2.4,1.98,chop=1.2)
 for a in [290.93,291.41,291.83,293.65,294.13,294.5,296.16,296.61,297.03,297.64]:
     bed(a,a+.236,1282,5200,.006,.033,.13,move=.24,chop=16)
+# Latch, wake receding into an open classroom, then chalk on the board.
+bed(123.996,124.119,940,3260,.024,.005,.106,pan=.34)
+bed(282.3,288.4,255,1750,.009,2.2,1.48,move=-.38)
+bed(287.19,287.91,81,417,.019,.24,.43,move=.72)
+bed(287.4,289.65,1190,3790,.003,.42,1.27,chop=9)
+for a in [290.5,293.2,295.6]:
+    bed(a,a+.32,2540,5740,.006,.033,.14,move=.31,chop=37)
 mix*=.7/np.max(abs(mix))
 print('peak',abs(mix).max(),'rms',np.sqrt(np.mean(mix**2)),'seconds',len(mix)/fs)
 with wave.open("qa/环境声.wav","wb") as w:
     w.setparams((2,2,fs,0,'NONE',''));w.writeframes((mix*32767).astype('<i2').tobytes())
 if '--sound-only' not in sys.argv:
-    subprocess.run(['ffmpeg','-loglevel','error','-y','-i','qa/master.mp4','-i','qa/环境声.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','224k','-movflags','+faststart','../深海回响-V16.0-五分钟宣传片-2K60.mp4'],check=True)
+    subprocess.run(['ffmpeg','-loglevel','error','-y','-i','qa/master.mp4','-i','qa/环境声.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','224k','-movflags','+faststart','../深海回响-V17.0-五分钟宣传片-2K60.mp4'],check=True)
 
 

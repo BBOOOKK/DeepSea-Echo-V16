@@ -86,10 +86,9 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
     const z=clamp((t-16.18)/.82);
     window.splitLens=true;
     window.keelTime=-1;
-    ocean.paint(...oceanArgs,realClock14,false,true);
-    c.drawImage($('gl'),0,0,W,H);
+    if(z<1){ocean.paint(...oceanArgs,realClock14,false,true);c.drawImage($('gl'),0,0,W,H)}
     const crest=(x,t)=>.097*sin(5.4*x+t*3.2)+.028*sin(19*x-t*7)+.009*cos(68*x-13*t)+.003*sin(133*x+t*7);
-    const edgeY=Float32Array.from({length:483},(_,n)=>H*(lerp(1.15,-.17,z)+ocean.waterline(Math.min(n/480,1))+sin(PI*z)*crest(n/480,t)));
+    const edgeY=Float32Array.from({length:483},(_,n)=>z===1?-220:H*(lerp(1.15,-.17,z)+ocean.waterline(Math.min(n/480,1))*(1-E(z,.85,1))+sin(PI*z)*crest(n/480,t)));
     window.keelTime=Math.max(0,t-17);
     ocean.paint(...oceanArgs,realClock14,true,false);
     function edge(){
@@ -115,7 +114,7 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
        const a=(.24+.17*cos(19*x/W+9*t))*sin(PI*z);
        alpha(a,()=>{rule(x,y,x+4,y+dy,'#cbfff8',5);rule(x,y+5,x+4,y+dy+5,'#034258',4)})
     }
-    const foam=E(t,16.36,16.99)*(1-E(t,17.07,17.6));
+    const foam=E(t,16.32,16.94)*(1-E(t,17.11,17.6));
     if(foam>0)alpha(foam,()=>{
       const g=c.createLinearGradient(0,0,W*.12,H*.86);
       g.addColorStop(0,'#246375ef');g.addColorStop(.55,'#104964a6');g.addColorStop(1,'#09303c00');wash(g);
@@ -123,10 +122,18 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
         const xx=rand(i+17)*W,yy=(.4*rand(i+62)+.53*(16.98-t))*H;
         mist(xx,yy,170+rand(i)*350,'#8cdacd',.12)
       }
-      for(let j=0;j<365;j++){
-        const p=rand(305+j),r=1.7+18*rand(63+j)**6;
-        const xx=rand(25+j)*W+24*sin(3*t+p*5),yy=H*(p-(.32+r*.016)*(t-16.68));
-        c.beginPath();c.ellipse(xx,yy,r,r*.74,j*.9,.45,3.62);c.lineWidth=.63+.055*r;c.strokeStyle='#ddfff69d';c.stroke()
+      // The meniscus passes the lens first. Larger pockets follow the
+      // local flow and carry a separate bright rim and a refracted core.
+      for(let j=0;j<414;j++){
+        const layer=j%3,p=rand(305+j),r=(.85+layer*.75)*(1.1+10*rand(63+j)**5);
+        const t1=t-16.8,xx=rand(25+j)*W+42*sin(t1*(3+layer)+p*5)+t1*(135*p-64);
+        const yy=H*(p-(.25+layer*.13+r*.014)*t1);
+        if(yy < -30||yy>H+30)continue;
+        if(r<3.3){point(xx,yy,r,'#d4fff44c');continue}
+        c.save();c.translate(xx,yy);c.rotate(.21*sin(t*6+j)+.5*j);c.scale(1,.78+.18*cos(5*t+8*p));
+        const core=c.createRadialGradient(-r*.19,-r*.22,r*.075,0,0,r);
+        core.addColorStop(0,'#98e6ed39');core.addColorStop(.64,'#05253845');core.addColorStop(.91,'#85c9d985');core.addColorStop(1,'#d5ffff27');
+        point(0,0,r,core);point(-r*.38,-r*.56,r*.14,'#efffffd0');point(.27*r,.59*r,.105*r,'#bee6ec95');c.restore()
       }
     });
     c.globalAlpha*=1-E(z,.67,.973);
@@ -136,6 +143,15 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
        c.beginPath();c.ellipse(u,v,size*.72,size*.44,1.2*rand(i+1),.2,3.9);c.lineWidth=.7+size*.18;c.strokeStyle='#dffffa9e';c.stroke()
     }
     c.restore();
+    // A curved, turbulent sheet rather than a flat underwater seam.
+    const submerge=E(t,16.78,17.06)*(1-E(t,17.23,17.94));
+    alpha(submerge,()=>{const g=c.createLinearGradient(0,0,W*.13,H);
+      g.addColorStop(0,'#36778aa8');g.addColorStop(.45,'#09445ade');g.addColorStop(1,'#052d4570');wash(g);
+      for(let k=0;k<36;k++){
+        const u=rand(711+k),a=frac(rand(229+k)-.34*(t-17)*(1+u));
+        mist(u*W,a*H,88+u*245,'#91e4d7',.08);
+      }
+    });
     window.splitLens=false
  }
  function background(t,dark){
@@ -186,7 +202,7 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
        cam.fov=2*Math.atan(1/(2*aspect*1.1))*180/Math.PI
      }
    }
-   if(t>=16.18&&t<17.6){
+   if(t>=16.18&&t<17.94){
      immersionShot(t);
      // Carry the same letter contrast through the moving waterline.
      c.fillStyle=skyGradient;c.fillRect(0,0,W,H);
@@ -289,17 +305,60 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
    const pre=seaPath[Math.max(0,l-1)],next=seaPath[Math.min(j+1,seaPath.length-1)],dt=b[0]-a[0],v=(t-a[0])/dt;
    return a.map((x,i)=>lerp(x,b[i],v*v*(3-2*v))+v*(1-v)*dt*((1-v)*(b[i]-pre[i])/(b[0]-pre[0])-v*(next[i]-x)/(next[0]-a[0])))
  }
+ // Continuous homeward pass in world space. Interpolate the eye itself,
+ // not two renders. The last metres retrace the measured opening clearance.
+ const homeRail=[
+   [264, 308,31,189,-2.13,-.065,1,0],
+   [269, 288,45,213,-2.21,-.097,.91,-.006],
+   [272, 115,65,229,-.99,-.232,.86,-.015],
+   [275, -31,74,174,-.274,-.183,.91,-.021],
+   [278, -148,72,26,.168,-.142,1.06,-.009],
+   [281, -187,81,-144,.47,-.155,1.18,.008],
+   [283.5, -190,86,-306,.67,-.215,1.04,.009],
+   [285.1, -181,60,-416,1.01,-.163,.71,.004],
+   [286.3, -175,36.7,-473,1.364,-.053,.54,-.007],
+   [287.0,...flight[429]], [287.45,...flight[402]],[287.9,...flight[375]]
+ ];
+ function railPose(sec){
+   if(sec>=287){
+     const d=sec-287;
+     // 7.15 -> 6.7 (window plane) -> 3.15 -> 0.42. Continuous
+     // velocity where the rapid pullback settles into the final push.
+     const time=d<=4?7.15-d:3.15-(2.73*(1-(1-(d-4)/9)**3.2967));
+     const k=time*60;
+     return flight[Math.floor(k)].map((v,i)=>lerp(v,flight[Math.ceil(k)][i],k%1));
+   }
+   const a=homeRail,i=Math.max(1,a.findIndex(p=>p[0]>=sec)-1),x=a[i],z=a[i+1],dt=z[0]-x[0],u=clamp((sec-x[0])/dt);
+   return x.slice(1).map((v,k)=>{
+      const j=k+1;
+      const m=n=>(a[n+1][j]-a[n-1][j])/(a[n+1][0]-a[n-1][0]);
+      return lerp(v,z[j],u*u*(3-2*u))+dt*u*(1-u)*((1-u)*m(i)-u*m(i+1))
+   })
+ }
  function lens(t,deck){
    window.opticalDive=false;window.departFraction=0;window.diveSun=0;
    window.flightTime=window.keelTime=window.returnElapsed=window.outbound=null;
-   window.cleanFeed=true;cameraView=3;ocean.campus(null);film=deck?6:22;lightMode=deck?2:1;
-   window.departTime=deck?t-255:null;
+   window.cleanFeed=true;cameraView=3;ocean.campus(deck?0:null);film=deck?6:22;lightMode=deck?2:1;
+   if(deck){
+     window.answerBoard14?.(clamp((realClock14-290)/10));
+     window.flightTime=32*(1-E(realClock14,282,286));
+     window.outbound=1;
+   }
+   window.departTime=deck?realClock14-256:null;
    window.movieCamera=(cam,sy,r,u,v)=>{
      let lens;
      if(deck){
        const p=clamp((t-239)/61),q=E(t,269,300),a=1.88-2.12*p,rad=153+148*p+154*q;
        const [dx,dz]=drift16((t-241)/41);
        cam.position.set(u+rad*sin(a)+3.3*dx,9+24*p+77*q,v+rad*cos(a)+5.2*dz);cam.lookAt(u-28*sin(6*p),14+22*q,v);lens=lerp(lens27,1.16,drop14((t-241)/41))-.09*q;
+       if(realClock14>=269){
+         const w=E(realClock14,269,272.5);
+         const [x,y,z,yaw,pitch,ratio,roll]=railPose(realClock14);
+         const before=cam.quaternion.clone();
+         cam.position.set(lerp(cam.position.x,x,w),lerp(cam.position.y,y,w),lerp(cam.position.z,z,w));
+         cam.lookAt(cam.position.x+cos(yaw),cam.position.y+Math.tan(pitch),cam.position.z+sin(yaw));cam.rotateZ(roll);
+         cam.quaternion.slerp(before,1-w);lens=lerp(lens,ratio,w)
+       }
      }else{
        const [,x,y,z,tx,ty,tz,f]=fly(t);cam.position.set(x,y,z);cam.lookAt(tx,ty,tz);lens=f
      }
@@ -374,7 +433,7 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
    const clock=realClock14;
    const chart=E(t,58,66)*(1-E(t,239,241.5));
    alpha(a,()=>{
-     wash('#001823ea');
+     wash('#001823c6');
      const gx=lerp(1580,392,.5+.5*sin(clock*.126)),gy=200+96*cos(clock*.23);
      mist(gx,gy-150,1080,'#136e7e',.62);
      mist(215+310*cos(clock*.2),936,984,'#06746e',.2);
@@ -417,10 +476,10 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
       rule(px,py,px-122*cos(phase)+(.5-i/samples)*112,py+99+(y-py)*.58,col+'24',1.26)
     }
  }
- // Hermite interpolation of the 19 positions sampled in LibTV. Values
+ // Hermite interpolation of the 27 positions sampled in LibTV. Values
  // refer to a blocking stage, so only their shape is used in the model.
  const board=previs.samples;
- if(board.length!==19||previs.lensMM!==27)throw Error('预演采样不全');
+ if(board.length!==27||previs.lensMM!==27)throw Error('预演采样不全');
  function path16(u,col){
     const x=board.at(-1)[0]*clamp(u);
     const j=Math.max(1,board.findIndex(p=>p[0]>=x));
@@ -463,7 +522,7 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
    const px=lerp(a.x,b.x,u),py=lerp(a.y,b.y,u)-.048*sin(PI*u)*Math.min(1,abs(a.y-b.y)*3);
    const push=second?E(dt,.16,2.5):E(dt,.3,3.1);
    const easing=sin(PI*dt/14)**2;
-   const zoom=1+easing*(second?.073:.058)*(.82+.18*push);
+   const zoom=1+easing*(second?.021:.019)*(.82+.18*push)*Math.min(1,Math.abs(sec-(second?221:107.5))**2);
    const x=W*(1-zoom)*(second?.546:.51),y=H*(1-zoom)*(second?.42:.45)-(second?11:9)*push*easing;
    c.save();c.translate(x,y);c.scale(zoom,zoom);c.drawImage(a.frame,0,0,W,H);
    const xp=px*W,yp=py*H,age=sec-a.t;
@@ -505,11 +564,11 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
      const exit=B(6.16,7.98,.87);
      alpha(.136*exit,()=>wash('#fff8df'));mist(1350-194*exit,258,865,'#ffe5ac',exit*.21);
      function place(a,b,text,sub){
-       L(a,b,()=>{const x=126+9*(t-a);callout(x,772,text,51,white,'left');callout(x+1,826,sub,30,glass,'left')},.92)
+       L(a,b,()=>{const x=126+9*(t-a), y=a>21?241:168;c.shadowColor='#000a18';c.shadowBlur=14;callout(x,y,text,51,white,'left');callout(x+1,y+54,sub,30,white,'left')},.92)
      }
      L(3.8,6.39,()=>callout(143,827,'西海岸校区    综合体南楼 · 示意',37,glass,'left'),.68);
      place(16.45,20.50,'中国海洋大学    东门','青岛     海军路');
-     place(22.72,25.96,'东方红3','深远海科考实习船     船位示意')
+     place(21.88,24.84,'东方红3','深远海科考实习船     船位示意')
    }else if(t<55){
      const v=onboard14(sec);
      window.opticalDive=true;window.flightTime=null;window.departTime=v<26?lerp(sec-32,-35.25/12.34,E(v,18,24.2)):null;window.diveSun=1;window.departFraction=0;
@@ -533,7 +592,7 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
        }
      }
      wash(t<240?'#00132034':'#03152230');
-     const detail16=Math.max(B(67,80,3),B(102,126,2.4),B(141,165,2),B(171,193,3),B(196,221,3),B(228,240,2));
+     const detail16=.74*Math.max(B(67,80,3),B(102,126,2.4),B(141,165,2),B(171,193,3),B(196,221,3),B(228,240,2));
      field(t,Math.max(.095*B(59,242,6),depth*(t<239?.51:.52),detail16*.925));wash(vignette);
      // Measure slant range. The two bearings differ. Never depict two targets 4 m apart.
      L(54.2,61.66,()=>{
@@ -586,7 +645,15 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
            const xa=188+dx,ya=508;
            const beam=u=>[xa+(x-xa)*u,ya+(yc-ya)*u+(j?1:-1)*110*sin(PI*u)];
            draw(72,u=>beam(u*lead),col+'82',2.4);
-           spark(...beam(lead),col,6);
+           // The emitted pulse itself travels along each path. The envelope
+           // contracts by that path's attenuation as it becomes a delayed copy.
+           const [bx,by]=beam(lead);
+           alpha(sin(PI*lead),()=>{
+             const ds=beam(clamp(lead+.004));
+             c.save();c.translate(bx,by);c.rotate(Math.atan2(ds[1]-by,ds[0]-bx));
+             emit(tx,0,143,-94,0,188,85*lerp(1,gain,lead),col,1,0,2.2);c.restore()
+           });
+           spark(bx,by,col,6);
            if(j===0)pulse(xa,ya,white,t*.58,74)
          });
          const scan=139+1624*seek+dx;
@@ -653,6 +720,12 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
              const [px,py]=arcPath(v);
              rule(px,py,px,py+38*sin(PI*v)*(1-s),gold+'54',1.3)
           }
+          // Packet labels travel with the two calibrated legs and meet at the fold.
+          alpha(U(91.51,92.61)*(1-U(96.21,97.24)),()=>{
+             const d=path(.5);callout(d[0],d[1]-48,'720 m',39,gold);
+             const ret=back(.5);
+             alpha(U(94.36,94.88)*(1-U(95.38,96.01)),()=>callout(ret[0],ret[1]+63,'720 m',39,mint))
+          });
           const r=clamp(1-abs(t-92.8)*.95);
           mist(x+w,y,72+116*r,gold,.49*r)
        });
@@ -689,7 +762,8 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
        const match=E(sec,97.05,98.78)*(1-E(sec,113.41,114.88));
        const zoom=lerp(4.12+1.58*U(100,106)-1.13*U(114,120)+2.27*U(128,138),6.10,match);
        const x=lerp(960+86*sin(.36*t)*(1-U(100,104)),1000,match),y=lerp(491+15*cos(t*.39),470,match),X=i=>x+zoom*(i-8032);
-       const short=t>=129.5,guard=short?(t<134.7?9.84:3.28):Math.round(100*(9.84-6.56*U(113.6,119.65)))/100;
+       // Absolute master time is shared by the return URL and the film.
+       const short=sec>=126.50,guard=sec>=131.20?3.28:sec>=124?9.84:Math.round(100*(9.84-6.56*U(113.6,119.65)))/100;
        const m=matrix[short?1:0],r=frozenPeaks(m,guard),h0=r.candidates[0],w=12*guard*zoom;
        const amp=lerp(short?370:283,221,match);
        const near=i=>!r.fpAt.includes(i/16);
@@ -741,10 +815,10 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
          callout(px,238,'502 m',54,white)
        });
        alpha(check,()=>{
-          const sweep=B(124.36,129.06,.73);
+          const sweep=E(sec,119.3,119.8)*(1-E(sec,123.53,124));
           alpha(1-sweep,()=>callout(960,862,r.peaks.length+' 峰       命中 '+r.hit+'       误报 '+r.fp,48,white));
           alpha(sweep,()=>{
-            const u=U(124.43,127.87),n=Math.round(700*u);
+            const u=E(sec,119.6,123.14),n=Math.round(700*u);
             for(let j=0;j<=n;j+=4){
                const x1=332+j*1.8,hit=odds16[j][4];
                rule(x1,808,x1,808-odds16[j][5]*10,hit?gold+'b5':rose+'ab',2.5)
@@ -753,7 +827,7 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
             callout(960,879,'3 至 10 ms    ·    '+(n+1)+' 档     双中且无误报   '+nPure16,46,white)
           });
           callout(960,139,'容差   ±1 m',40,mint);
-          if(!short)alpha(B(122.14,129.36),()=>{
+          if(!short)alpha(B(122.14,127.40),()=>{
              const px=X(8032),py=y-amp*m.score[8032];
              point(px,py,16+6*cos(t*4),rose,false);
              for(const sign of [-1,1])arrow(px,687,px+sign*32*zoom,687,rose,2.3,12);
@@ -838,9 +912,9 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
      });
      // The wrong pair shrinks to its own cell; other widths unfold around it.
      L(167.78,180.73,()=>{
-       const zoom=U(171.22,173.21),measure=U(175.38,177.43);
+       const zoom=U(171.22,173.21),measure=U(175.08,176.97);
        const widths=[2,4,6,8,12,16,24,32,36],gaps=[1,2,3,4,5,6,8,10,12,16,20,25];
-       const xx=1224+22*sin(.45*t),yy=502;
+       const xx=1218+12*sin(.45*t),yy=502;
        const X=n=>xx+(n-5.5)*77,Y=n=>yy+(n-4)*61;
        const fail=invert.rows[1].cells.find(d=>d.width===12&&d.gap===4);
        alpha(1-U(172.08,173.37),()=>{
@@ -855,21 +929,27 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
        });
        alpha(U(172.01,173.31),()=>{
           const a=invert.rows[0],b=invert.rows[1];
-          // A failed measurement recedes into a cloud of trials. Move the
-          // very same events when changing the criterion. Leave the full
-          // matrix with its row/column labels in the interactive instrument.
-          const turn=U(171.85,175.14);
+          // Stay in parameter coordinates as the isolated case becomes
+          // one cell. A difference in peak count must never move a case.
+          const turn=U(172.01,174.12);
+          alpha(turn,()=>{
+            gaps.forEach((d,i)=>callout(X(i),Y(0)-51,String(d),31,i===3?gold:glass));
+            widths.forEach((d,i)=>callout(X(0)-64,Y(i)+10,String(d),31,i===4?gold:glass));
+            callout(xx,141,'斜距差   /   m',36,glass);
+            callout(X(0)+36,859,'脉宽   /   ms',34,glass);
+            const cx=X(3),cy=Y(4);rule(cx,Y(0)-32,cx,Y(8)+23,gold+'63',1.7,[4,6]);
+            rule(X(0)-30,cy,X(11)+26,cy,gold+'63',1.7,[4,6]);
+          });
           const okNew=b.cells.map((d,i)=>d.ok===a.cells[i].ok).every(Boolean);
           if(!okNew)throw Error('两组正确位置发生了变化');
-          let h=0,f=0,rest=0;
+          
           b.cells.forEach((d,i)=>{
             const isDouble=d.hits.length===2,added=isDouble&&a.cells[i].hits.length!==2;
             const cx=X(gaps.indexOf(d.gap)),cy=Y(widths.indexOf(d.width));
             const p=U(171.4+.0014*abs(cx-X(3)),172.67+.0014*abs(cx-X(3)));
-            const group=d.ok?h++:isDouble?f++:rest++,a0=T*group/(d.ok?58:isDouble?29:21)+.29*t+(d.ok?0:PI/2);
-            const r=d.ok?253:added?454:isDouble?363:539;
-            const x=lerp(cx,1207+r*cos(a0),turn)+measure*(d.ok?-150:192);
-            const y=lerp(cy,505+r*sin(a0)*.65+29*cos(a0*3),turn);
+            const x=cx,y=cy;
+            const onset=E(t,172.2+abs(cx-X(3))*.002,173.56+abs(cx-X(3))*.002);
+            if(added)alpha(sin(PI*onset),()=>point(x,y,24,gold,false));
             const col=added?gold:mint;
             alpha(p*(isDouble?1:.24),()=>{
               if(isDouble&&!d.ok){
@@ -879,7 +959,7 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
               if(d===fail)point(x,y,23+sin(4*t)*2,white,false);
             })
           });
-          const z=U(175.04,176.44);
+          const z=U(175.72,177.53);
           alpha((1-E(z,0,.42))*U(172.65,173.47),()=>{
              callout(378,402,'108 组条件    ·    双峰',43,white);
              callout(378,551,a.double+'  →  '+b.double,111,white);
@@ -890,7 +970,7 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
              callout(378,563,a.pass+'  →  '+b.pass,111,mint);
              callout(378,674,'同一批条件',45,white)
           });
-          alpha(measure,()=>callout(1400,891,'×   双峰未双中',38,rose))
+          alpha(measure,()=>callout(1460,858,'×   双峰未双中',38,rose))
        })
      });
      // Complex multiplication at a single bin, in the context of the full spectral sweep.
@@ -956,7 +1036,8 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
        });
        alpha(1-E(turn,0,.55),()=>label(179.5,x,188,'y  =  x ∗ h',78));
        alpha(back,()=>{
-         callout(x,174,'IFFT (X · H)  =  x ∗ h',68);
+         callout(x,174,'IFFT (X · H)  =  x ∗ h',64);
+         alpha(U(189.64,190.42),()=>callout(x,267,'N ≥ Nₓ + Nₕ − 1',43,gold));
          label(192.13,x,805,'16384 点     最大绝对差   '+dual.maxError.toExponential(2),42,glass)
        })
      });
@@ -1045,7 +1126,8 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
        const y=lerp(553,318+k*21.6,pull),scale=lerp(62,2.2,pull);
        const lift16=E(sec,235.55,236.52)*(1-E(sec,238.82,239.8));
        alpha(lift16,()=>{
-         callout(952,807,'70 次报警中，45 次匹配目标',49,white)
+         callout(696,835,'命中    45 / 48    93.75%',46,mint);
+         callout(1398,835,'报警精确率    45 / 70    64.29%',46,gold)
        });
        label(220.32,x0,136,'DeepShip',60,white,'left');
        label(220.48,x0+317,135,'4 份录音     24 段    容差 ±4.5 m',37,glass,'left');
@@ -1077,7 +1159,7 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
              alpha(U(227.64,229.06),()=>spark(x,Y,rose,active&&m===d?8:4.5));
              if(active&&m===d)alpha(U(228.25,230),()=>{
               point(x,Y,17+6*cos(3*t),rose,false);
-              alpha(1-pull,()=>{rule(x,Y+25,x,764,rose,2);callout(Math.min(1638,Math.max(278,x)),816,'误报    '+m+' m',44,rose)})
+              alpha((1-pull)*(1-lift16),()=>{rule(x,Y+25,x,764,rose,2);callout(Math.min(1638,Math.max(278,x)),816,'误报    '+m+' m',44,rose)})
              })
            }
           })
@@ -1145,20 +1227,6 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
          }
        })
      });
-     if(t>=289.95){
-       // Return through the window with a second pass of the modelled classroom.
-       const cross=U(289.95,291.55),q=clamp((t-289.95)/10.05);
-       window.answerBoard14?.(clamp((sec-290.5)/7.8));
-       c.save();
-       // Track a vertical jamb at dusk. Let the horizon disappear behind it.
-       const rail=(W+260)*(1-cross)-125;
-       c.beginPath();c.moveTo(rail-95,0);c.lineTo(W+240,0);c.lineTo(W+240,H);c.lineTo(rail+95,H);c.clip();
-       take(60*(5.65-4.96*(1-(1-q)**2.35)));wash(vignette);c.restore();
-       if(cross<1){c.save();c.transform(1,0,190/H,1,rail-95,0);const g=c.createLinearGradient(-88,0,69,0);
-         g.addColorStop(0,'#130e0800');g.addColorStop(.43,'#121b22');g.addColorStop(.51,'#17232c');g.addColorStop(.55,'#c59a64');g.addColorStop(.61,'#243645');g.addColorStop(1,'#17232c00');
-         c.fillStyle=g;c.fillRect(-88,0,158,H);c.restore()}
-       
-     }
    }
 
    if(mix>0){
@@ -1180,7 +1248,7 @@ async function produce({mode,footage,previs,flight,brief,shots,sections,total,fp
      c.restore();
    }
    for(let [a,b,line] of cues)if(f>=a&&f<=b)alpha(E(f,a,a+12)*(1-E(f,b-11,b)),()=>{
-     if(sec>289){c.save();c.translate(0,111);wash(haze);c.restore()}else wash(haze);c.shadowColor='#000a13';c.shadowBlur=11;txt(960,995,line,43,white,'center',400,1728)
+     if(sec>289){c.save();c.translate(0,111);wash(haze);c.restore()}else wash(haze);c.shadowColor='#000a13';c.shadowBlur=11;txt(960,sec>=290?1034:995,line,43,white,'center',400,1728)
    });
    alpha(.98*U(299.08,300),()=>wash('#020a13'));
  }
